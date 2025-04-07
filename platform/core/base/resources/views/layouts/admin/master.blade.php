@@ -1,0 +1,6 @@
+@include('core/base::layouts.admin.head')
+@include('core/base::layouts.admin.header')
+@include('core/base::layouts.admin.sidebar')
+@yield('content')
+@yield('jsOutside')
+@include('core/base::layouts.admin.footer')

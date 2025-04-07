@@ -1,0 +1,34 @@
+<?php
+
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Route;
+
+
+
+Route::group([
+    'middleware' => 'api',
+], function () {
+
+    Route::get('home', 'HomeController@home');
+    Route::get('properties', 'HomeController@getProperties');
+    Route::post('search', 'HomeController@search');
+    Route::get('property_types', 'HomeController@getPropertyTypes');
+});
+
+
+
+
+/*
+|--------------------------------------------------------------------------
+| API Routes
+|--------------------------------------------------------------------------
+|
+| Here is where you can register API routes for your application. These
+| routes are loaded by the RouteServiceProvider within a group which
+| is assigned the "api" middleware group. Enjoy building your API!
+|
+*/
+
+
+
+

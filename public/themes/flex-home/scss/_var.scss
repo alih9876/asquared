@@ -1,0 +1,131 @@
+// Theme Color
+// Font Family
+$font-family-ExtraBold-800: 800 !important;
+$font-family-Bold-700: 700 !important;
+$font-family-SemiBold-600: 600 !important;
+$font-family-Medium-500: 500 !important;
+$font-family-Regular-400: 400 !important;
+$font-family-Light-300: 300 !important;
+$font-family-ExtraLight-200: 200 !important;
+$font-family-Thin-100: 100 !important;
+
+$theme-primary: #25408f;
+$theme-primary-2: #25408f;
+$theme-white: #ffffff;
+$theme-border: #e2e4e8;
+$theme-light-gray: #747b8e;
+$theme-dark: #212b48;
+$theme-mid-gray: #4f4459;
+$transparent: transparent;
+$theme-button-color : #25408f;
+
+// Text Transform
+$text-d-none: none;
+
+// Responsive Variables
+$largescreen: "only screen and (min-width: 1536px)";
+$xxl: "only screen and (min-width: 1399px) and (max-width: 1535px)";
+$desktop: "only screen and (min-width: 1400px)";
+$laptop: "only screen and (min-width: 1200px) and (max-width: 1399px)";
+$lg: "only screen and (min-width: 992px) and (max-width: 1199px)";
+$md: "only screen and (min-width: 768px) and (max-width: 991px)";
+$xs: "(max-width: 767px)";
+$sm: "only screen and (min-width: 576px) and (max-width: 767px)";
+
+// Mixins
+@mixin flex-center {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}
+@mixin flex-between {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+@mixin flex {
+    display: -webkit-box;
+    display: -ms-flexbox;
+    display: flex;
+}
+@mixin flex-justify{
+    -webkit-box-direction:normal;
+    -webkit-box-pack:justify;
+    -ms-flex-pack:justify;
+    justify-content:space-between;
+}
+@mixin flex-align-center{
+    -webkit-box-align: center;
+    -ms-flex-align: center;
+    align-items: center;
+}
+@mixin flex-column {
+    -webkit-box-orient: vertical;
+    -webkit-box-direction: normal;
+    -ms-flex-direction: column;
+    flex-direction: column;
+}
+@mixin flex-row {
+    -webkit-box-orient: horizontal;
+    -webkit-box-direction: normal;
+    -ms-flex-direction: row !important;
+    flex-direction: row !important;
+}
+@mixin transition($value) {
+    -webkit-transition: all $value ease-out;
+    -moz-transition: all $value ease-out;
+    -o-transition: all $value ease-out;
+    transition: all $value ease-out;
+}
+@mixin box-shadow($type) {
+    -webkit-transition: $type;
+    -moz-transition: $type;
+    -o-transition: $type;
+    box-shadow: $type;
+}
+
+@mixin scale($factor) {
+    -webkit-transform: $factor;
+    -moz-transform: $factor;
+    -ms-transform: $factor;
+    -o-transform: $factor;
+    scale: $factor;
+}
+@mixin border-radius($radius) {
+    -webkit-border-radius: $radius;
+    -moz-border-radius: $radius;
+    -ms-border-radius: $radius;
+    -o-border-radius: $radius;
+    border-radius: $radius;
+}
+
+@mixin animation($value) {
+    -webkit-animation: $value;
+    -moz-animation: $value;
+    -o-animation: $value;
+    animation: $value;
+}
+
+@mixin transform($value) {
+    -webkit-transform: $value;
+    -moz-transform: $value;
+    -ms-transform: $value;
+    -o-transform: $value;
+    transform: $value;
+}
+
+// Placeholder Mixins
+@mixin placeholder {
+    &::placeholder {
+        @content;
+    }
+    &::-moz-placeholder {
+        @content;
+    }
+    &::-moz-placeholder {
+        @content;
+    }
+    &::-webkit-input-placeholder {
+        @content;
+    }
+}

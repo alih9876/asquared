@@ -1,0 +1,608 @@
+@import "var";
+
+@media #{$largescreen} {
+    .prop_card-list {
+        .prop_card-list-item {
+            -webkit-box-orient: horizontal;
+            -webkit-box-direction: normal;
+            -ms-flex-direction: row !important;
+            flex-direction: row !important;
+        }
+    }
+}
+
+.button-supportive__icon {
+    width: 1rem;
+    height: 1rem;
+    margin: 0;
+}
+
+.icon_svg {
+    display: -webkit-inline-box;
+    display: -ms-inline-flexbox;
+    display: inline-flex;
+}
+
+.button__icon--style4 {
+    height: 17px;
+    width: 17px;
+    fill: $theme-light-gray;
+    margin-right: 3px;
+}
+
+.button__icon--style5 {
+    width: 18px;
+    height: 16px;
+    fill: $theme-light-gray;
+    margin-left: 5px;
+}
+
+.button__icon--style6 {
+    fill: $theme-button-color;
+}
+
+.property-facts__icon {
+    width: 20px;
+    height: 20px;
+    fill: $theme-light-gray;
+}
+
+.time-disclaimer-icon {
+    width: 14px;
+    height: 14px;
+    fill: c;
+    cursor: pointer;
+}
+
+.amenities__icon {
+    width: 25px;
+    height: 25px;
+    fill: $theme-light-gray;
+    margin-right: 0.375rem;
+}
+
+.prop_card-list {
+    margin-bottom: 1.25rem;
+
+    .prop_card-list-item {
+        display: -webkit-box;
+        display: -ms-flexbox;
+        display: flex;
+        -webkit-box-orient: horizontal;
+        -webkit-box-direction: normal;
+        -ms-flex-direction: row;
+        flex-direction: row;
+        border-top: 0.0625rem solid #dadada;
+        border-bottom: 0.0625rem solid #dadada;
+        border-right: 0.0625rem solid #dadada;
+        background-color: #fff;
+        width: 100%;
+        color: #3b97ba;
+        text-decoration: none;
+        .prop_card-image {
+            position: relative;
+            -ms-flex-negative: 0;
+            flex-shrink: 0;
+            width: 275px;
+
+            @media #{$laptop} {
+                width: 225px;
+            }
+
+            @media #{$xs} {
+                width: 30%;
+            }
+
+            .prop__image {
+                position: absolute;
+                top: 0;
+                left: 0;
+                will-change: transform;
+                -webkit-transition-duration: 0.3s;
+                transition-duration: 0.3s;
+                -webkit-transition-timing-function: ease-out;
+                transition-timing-function: ease-out;
+                width: 100%;
+                height: 100%;
+                z-index: 1;
+                background-color: #dadada;
+                overflow: hidden;
+
+                img {
+                    min-width: 100%;
+                    min-height: 100%;
+                    position: relative;
+                    left: 50%;
+                    -webkit-transform: translate(-50%);
+                    transform: translate(-50%);
+                }
+            }
+
+            .prop__btn-360 {
+
+
+                    position: absolute;
+                    left: 0;
+                    bottom: 0;
+                    background: rgba(0,0,0,.8);
+                    padding: 0 8px;
+                    z-index: 1;
+                    &:hover{
+                        background: rgba(0,0,0,1);
+                    }
+
+            }
+        }
+
+        .prop_card-content {
+            -webkit-box-orient: vertical;
+            -ms-flex-direction: column;
+            flex-direction: column;
+            padding: 15px 10px 10px;
+            width: calc(100% - 260px);
+            min-width: 0;
+            display: -webkit-box;
+            display: -ms-flexbox;
+            display: flex;
+            -webkit-box-direction: normal;
+            -webkit-box-pack: justify;
+            -ms-flex-pack: justify;
+            justify-content: space-between;
+            width: 100%;
+            position: relative;
+
+            .prop_card-header {
+                .prop_card-price {
+                    p {
+                        font-weight: $font-family-Bold-700;
+                        font-size: 20px;
+                        color: $theme-dark;
+                    }
+
+                    display: -webkit-box;
+                    display: -ms-flexbox;
+                    display: flex;
+                    -webkit-box-align: center;
+                    -ms-flex-align: center;
+                    align-items: center;
+                    margin-bottom: 6px;
+                }
+
+                .prop_card-title {
+                    font-weight: $font-family-SemiBold-600;
+                    font-size: 16px;
+                    color: $theme-mid-gray;
+                    display: block;
+                    white-space: nowrap;
+                    overflow: hidden;
+                    text-overflow: ellipsis;
+                    padding-right: 0;
+                    margin-bottom: 6px;
+
+                    @media #{$laptop} {
+                        font-size: 15px;
+                    }
+                }
+
+                .prop_card-location {
+                    display: -webkit-box;
+                    display: -ms-flexbox;
+                    display: flex;
+                    line-height: 1.2;
+                    margin-bottom: 5px;
+
+                    .prop_card-location-text {
+                        font-weight: $font-family-Medium-500;
+                        font-size: 14px;
+                        color: $theme-light-gray;
+                    }
+                }
+            }
+
+            .prop-card-info {
+                display: -webkit-box;
+                display: -ms-flexbox;
+                display: flex;
+                -webkit-box-pack: justify;
+                -ms-flex-pack: justify;
+                justify-content: space-between;
+                -webkit-box-align: center;
+                -ms-flex-align: center;
+                align-items: center;
+                color: #403b45;
+
+                .prop_card-info-content {
+                    -webkit-box-flex: 1;
+                    -ms-flex: 1;
+                    flex: 1;
+                    display: -webkit-box;
+                    display: -ms-flexbox;
+                    display: flex;
+                    -webkit-box-orient: vertical;
+                    -webkit-box-direction: normal;
+                    -ms-flex-direction: column;
+                    flex-direction: column;
+                    padding-right: 1.25rem;
+
+                    .prop_card-amenities {
+                        display: -webkit-box;
+                        display: -ms-flexbox;
+                        display: flex;
+                        -webkit-box-align: center;
+                        -ms-flex-align: center;
+                        align-items: center;
+
+                        li {
+                            margin-right: 0.625rem;
+                            font-weight: $font-family-SemiBold-600;
+                            font-size: 14px;
+                            color: $theme-mid-gray;
+                            display: -webkit-box;
+                            display: -ms-flexbox;
+                            display: flex;
+                            -webkit-box-align: center;
+                            -ms-flex-align: center;
+                            align-items: center;
+                        }
+                    }
+                }
+            }
+
+            .prop-card-actions {
+                display: -webkit-box;
+                display: -ms-flexbox;
+                display: flex;
+                -webkit-box-align: center;
+                -ms-flex-align: center;
+                align-items: center;
+
+                button {
+                    display: -webkit-box;
+                    display: -ms-flexbox;
+                    display: flex;
+                    -webkit-box-align: center;
+                    -ms-flex-align: center;
+                    align-items: center;
+                    -webkit-box-pack: center;
+                    -ms-flex-pack: center;
+                    justify-content: center;
+
+                    svg {
+                        width: 1rem;
+                        min-width: 1rem;
+                        height: 1rem;
+                        margin-right: 0.375rem;
+                    }
+
+                    +button {
+                        margin-left: 10px;
+                    }
+                }
+            }
+        }
+
+        .prop-card-logo {
+            padding: 0.9375rem 0.625rem 0.625rem;
+
+            @media #{$xs} {
+                display: none;
+            }
+
+            .prop_card-tag {
+                position: relative;
+                width: 100%;
+                text-align: right;
+                padding-right: 0;
+                margin-bottom: 0.375rem;
+                font-weight: $font-family-Bold-700;
+                font-size: 14px;
+                color: $theme-primary-2;
+            }
+
+            .prop_card-broker-image {
+                max-width: 100%;
+                height: auto;
+                display: block;
+            }
+        }
+    }
+}
+
+.dropdown {
+    background: $theme-white;
+    border: 1.5px solid $theme-border;
+    box-sizing: border-box;
+    border-radius: 5px;
+    display: -webkit-box;
+    display: -ms-flexbox;
+    display: flex;
+    -webkit-box-align: center;
+    -ms-flex-align: center;
+    align-items: center;
+    -webkit-box-pack: justify;
+    -ms-flex-pack: justify;
+    justify-content: space-between;
+    margin-bottom: 5px;
+
+    button {
+        background: transparent;
+        border: 0;
+        padding: 10px 15px;
+        width: 100%;
+        text-align: left;
+        position: relative;
+        font-weight: $font-family-SemiBold-600;
+        font-size: 14px;
+        color: $theme-mid-gray;
+
+        .dropdown-text {
+            display: inline-block;
+            overflow: hidden;
+            white-space: nowrap;
+            text-overflow: ellipsis;
+            width: 90%;
+        }
+
+        &:after {
+            content: "";
+            position: absolute;
+            height: 7px;
+            width: 14px;
+            right: 15px;
+            top: 50%;
+            margin-top: -3.5px;
+            background: url(../images/arrow-down.svg) no-repeat right top;
+        }
+
+        &:focus {
+            outline: none;
+        }
+    }
+
+    ul {
+        min-width: 100%;
+        background: #fff;
+        margin-top: 0.125rem;
+        border-radius: 5px;
+        -webkit-box-shadow: 0 0.313rem 0.625rem rgba(0, 0, 0, 0.2);
+        box-shadow: 0 0.313rem 0.625rem rgba(0, 0, 0, 0.2);
+        padding: 0.5rem 0;
+        max-height: 25rem;
+        z-index: 125;
+        overflow: hidden;
+        overflow-y: auto;
+        color: #2d383f;
+
+        li {
+            padding: 0.188rem 0.5rem;
+            cursor: pointer;
+            white-space: nowrap;
+            font-weight: $font-family-SemiBold-600;
+            font-size: 14px;
+            color: $theme-mid-gray;
+
+            &:hover,
+            &.active {
+                background-color: $theme-primary-2;
+                color: $theme-white;
+            }
+        }
+    }
+}
+
+.modal-contact-details {
+    display: -webkit-box;
+    display: -ms-flexbox;
+    display: flex;
+    -webkit-box-pack: justify;
+    -ms-flex-pack: justify;
+    justify-content: space-between;
+    -webkit-box-align: start;
+    -ms-flex-align: start;
+    align-items: flex-start;
+    margin-bottom: 1.25rem;
+
+    .modal-form-image {
+        width: 40%;
+
+        img {
+            max-width: 100%;
+            height: auto;
+        }
+    }
+
+    .modal-form-info {
+        width: 58%;
+    }
+}
+
+@media #{$laptop} {
+    .prop_card-list {
+        .prop_card-list-item {
+            .prop_card-image {
+                width: 225px;
+                .prop__image {
+                    img {}
+                }
+
+                .prop__btn-360 {
+                }
+            }
+
+            .prop_card-content {
+                .prop_card-header {
+                    .prop_card-price {
+                        p {}
+                    }
+
+                    .prop_card-title {
+                        font-size: 15px;
+                    }
+
+                    .prop_card-location {
+                        .prop_card-location-text {}
+                    }
+                }
+
+                .prop-card-info {
+                    .prop_card-info-content {
+                        .prop_card-amenities {
+                            li {}
+                        }
+                    }
+                }
+
+                .prop-card-actions {
+                    button {
+                        svg {}
+
+                        +button {}
+                    }
+                }
+            }
+
+            .prop-card-logo {
+                .prop_card-tag {}
+
+                .prop_card-broker-image {}
+            }
+        }
+    }
+}
+
+@media #{$md} {}
+
+@media #{$xs} {
+    .prop_card-list {
+        margin-bottom: 1rem;
+
+        .prop_card-list-item {
+            .prop_card-image {
+                width: 35%;
+
+                .prop__image {
+                    img {
+                        -webkit-transform: translate(-33%);
+                        transform: translate(-33%);
+                        left: 33%;
+                    }
+                }
+
+                .prop__btn-360 {}
+            }
+
+            .prop_card-content {
+                padding: 8px;
+
+                .prop_card-header {
+                    .prop_card-price {
+                        p {
+                            font-size: 14px;
+                            font-weight: $font-family-Medium-500 !important;
+                        }
+                    }
+
+                    .prop_card-title {
+                        font-size: 14px;
+                        font-weight: $font-family-Medium-500 !important;
+                    }
+
+                    .prop_card-location {
+                        .prop_card-location-text {
+                            font-size: 12px;
+                        }
+                    }
+                }
+
+                .prop-card-info {
+                    .prop_card-info-content {
+                        padding-right: 0;
+
+                        .prop_card-amenities {
+                            margin-bottom: 5px;
+                            flex-wrap: wrap;
+                            li {
+                                font-size: 12px;
+                            }
+                        }
+                    }
+                }
+
+                .prop-card-actions {
+                    button {
+                        svg {}
+
+                        +button {}
+                    }
+                }
+            }
+
+            .prop-card-logo {
+                display: none;
+
+                .prop_card-tag {}
+
+                .prop_card-broker-image {}
+            }
+        }
+    }
+}
+
+// .prop_header{
+//     display: -webkit-box;
+//     display: -ms-flexbox;
+//     display: flex;
+//     -webkit-box-align: center;
+//     -ms-flex-align: center;
+//     align-items: center;
+//     -webkit-box-pack: justify;
+//     -ms-flex-pack: justify;
+//     justify-content: space-between;
+//     .prop_header-left{
+//         -webkit-box-orient: vertical;
+//         -webkit-bo-direction: normal;
+//         -ms-flex-direction: column;
+//         flex-direction: column;
+//         -webkit-box-align: start;
+//         -ms-flex-align: start;
+//         align-items: flex-start;
+//     }
+//     .prop_header-right{
+//         width: auto;
+//         margin-left: 1.25rem;
+
+//         width: 18.75rem;
+//         margin-left: 1.25rem;
+//         display: -webkit-box;
+//         display: -ms-flexbox;
+//         display: flex;
+//         -webkit-box-align: center;
+//         -ms-flex-align: center;
+//         align-items: center;
+//         -webkit-box-pack: end;
+//         -ms-flex-pack: end;
+//         justify-content: flex-end;
+//         .prop_header-right-sort{
+//             min-width: 13.75rem;
+//             display: -webkit-box;
+//             display: -ms-flexbox;
+//             display: flex;
+//             -webkit-box-align: center;
+//             -ms-flex-align: center;
+//             align-items: center;
+//             min-width: 11.25rem;
+//             .prop_header-right-sort-label{
+//                 font-size: .875rem;
+//                 margin-right: .625rem;
+//             }
+//             .prop_header-right-sort-field{
+//                 -webkit-box-flex: 1;
+//                 -ms-flex: 1;
+//                 flex: 1;
+//                 display: -webkit-box;
+//                 display: -ms-flexbox;
+//                 display: flex;
+//             }
+//         }
+//     }
+// }
