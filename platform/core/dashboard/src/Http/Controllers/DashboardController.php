@@ -1947,7 +1947,8 @@ public function custom_logout(Request $request,Guard $guard){
         {
             $property = $this->propertyRepository->findOrFail($id);
             $property->features()->detach();
-            $propertyRepository->delete($property);
+            // $propertyRepository->delete($property);
+            $property->delete($property);
 
             event(new DeletedContentEvent(PROPERTY_MODULE_SCREEN_NAME, request(), $property));
             /*$property = Property::where('id',$id)->delete();*/
