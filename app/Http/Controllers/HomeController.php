@@ -385,7 +385,7 @@ class HomeController extends Controller
             foreach ($categories as $category_name => $category_id) {
                 $result_array[] = [
                     'id' => $category_id,
-                    'category_name' => $category_name,
+                    'name' => $category_name,
                 ];
             }
         }
