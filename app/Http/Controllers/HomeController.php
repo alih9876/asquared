@@ -195,9 +195,16 @@ class HomeController extends Controller
             'forRent' => $rentProperties,
             'forOffPlan' => $offPlanProperties,
         ];
+        
+        $logo =get_image_url(setting('admin_logo'));
+        $banner = get_image_url(setting('theme-flex-home-vi-home_banner'));
+  
+      
         $result_array = [
-            'logo_image' => Theme::asset()->url('images/logo.png'),
-            'banner_image' => Theme::asset()->url('images/banner.jpg'),
+            // 'logo_image' => Theme::asset()->url('images/logo.png'),
+            // 'banner_image' => Theme::asset()->url('images/banner.jpg'),
+            'logo_image' => $logo,
+            'banner_image' => $banner,
             'sale_properties' => $sale_properties,
         ];
    
