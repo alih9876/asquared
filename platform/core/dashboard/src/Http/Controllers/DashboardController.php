@@ -911,21 +911,21 @@ public function custom_logout(Request $request,Guard $guard){
                         // echo $new->purpose;
 
                         if($new->purpose == 'Rent') {
-                            $pref = Property::WhereRaw("Property_Ref_No LIKE 'SP-R-%'")->max('Property_Ref_No');
+                            $pref = Property::WhereRaw("Property_Ref_No LIKE 'ASQ-R-%'")->max('Property_Ref_No');
                             if(!empty($pref)){
                                 $pref = ++$pref;
                             }
                             else
-                                $pref = 'SP-R-0001';
+                                $pref = 'ASQ-R-0001';
 
                         }
                         else if($new->purpose == 'Sale') {
-                            $pref = Property::WhereRaw("Property_Ref_No LIKE 'SP-S-%'")->max('Property_Ref_No');
+                            $pref = Property::WhereRaw("Property_Ref_No LIKE 'ASQ-S-%'")->max('Property_Ref_No');
                             if(!empty($pref)){
                                 $pref = ++$pref;
                             }
                             else
-                                $pref = 'SP-S-0001';
+                                $pref = 'ASQ-S-0001';
                         }
 
                         $new->Property_Ref_No = $pref;
@@ -1714,20 +1714,20 @@ public function custom_logout(Request $request,Guard $guard){
                             $pref = '';
 
                             if($new->purpose == 'Rent') {
-                                $pref = Property::WhereRaw("Property_Ref_No LIKE 'SP-R-%'")->max('Property_Ref_No');
+                                $pref = Property::WhereRaw("Property_Ref_No LIKE 'ASQ-R-%'")->max('Property_Ref_No');
                                 if(!empty($pref)){
                                     $pref = ++$pref;
                                 }
                                 else
-                                    $pref = 'SP-R-0001';
+                                    $pref = 'ASQ-R-0001';
                             }
                             else if($new->purpose == 'Sale') {
-                                $pref = Property::WhereRaw("Property_Ref_No LIKE 'SP-S-%'")->max('Property_Ref_No');
+                                $pref = Property::WhereRaw("Property_Ref_No LIKE 'ASQ-S-%'")->max('Property_Ref_No');
                                 if(!empty($pref)){
                                     $pref = ++$pref;
                                 }
                                 else
-                                    $pref = 'SP-S-0001';
+                                    $pref = 'ASQ-S-0001';
                             }
 
                             $new->Property_Ref_No = $pref;
@@ -2262,20 +2262,20 @@ public function admin_publish_property($id){
             $pref = '';
 
             if($prop->purpose == 'rent') {
-                $pref = Property::WhereRaw("Property_Ref_No LIKE 'SP-R-%'")->max('Property_Ref_No');
+                $pref = Property::WhereRaw("Property_Ref_No LIKE 'ASQ-R-%'")->max('Property_Ref_No');
                 if(!empty($pref)){
                         // $pref = $pref->Property_Ref_No;
                         // echo $pref;
-                        // $pref = explode("SP-R-", $pref);
+                        // $pref = explode("ASQ-R-", $pref);
                     $pref = ++$pref;
 
                 }
                 else
-                    $pref = 'SP-R-0001';
+                    $pref = 'ASQ-R-0001';
             }
             else if($prop->purpose == 'sale') {
                     // echo 'hahyes';exit;
-                $pref = Property::WhereRaw("Property_Ref_No LIKE 'SP-S-%'")->max('Property_Ref_No');
+                $pref = Property::WhereRaw("Property_Ref_No LIKE 'ASQ-S-%'")->max('Property_Ref_No');
                 if(!empty($pref)){
                         // $pref = $pref->Property_Ref_No;
                         // echo $pref;
@@ -2283,7 +2283,7 @@ public function admin_publish_property($id){
                         // echo $pref;
                 }
                 else
-                    $pref = 'SP-S-0001';
+                    $pref = 'ASQ-S-0001';
             }
             $prop->Property_Ref_No = $pref;
         }
@@ -2312,20 +2312,20 @@ public function admin_publish_property($id){
                 $pref = '';
 
                 if($prop->purpose == 'rent') {
-                    $pref = Property::WhereRaw("Property_Ref_No LIKE 'SP-R-%'")->max('Property_Ref_No');
+                    $pref = Property::WhereRaw("Property_Ref_No LIKE 'ASQ-R-%'")->max('Property_Ref_No');
                     if(!empty($pref)){
                         // $pref = $pref->Property_Ref_No;
                         // echo $pref;
-                        // $pref = explode("SP-R-", $pref);
+                        // $pref = explode("ASQ-R-", $pref);
                         $pref = ++$pref;
 
                     }
                     else
-                        $pref = 'SP-R-0001';
+                        $pref = 'ASQ-R-0001';
                 }
                 else if($prop->purpose == 'sale') {
                     // echo 'hahyes';exit;
-                    $pref = Property::WhereRaw("Property_Ref_No LIKE 'SP-S-%'")->max('Property_Ref_No');
+                    $pref = Property::WhereRaw("Property_Ref_No LIKE 'ASQ-S-%'")->max('Property_Ref_No');
                     if(!empty($pref)){
                         // $pref = $pref->Property_Ref_No;
                         // echo $pref;
@@ -2333,7 +2333,7 @@ public function admin_publish_property($id){
                         // echo $pref;
                     }
                     else
-                        $pref = 'SP-S-0001';
+                        $pref = 'ASQ-S-0001';
                 }
                 $prop->Property_Ref_No = $pref;
             }
