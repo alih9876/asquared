@@ -36,4 +36,9 @@ class Category extends BaseModel
         'status' => BaseStatusEnum::class,
         'p_type' => 'array'
     ];
+
+    public function property_categories(){
+        return $this->hasMany('Botble\RealEstate\Models\PropertyCategory','property_id','id');
+    } 
+    
 }

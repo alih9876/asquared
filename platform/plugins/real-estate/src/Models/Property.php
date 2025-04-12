@@ -133,6 +133,12 @@ class Property extends BaseModel
         return $this->belongsTo(Project::class, 'project_id')->withDefault();
     }
 
+    public function property_categories(){
+        return $this->hasMany('Botble\RealEstate\Models\PropertyCategories','property_id','id');
+    } 
+    
+
+
     public function agent(): BelongsTo
     {
         return $this->belongsTo(Agent::class, 'agent_id')->withDefault();

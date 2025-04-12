@@ -46,12 +46,116 @@ class HomeController extends Controller
 {
     public function search(Request $request, BaseHttpResponse $response)
     {
-    
-        dd($request->all());
+        $result_array = array();
+        $purpose = null;
+        $sort = 'price-lh';
+        $sortOrder = 'ASC';
+        $completion_status = null;
+        $propertyRepository = app(PropertyInterface::class);
+        $category_id = $request->category_id;
+        $bedrooms = $request->bedrooms;
+        $bathrooms = $request->bathrooms;
+        $area = $request->area;
+        $price = $request->price;
+        $sort_by_price = $request->sort_by_price;
+        $for_type = $request->for_type;
+   
+        if($for_type == 'Sale' || $for_type == 'sale'){
+            $purpose = 'Sale';
+        }
+        else if($for_type == 'Rent' || $for_type == 'rent'){
+            $purpose = 'Rent';
+        }
+        else if($for_type == 'off_plan' || $for_type == 'Off_plan' || $for_type == 'OffPlan'){
+            $completion_status = 'off_plan';
+        }
+
+        if($sort_by_price){
+            if($sort_by_price == 1){  // ASCENDING
+                $sort = 'price-lh';
+                $sortOrder = 'ASC';
+            }
+            else if($sort_by_price == 2){ // DESCENDING
+                $sort = 'price-hl';
+                $sortOrder = 'DESC';
+            }
+            else{
+                $sort = 'price-lh';
+                $sortOrder = 'ASC';
+            }
+        }
+        else{
+            $sort = 'price-lh';
+            $sortOrder = 'ASC';
+        }
+        
+        $filters = [
+            'completion_status' => $completion_status,
+            'purpose' => $purpose,
+            'category_id' => $category_id,
+            'bedroom' => $bedrooms,
+            'bathroom' => $bathrooms,
+            'max_area' => $area,
+            'max_price' => $price,
+            'sort' => $sort,
+        ];
+        $params = [
+            'paginate' => [
+                'per_page'      => 8,
+                'current_paged' => 1,
+            ],
+            'order_by' => ['re_properties.price' => $sortOrder],
+        ];
+        $properties = $propertyRepository->getProperties($filters, $params);
+        $resultProperties=$properties['props'];
+        if(!$resultProperties->isEmpty()){
+            foreach ( $resultProperties as $key => $value) {
+                $result_array[] = [
+                    'id' => $value->id,
+                    'purpose' => $value->purpose,
+                    'completion_status' => $value->completion_status,
+                    'name' => $value->name,
+                    'image' => Theme::asset()->url($value->default_image),
+                    'price_unit' => $value->price_unit ? $value->price_unit : 'AED',
+                    'price' => $value->price ? $value->price : 0,
+                    'type' => $value->category ? $value->category->name : '',
+                    'location' => $value->location,
+                    'number_bedroom' => $value->number_bedroom,
+                    'number_bathroom' => $value->number_bathroom,
+                    'square' => $value->square ? $value->square .' sq.ft' : 0  .' sq.ft',
+                ];   
+            }
+            $result_array[] = [
+                'pagination' => [
+                    'total' => $resultProperties->total(),           // Total number of items
+                    'per_page' => $resultProperties->perPage(),      // Items per page
+                    'current_page' => $resultProperties->currentPage(), // Current page number
+                    'last_page' => $resultProperties->lastPage(),    // Last page number
+                    'from' => $resultProperties->firstItem(),        // Index of the first item on this page
+                    'to' => $resultProperties->lastItem(),           // Index of the last item on this page
+                    'links' => [
+                        'first' => $resultProperties->url(1),         // URL for the first page
+                        'last' => $resultProperties->url($resultProperties->lastPage()), // URL for the last page
+                        'prev' => $resultProperties->previousPageUrl(), // URL for the previous page (null if none)
+                        'next' => $resultProperties->nextPageUrl(),     // URL for the next page (null if none)
+                    ],
+                ],
+            ];
+        }
+
+        return $response
+        ->setData($result_array)
+        // ->setError()
+        // ->setMessage($ex->getMessage())
+          // ->setMessage('Results Retrieved')
+        ->toApiResponse();
+        
+        dd($properties);
+       
     }
     public function home(Request $request, BaseHttpResponse $response)
     {
-
+      
         $sale_properties = array();
         $saleProperties = array();
         $rentProperties = array();

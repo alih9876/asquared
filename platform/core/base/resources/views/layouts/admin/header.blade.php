@@ -333,11 +333,17 @@ tr {
             <a href="/client/my-account" class="header-logo" title="Springfield">
                 <img src="{{ Theme::asset()->url('images/logo-blue.svg') }}">
             </a>
+            {{-- <a href="/client/my-account" class="header-logo" title="ASqured">
+                <img src="{{ public_path()."/storage/logo-blue.png" }}">
+            </a> --}}
             <div class="content-head__actions">
                 <a href="/dubai/my-account/alerts" class="badge badge--primary badge--large hidden-xs"></a>
-                <a href="{{url('/')}}" target="_blank" class="nav-open js-nav-open">
+                {{-- <a href="{{url('/')}}" target="_blank" class="nav-open js-nav-open">
                    Springfield Homepage <i class="fas fa-external-link-alt"></i>
-                </a>
+                </a> --}}
+                <a href="{{url('/')}}" target="_blank" class="nav-open js-nav-open">
+                    ASquared Homepage <i class="fas fa-external-link-alt"></i>
+                 </a>
             </div>
             <div class="avatar avatar--small visible-sm-inline-block visible-xs-inline-block">
                 <a href="/dubai/my-account/profile"><div class="avatar__image" style="background-image: url(https://lh3.googleusercontent.com/a-/AOh14GhQnQGh5Gu65s_zf90CnKxomibKrH6ybRsMxJGHSg=s96-c);"></div></a>
