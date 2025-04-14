@@ -501,8 +501,28 @@ return $html;
         $property->floor_plans = json_encode($fps);
 
      
+
+
+
+    $brs = array();
+    $br = $row['brochures'];
+    if($br && $br != 'N/A'){
+        $br1 = explode(',',$br);
+        if(!empty($br1)){
+            foreach ($br1 as $key => $br1Value) {
+                $br1Value = trim($br1Value);
+                $dp = public_path()."/storage/properties/".$propertyFolderName."/$br1Value";
+                if(file_exists($dp)){
+                    array_push($brs, "properties/".$propertyFolderName."/".$br1Value);
+                }  
+            }
+        }   
+    }
+    if(!empty($brs))
+    $property->brochures = json_encode($brs);
+
     $property->payment_plans = $row['payment_plans'];
-    $property->brochures = $row['brochures'];
+    // $property->brochures = $row['brochures'];
     $property->video = $row['video'];
 
     $latLong = $row['longitude']; // long
