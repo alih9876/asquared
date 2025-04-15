@@ -153,6 +153,10 @@ class HomeController extends Controller
         dd($properties);
        
     }
+    public function settings(Request $request, BaseHttpResponse $response)
+    {
+
+    }
     public function home(Request $request, BaseHttpResponse $response)
     {
       

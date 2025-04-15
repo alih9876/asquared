@@ -23,6 +23,7 @@ use Illuminate\Support\Collection;
 use Intervention\Image\Facades\Image as Image;
 use Illuminate\View\View;
 use Auth;
+use Illuminate\Support\Facades\Log;
 use DB;
 use Botble\RealEstate\Models\Property;
 use Botble\RealEstate\Models\PropertyTempImages;
@@ -509,9 +510,29 @@ public function custom_logout(Request $request,Guard $guard){
     public function import_properties(){
         return view('core/dashboard::admin_import_properties');
     }
-    public function import_properties_excel(){
-        Excel::import(new PropertiesImport,request()->file('ex_file'));
-        return back();
+    public function import_properties_excel(Request $request, BaseHttpResponse $response){
+        
+        try {
+           // Initiate the import process
+           Excel::import(new PropertiesImport(), $request->file('ex_file'));
+           // Return success message
+           return $response
+           ->setMessage('Import process started successfully. Properties are being processed in the background.')
+           ->setPreviousUrl(url()->previous());
+
+        } catch (\Exception $e) {
+            // Log the error for debugging
+            Log::error('Property import failed: ' . $e->getMessage());
+
+            // Return error message
+            return $response
+                ->setError()
+                ->setMessage('Failed to start import: ' . $e->getMessage())
+                ->setPreviousUrl(url()->previous());
+        }
+
+        // Excel::import(new PropertiesImport,request()->file('ex_file'));
+        // return back();
     }
 
     public function admin_property_create(){

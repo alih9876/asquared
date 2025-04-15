@@ -10,6 +10,7 @@ Route::group([
 ], function () {
 
     Route::get('home', 'HomeController@home');
+    Route::get('settings', 'HomeController@settings');
     Route::get('properties', 'HomeController@getProperties');
     Route::post('search', 'HomeController@search');
     Route::get('property_types', 'HomeController@getPropertyTypes');
