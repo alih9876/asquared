@@ -24,6 +24,9 @@ interface PageInterface extends RepositoryInterface
      */
     public function whereIn($array, $select = []);
 
+
+    public function where($page_name, $select = []);
+
     /**
      * @param $query
      * @param int $limit

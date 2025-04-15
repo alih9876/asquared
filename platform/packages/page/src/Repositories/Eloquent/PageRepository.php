@@ -56,6 +56,27 @@ class PageRepository extends RepositoriesAbstract implements PageInterface
         return $this->applyBeforeExecuteQuery($data)->get();
     }
 
+
+
+    public function where($page_name, $select = [])
+    {
+        $pages = $this->model
+            ->where('pages.name', $page_name)
+            ->where('pages.status', BaseStatusEnum::PUBLISHED);
+
+        if (empty($select)) {
+            $select = 'pages.*';
+        }
+        $data = $pages
+            ->select($select)
+            ->orderBy('pages.created_at', 'ASC');
+
+        return $this->applyBeforeExecuteQuery($data)->get();
+    }
+
+
+
+
     /**
      * {@inheritDoc}
      */

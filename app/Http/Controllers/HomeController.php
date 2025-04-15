@@ -25,6 +25,8 @@ use Illuminate\View\View;
 use Auth;
 use DB;
 use Botble\RealEstate\Models\Property;
+use Botble\Page\Models\Page;
+use Botble\Base\Models\MetaBox;
 use Botble\RealEstate\Models\PropertyTempImages;
 use Botble\RealEstate\Models\DubaiLocations;
 
@@ -36,6 +38,7 @@ use Theme;
 use Botble\RealEstate\Repositories\Interfaces\CategoryInterface;
 use Botble\RealEstate\Repositories\Interfaces\ProjectInterface;
 use Botble\RealEstate\Repositories\Interfaces\PropertyInterface;
+use Botble\Page\Repositories\Interfaces\PageInterface;
 use Illuminate\Contracts\Auth\Guard;
 use Botble\RealEstate\Http\Requests\PropertyRequest;
 use Botble\RealEstate\Imports\PropertiesImport;
@@ -155,8 +158,196 @@ class HomeController extends Controller
     }
     public function settings(Request $request, BaseHttpResponse $response)
     {
+        $logo =get_image_url(setting('admin_logo'));
+        $siteTitle =setting('theme-flex-home-site_title');
+        $seoTitle =setting('theme-flex-home-seo_title');
+        $seoDesc =setting('theme-flex-home-seo_description');
+        
+        
+        $banner = get_image_url(setting('theme-flex-home-vi-home_banner'));
+  
+      
+        $result_array = [
+            // 'logo_image' => Theme::asset()->url('images/logo.png'),
+            // 'banner_image' => Theme::asset()->url('images/banner.jpg'),
+            'logo_image' => $logo,
+            'banner_image' => $banner,
+            'site_title' => $siteTitle,
+            'meta_title' => $seoTitle,
+            'meta_description' => $seoDesc,
+        ];
+   
 
+        return $response
+        ->setData($result_array)
+        // ->setError()
+        // ->setMessage($ex->getMessage())
+          // ->setMessage('Results Retrieved')
+        ->toApiResponse();
     }
+
+    public function developers(Request $request, BaseHttpResponse $response)
+    {
+        $result_array = array();
+    
+        $DeveloperPage = Page::where('name','Developers')->first();
+        if($DeveloperPage){
+            $seoMeta = MetaBox::where('reference_id', $DeveloperPage->id)->where('reference_type','Botble\Page\Models\Page')->first();
+            if($seoMeta){
+                $seoMetaDec = $seoMeta->meta_value;
+                $metaTitle =  $seoMetaDec[0]['seo_title'];
+                $metaDesc =  $seoMetaDec[0]['seo_description'];
+            }
+            else{
+                $metaTitle =  null;
+                $metaDesc =  null;
+            }
+        
+            $result_array = [
+                'id' => $DeveloperPage->id,
+                'page_name' => $DeveloperPage->name,
+                'meta_title' => $metaTitle,
+                'meta_description' => $metaDesc,
+            ];
+        }
+        return $response
+        ->setData($result_array)
+     
+        ->toApiResponse();
+
+    
+    }
+    public function communities(Request $request, BaseHttpResponse $response)
+    {
+        $result_array = array();
+    
+        $CommunityPage = Page::where('name','Communities')->first();
+        if($CommunityPage){
+            $seoMeta = MetaBox::where('reference_id', $CommunityPage->id)->where('reference_type','Botble\Page\Models\Page')->first();
+            if($seoMeta){
+                $seoMetaDec = $seoMeta->meta_value;
+                $metaTitle =  $seoMetaDec[0]['seo_title'];
+                $metaDesc =  $seoMetaDec[0]['seo_description'];
+            }
+            else{
+                $metaTitle =  null;
+                $metaDesc =  null;
+            }
+        
+            $result_array = [
+                'id' => $CommunityPage->id,
+                'page_name' => $CommunityPage->name,
+                'meta_title' => $metaTitle,
+                'meta_description' => $metaDesc,
+            ];
+        }
+        return $response
+        ->setData($result_array)
+     
+        ->toApiResponse();
+
+    
+    }
+
+
+    public function about_us(Request $request, BaseHttpResponse $response)
+    {
+        $result_array = array();
+    
+        $AboutPage = Page::where('name','About Us')->first();
+        if($AboutPage){
+            $seoMeta = MetaBox::where('reference_id', $AboutPage->id)->where('reference_type','Botble\Page\Models\Page')->first();
+            if($seoMeta){
+                $seoMetaDec = $seoMeta->meta_value;
+                $metaTitle =  $seoMetaDec[0]['seo_title'];
+                $metaDesc =  $seoMetaDec[0]['seo_description'];
+            }
+            else{
+                $metaTitle =  null;
+                $metaDesc =  null;
+            }
+        
+            $result_array = [
+                'id' => $AboutPage->id,
+                'page_name' => $AboutPage->name,
+                'meta_title' => $metaTitle,
+                'meta_description' => $metaDesc,
+            ];
+        }
+        return $response
+        ->setData($result_array)
+     
+        ->toApiResponse();
+
+    
+    }
+
+
+    public function service(Request $request, BaseHttpResponse $response)
+    {
+        $result_array = array();
+    
+        $ServicePage = Page::where('name','Service')->first();
+        if($ServicePage){
+            $seoMeta = MetaBox::where('reference_id', $ServicePage->id)->where('reference_type','Botble\Page\Models\Page')->first();
+            if($seoMeta){
+                $seoMetaDec = $seoMeta->meta_value;
+                $metaTitle =  $seoMetaDec[0]['seo_title'];
+                $metaDesc =  $seoMetaDec[0]['seo_description'];
+            }
+            else{
+                $metaTitle =  null;
+                $metaDesc =  null;
+            }
+        
+            $result_array = [
+                'id' => $ServicePage->id,
+                'page_name' => $ServicePage->name,
+                'meta_title' => $metaTitle,
+                'meta_description' => $metaDesc,
+            ];
+        }
+        return $response
+        ->setData($result_array)
+     
+        ->toApiResponse();
+
+    
+    }
+
+
+    public function contact(Request $request, BaseHttpResponse $response)
+    {
+        $result_array = array();
+    
+        $ContactPage = Page::where('name','Contact')->first();
+        if($ContactPage){
+            $seoMeta = MetaBox::where('reference_id', $ContactPage->id)->where('reference_type','Botble\Page\Models\Page')->first();
+            if($seoMeta){
+                $seoMetaDec = $seoMeta->meta_value;
+                $metaTitle =  $seoMetaDec[0]['seo_title'];
+                $metaDesc =  $seoMetaDec[0]['seo_description'];
+            }
+            else{
+                $metaTitle =  null;
+                $metaDesc =  null;
+            }
+        
+            $result_array = [
+                'id' => $ContactPage->id,
+                'page_name' => $ContactPage->name,
+                'meta_title' => $metaTitle,
+                'meta_description' => $metaDesc,
+            ];
+        }
+        return $response
+        ->setData($result_array)
+     
+        ->toApiResponse();
+
+    
+    }
+
     public function home(Request $request, BaseHttpResponse $response)
     {
       
@@ -191,6 +382,17 @@ class HomeController extends Controller
         $forSaleProperties=$forSaleProperties['props'];
         if(!$forSaleProperties->isEmpty()){
             foreach ( $forSaleProperties as $key => $value) {
+                if($value->agent){
+                    $valueAgent = $value->agent;
+                    $agentPhone = $valueAgent->phone;
+                    $agentEmail = $valueAgent->email;
+                    $agentWhatsApp = null;
+                }
+                else{
+                    $agentPhone = null;
+                    $agentEmail = null;
+                    $agentWhatsApp = null;
+                }
                 $saleProperties[] = [
                     'id' => $value->id,
                     'purpose' => $value->purpose,
@@ -204,6 +406,9 @@ class HomeController extends Controller
                     'number_bedroom' => $value->number_bedroom,
                     'number_bathroom' => $value->number_bathroom,
                     'square' => $value->square ? $value->square .' sq.ft' : 0  .' sq.ft',
+                    'agent_phone' => $agentPhone,
+                    'agent_email' => $agentEmail,
+                    'agent_whatsapp' => $agentWhatsApp,
                 ];   
             }
             $saleProperties[] = [
@@ -229,6 +434,17 @@ class HomeController extends Controller
         $forRentProperties=$forRentProperties['props'];
         if(!$forRentProperties->isEmpty()){
             foreach ( $forRentProperties as $key => $value) {
+                if($value->agent){
+                    $valueAgent = $value->agent;
+                    $agentPhone = $valueAgent->phone;
+                    $agentEmail = $valueAgent->email;
+                    $agentWhatsApp = null;
+                }
+                else{
+                    $agentPhone = null;
+                    $agentEmail = null;
+                    $agentWhatsApp = null;
+                }
                 $rentProperties[] = [
                     'id' => $value->id,
                     'purpose' => $value->purpose,
@@ -242,6 +458,9 @@ class HomeController extends Controller
                     'number_bedroom' => $value->number_bedroom,
                     'number_bathroom' => $value->number_bathroom,
                     'square' => $value->square ? $value->square .' sq.ft' : 0  .' sq.ft',
+                    'agent_phone' => $agentPhone,
+                    'agent_email' => $agentEmail,
+                    'agent_whatsapp' => $agentWhatsApp,
                 ];  
             }
             $rentProperties[] = [
@@ -271,6 +490,17 @@ class HomeController extends Controller
         $forOffPlanProperties=$forOffPlanProperties['props'];
         if(!$forOffPlanProperties->isEmpty()){
             foreach ( $forOffPlanProperties as $key => $value) {
+                if($value->agent){
+                    $valueAgent = $value->agent;
+                    $agentPhone = $valueAgent->phone;
+                    $agentEmail = $valueAgent->email;
+                    $agentWhatsApp = null;
+                }
+                else{
+                    $agentPhone = null;
+                    $agentEmail = null;
+                    $agentWhatsApp = null;
+                }
                 $offPlanProperties[] = [
                     'id' => $value->id,
                     'purpose' => $value->purpose,
@@ -284,6 +514,9 @@ class HomeController extends Controller
                     'number_bedroom' => $value->number_bedroom,
                     'number_bathroom' => $value->number_bathroom,
                     'square' => $value->square ? $value->square .' sq.ft' : 0  .' sq.ft',
+                    'agent_phone' => $agentPhone,
+                    'agent_email' => $agentEmail,
+                    'agent_whatsapp' => $agentWhatsApp,
                 ];   
             }
             $offPlanProperties[] = [
@@ -316,9 +549,28 @@ class HomeController extends Controller
         $banner = get_image_url(setting('theme-flex-home-vi-home_banner'));
   
       
+        $HomePage = Page::where('name','Home')->first();
+        if($HomePage){
+            $seoMeta = MetaBox::where('reference_id', $HomePage->id)->where('reference_type','Botble\Page\Models\Page')->first();
+            if($seoMeta){
+                $seoMetaDec = $seoMeta->meta_value;
+                $metaTitle =  $seoMetaDec[0]['seo_title'];
+                $metaDesc =  $seoMetaDec[0]['seo_description'];
+            }
+            else{
+                $metaTitle =  null;
+                $metaDesc =  null;
+            }
+        }
+
+
         $result_array = [
             // 'logo_image' => Theme::asset()->url('images/logo.png'),
             // 'banner_image' => Theme::asset()->url('images/banner.jpg'),
+            'id' => $HomePage->id,
+            'page_name' => $HomePage->name,
+            'meta_title' => $metaTitle,
+            'meta_description' => $metaDesc,
             'logo_image' => $logo,
             'banner_image' => $banner,
             'total_published_properties' => $totalPublishedProperties,
@@ -364,6 +616,17 @@ class HomeController extends Controller
         $forSaleProperties=$forSaleProperties['props'];
         if(!$forSaleProperties->isEmpty()){
             foreach ( $forSaleProperties as $key => $value) {
+                if($value->agent){
+                    $valueAgent = $value->agent;
+                    $agentPhone = $valueAgent->phone;
+                    $agentEmail = $valueAgent->email;
+                    $agentWhatsApp = null;
+                }
+                else{
+                    $agentPhone = null;
+                    $agentEmail = null;
+                    $agentWhatsApp = null;
+                }
                 $saleProperties[] = [
                     'id' => $value->id,
                     'purpose' => $value->purpose,
@@ -377,6 +640,9 @@ class HomeController extends Controller
                     'number_bedroom' => $value->number_bedroom,
                     'number_bathroom' => $value->number_bathroom,
                     'square' => $value->square ? $value->square .' sq.ft' : 0  .' sq.ft',
+                    'agent_phone' => $agentPhone,
+                    'agent_email' => $agentEmail,
+                    'agent_whatsapp' => $agentWhatsApp,
                 ];   
             }
             $saleProperties[] = [
@@ -402,6 +668,17 @@ class HomeController extends Controller
         $forRentProperties=$forRentProperties['props'];
         if(!$forRentProperties->isEmpty()){
             foreach ( $forRentProperties as $key => $value) {
+                if($value->agent){
+                    $valueAgent = $value->agent;
+                    $agentPhone = $valueAgent->phone;
+                    $agentEmail = $valueAgent->email;
+                    $agentWhatsApp = null;
+                }
+                else{
+                    $agentPhone = null;
+                    $agentEmail = null;
+                    $agentWhatsApp = null;
+                }
                 $rentProperties[] = [
                     'id' => $value->id,
                     'purpose' => $value->purpose,
@@ -415,6 +692,9 @@ class HomeController extends Controller
                     'number_bedroom' => $value->number_bedroom,
                     'number_bathroom' => $value->number_bathroom,
                     'square' => $value->square ? $value->square .' sq.ft' : 0  .' sq.ft',
+                    'agent_phone' => $agentPhone,
+                    'agent_email' => $agentEmail,
+                    'agent_whatsapp' => $agentWhatsApp,
                 ];  
             }
             $rentProperties[] = [
@@ -444,6 +724,17 @@ class HomeController extends Controller
         $forOffPlanProperties=$forOffPlanProperties['props'];
         if(!$forOffPlanProperties->isEmpty()){
             foreach ( $forOffPlanProperties as $key => $value) {
+                if($value->agent){
+                    $valueAgent = $value->agent;
+                    $agentPhone = $valueAgent->phone;
+                    $agentEmail = $valueAgent->email;
+                    $agentWhatsApp = null;
+                }
+                else{
+                    $agentPhone = null;
+                    $agentEmail = null;
+                    $agentWhatsApp = null;
+                }
                 $offPlanProperties[] = [
                     'id' => $value->id,
                     'purpose' => $value->purpose,
@@ -457,6 +748,9 @@ class HomeController extends Controller
                     'number_bedroom' => $value->number_bedroom,
                     'number_bathroom' => $value->number_bathroom,
                     'square' => $value->square ? $value->square .' sq.ft' : 0  .' sq.ft',
+                    'agent_phone' => $agentPhone,
+                    'agent_email' => $agentEmail,
+                    'agent_whatsapp' => $agentWhatsApp,
                 ];   
             }
             $offPlanProperties[] = [
@@ -484,7 +778,27 @@ class HomeController extends Controller
             'forRent' => $rentProperties,
             'forOffPlan' => $offPlanProperties,
         ];
+
+        $PropertyPage = Page::where('name','Properties')->first();
+        if($PropertyPage){
+            $seoMeta = MetaBox::where('reference_id', $PropertyPage->id)->where('reference_type','Botble\Page\Models\Page')->first();
+            if($seoMeta){
+                $seoMetaDec = $seoMeta->meta_value;
+                $metaTitle =  $seoMetaDec[0]['seo_title'];
+                $metaDesc =  $seoMetaDec[0]['seo_description'];
+            }
+            else{
+                $metaTitle =  null;
+                $metaDesc =  null;
+            }
+        }
+
+
         $result_array = [
+            'id' => $PropertyPage->id,
+            'page_name' => $PropertyPage->name,
+            'meta_title' => $metaTitle,
+            'meta_description' => $metaDesc,
             'sale_properties' => $sale_properties,
         ];
    
@@ -576,6 +890,20 @@ class HomeController extends Controller
            else{
                 $propertyDefaultImage = null;
            }
+
+            if($property->agent){
+                $propertyAgent = $property->agent;
+                $agentPhone = $propertyAgent->phone;
+                $agentEmail = $propertyAgent->email;
+                $agentWhatsApp = null;
+            }
+            else{
+                $agentPhone = null;
+                $agentEmail = null;
+                $agentWhatsApp = null;
+            }
+
+
             $result_array = [
                 'id' => $property->id,
                 'name' => $property->name,
@@ -665,6 +993,9 @@ class HomeController extends Controller
                 'availability' => $property->availability,
                 'is_deleted' => $property->is_deleted,
                 'is_dubai' => $property->is_dubai,
+                'agent_phone' => $agentPhone,
+                'agent_email' => $agentEmail,
+                'agent_whatsapp' => $agentWhatsApp,
                 'category' => $property->category,
             ];
            

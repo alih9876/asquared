@@ -61,7 +61,8 @@ class ProcessPropertyImport implements ShouldQueue
             $property->company = $this->row['developer_name'];
             $developer = trim($this->row['developer_name']);
             $sr_no = $this->row['srno'];
-            $property->agent_id = 3;
+            // $property->agent_id = 3;
+            $property->agent_id = 390;
 
             $property->Community = $this->row['location'];
             $property->location = $this->row['location'];
