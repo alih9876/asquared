@@ -156,11 +156,19 @@ class HomeController extends Controller
     public function home(Request $request, BaseHttpResponse $response)
     {
       
+        $totalPublishedProperties = 0;
         $sale_properties = array();
         $saleProperties = array();
         $rentProperties = array();
         $offPlanProperties = array();
         $propertyRepository = app(PropertyInterface::class);
+        $filtersCount = [
+            /*'purpose' => 'sale',*/
+            'moderation_status' => 'approved',
+        ];
+        $publishedProperties = Property::where('moderation_status','approved')->count();
+        $totalPublishedProperties = $publishedProperties;
+
         $filters = [
             /*'purpose' => 'sale',*/
             'purpose' => 'Sale',
@@ -309,6 +317,7 @@ class HomeController extends Controller
             // 'banner_image' => Theme::asset()->url('images/banner.jpg'),
             'logo_image' => $logo,
             'banner_image' => $banner,
+            'total_published_properties' => $totalPublishedProperties,
             'sale_properties' => $sale_properties,
         ];
    
@@ -514,5 +523,163 @@ class HomeController extends Controller
 
 
 
+
+
+
+
+    public function getPropertyDetail(BaseHttpResponse $response , $property_id)
+    {
+   
+        $result_array = array();
+        $propertyRepository = app(PropertyInterface::class);
+        $property = $propertyRepository->getProperty($property_id);
+        if($property){
+            $multiImages = array();
+            $propertyFloorPlans = array();
+            $propertyBrochures = array();
+            $propImages = $property->images;
+            $propFloorPlans = $property->floor_plans;
+            $propBrouchers = $property->brochures;
+            if(!empty($propImages)){
+                // Map relative paths to asset URLs
+                $multiImages = array_map(function ($relativePath) {
+                    return asset('storage/' . $relativePath);
+                }, $propImages);
+            }
+            if(!empty($propFloorPlans)){
+                // Map relative paths to asset URLs
+                $propertyFloorPlans = array_map(function ($relativePath2) {
+                    return asset('storage/' . $relativePath2);
+                }, $propFloorPlans);
+            }
+            if(!empty($propBrouchers)){
+                // Map relative paths to asset URLs
+                $propertyBrochures = array_map(function ($relativePath3) {
+                    return asset('storage/' . $relativePath3);
+                }, $propBrouchers);
+            }
+           if($property->category){
+             $propertyCategory= $property->category;
+             $propertyType = $propertyCategory->name;
+           }
+           else{
+            $propertyType = null;
+           }
+
+           if($property->default_image){
+                $propertyDefaultImage = asset('storage/' . $property->default_image);
+           }
+           else{
+                $propertyDefaultImage = null;
+           }
+            $result_array = [
+                'id' => $property->id,
+                'name' => $property->name,
+                'content' => $property->content,
+                'location' => $property->location,
+                'images' => $multiImages,
+                'project_id' => $property->project_id,
+                'number_bedroom' => $property->number_bedroom,
+                'number_bathroom' => $property->number_bathroom,
+                'number_floor' => $property->number_floor,
+                'square' => $property->square,
+                'price' => $property->price,
+                'price_unit' => $property->price_unit,
+                'is_featured' => $property->is_featured,
+                'status' => $property->status,
+                'created_at' => $property->created_at,
+                'updated_at' => $property->updated_at,
+                'type' => $property->type,
+                'description' => $property->description,
+                'currency_id' => $property->currency_id,
+                'city_id' => $property->city_id,
+                'period' => $property->period,
+                'author_id' => $property->author_id,
+                'author_type' => $property->author_type,
+                'category_id' => $property->category_id,
+                'property_type' => $propertyType,
+                'moderation_status' => $property->moderation_status,
+                'expire_date' => $property->expire_date,
+                'auto_renew' => $property->auto_renew,
+                'never_expired' => $property->never_expired,
+                'agent_id' => $property->agent_id,
+                'ad_type' => $property->ad_type,
+                'Unit_Type' => $property->Unit_Type,
+                'Unit_Model' => $property->Unit_Model,
+                'Primary_View' => $property->Primary_View,
+                'Unit_Builtup_Area' => $property->Unit_Builtup_Area,
+                'Community' => $property->community,
+                'Exclusive' => $property->Exclusive,
+                'Cheques' => $property->Cheques,
+                'Property_Name' => $property->Property_Name,
+                'Property_Ref_No' => $property->Property_Ref_No,
+                'Unit_Ref_No' => $property->Unit_Ref_No,
+                'No_of_Rooms' => $property->No_of_Rooms,
+                'long' => $property->long,
+                'lat' => $property->lat,
+                'title' => $property->title,
+                'purpose' => $property->purpose,
+                'completion_status' => $property->completion_status,
+                'viewings' => $property->viewings,
+                'rent_cycle' => $property->rent_cycle,
+                'developer_logo' => $property->developer_logo,
+                'company' => $property->company,
+                'Parking' => $property->Parking,
+                'price_on_application' => $property->price_on_application,
+                'permit_number' => $property->permit_number,
+                'xml_feed' => $property->xml_feed,
+                'subcommunity' => $property->subcommunity,
+                'location_id' => $property->location_id,
+                'living_type' => $property->living_type,
+                'dewa_number' => $property->dewa_number,
+                'furnish_type' => $property->furnish_type,
+                'service_charges' => $property->service_charges,
+                'default_image' => $propertyDefaultImage,
+                'unit_number' => $property->unit_number,
+                'notes' => $property->notes,
+                'generic_feed' => $property->generic_feed,
+                'bayut_feed' => $property->bayut_feed,
+                'dubizzle_feed' => $property->dubizzle_feed,
+                'show_home' => $property->show_home,
+                'video' => $property->video,
+                'floor_plans' => $propertyFloorPlans,
+                'milestone_payments' => $property->milestone_payments,
+                'milestones_due' => $property->milestones_due,
+                'milestones' => $property->milestones,
+                'installment_details' => $property->installment_details,
+                'installments' => $property->installments,
+                'dld_waiver' => $property->dld_waiver,
+                'bedroom_option' => $property->bedroom_option,
+                'per_sqft' => $property->per_sqft,
+                'service_fee_waiver' => $property->service_fee_waiver,
+                'completion_date' => $property->completion_date,
+                'payment_plans' => $property->payment_plans,
+                'brochures' => $propertyBrochures,
+                'area_from' => $property->area_from,
+                'starting_price' => $property->starting_price,
+                'dubai_location_id' => $property->dubai_location_id,
+                'availability' => $property->availability,
+                'is_deleted' => $property->is_deleted,
+                'is_dubai' => $property->is_dubai,
+                'category' => $property->category,
+            ];
+           
+            return $response
+            ->setData($result_array)
+            // ->setError()
+            // ->setMessage($ex->getMessage())
+              ->setMessage('Results Retrieved')
+            ->toApiResponse();
+        }
+        else{
+            return $response
+            // ->setData($result_array)
+            ->setError()
+            // ->setMessage($ex->getMessage())
+            ->setMessage('Invalid Property ID. Does not exists')
+            ->toApiResponse();
+        }
+    
+    }
   
 }

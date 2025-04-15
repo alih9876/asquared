@@ -13,6 +13,7 @@ Route::group([
     Route::get('properties', 'HomeController@getProperties');
     Route::post('search', 'HomeController@search');
     Route::get('property_types', 'HomeController@getPropertyTypes');
+    Route::get('property_detail/{id}', 'HomeController@getPropertyDetail');
 });
 
 

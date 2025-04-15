@@ -259,6 +259,7 @@ return $html;
             }else{
             // Default Image of the property. 
                 $destinationpath = public_path()."/storage/properties/";
+             
                 $dp = public_path()."/storage/properties/".$propertyFolderName."/$imageFolderName/"."image";
                 $fe = false;
                 if(file_exists($dp.".jpg")){
