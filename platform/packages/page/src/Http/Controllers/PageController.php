@@ -70,7 +70,7 @@ class PageController extends BaseController
      */
     public function store(PageRequest $request, BaseHttpResponse $response)
     {
-        dd($request->all());
+    
         // dd(array_merge($request->input(), [
         //     'user_id' => Auth::user()->getKey(),
         // ]));

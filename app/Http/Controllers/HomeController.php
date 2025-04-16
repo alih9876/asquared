@@ -192,6 +192,8 @@ class HomeController extends Controller
     
         $DeveloperPage = Page::where('name','Developers')->first();
         if($DeveloperPage){
+            $pageBanner = $DeveloperPage->image;
+            $pageBannerImage =  asset('storage/' . $pageBanner);
             $seoMeta = MetaBox::where('reference_id', $DeveloperPage->id)->where('reference_type','Botble\Page\Models\Page')->first();
             if($seoMeta){
                 $seoMetaDec = $seoMeta->meta_value;
@@ -208,6 +210,7 @@ class HomeController extends Controller
                 'page_name' => $DeveloperPage->name,
                 'meta_title' => $metaTitle,
                 'meta_description' => $metaDesc,
+                'banner_image' => $pageBannerImage,
             ];
         }
         return $response
@@ -223,6 +226,8 @@ class HomeController extends Controller
     
         $CommunityPage = Page::where('name','Communities')->first();
         if($CommunityPage){
+            $pageBanner = $CommunityPage->image;
+            $pageBannerImage =  asset('storage/' . $pageBanner);
             $seoMeta = MetaBox::where('reference_id', $CommunityPage->id)->where('reference_type','Botble\Page\Models\Page')->first();
             if($seoMeta){
                 $seoMetaDec = $seoMeta->meta_value;
@@ -239,6 +244,7 @@ class HomeController extends Controller
                 'page_name' => $CommunityPage->name,
                 'meta_title' => $metaTitle,
                 'meta_description' => $metaDesc,
+                'banner_image' => $pageBannerImage,
             ];
         }
         return $response
@@ -256,6 +262,8 @@ class HomeController extends Controller
     
         $AboutPage = Page::where('name','About Us')->first();
         if($AboutPage){
+            $pageBanner = $AboutPage->image;
+            $pageBannerImage =  asset('storage/' . $pageBanner);
             $seoMeta = MetaBox::where('reference_id', $AboutPage->id)->where('reference_type','Botble\Page\Models\Page')->first();
             if($seoMeta){
                 $seoMetaDec = $seoMeta->meta_value;
@@ -272,6 +280,7 @@ class HomeController extends Controller
                 'page_name' => $AboutPage->name,
                 'meta_title' => $metaTitle,
                 'meta_description' => $metaDesc,
+                'banner_image'=> $pageBannerImage
             ];
         }
         return $response
@@ -289,6 +298,8 @@ class HomeController extends Controller
     
         $ServicePage = Page::where('name','Service')->first();
         if($ServicePage){
+            $pageBanner = $ServicePage->image;
+            $pageBannerImage =  asset('storage/' . $pageBanner);
             $seoMeta = MetaBox::where('reference_id', $ServicePage->id)->where('reference_type','Botble\Page\Models\Page')->first();
             if($seoMeta){
                 $seoMetaDec = $seoMeta->meta_value;
@@ -305,6 +316,7 @@ class HomeController extends Controller
                 'page_name' => $ServicePage->name,
                 'meta_title' => $metaTitle,
                 'meta_description' => $metaDesc,
+                'banner_image'=> $pageBannerImage
             ];
         }
         return $response
@@ -322,6 +334,8 @@ class HomeController extends Controller
     
         $ContactPage = Page::where('name','Contact')->first();
         if($ContactPage){
+            $pageBanner = $ContactPage->image;
+            $pageBannerImage =  asset('storage/' . $pageBanner);
             $seoMeta = MetaBox::where('reference_id', $ContactPage->id)->where('reference_type','Botble\Page\Models\Page')->first();
             if($seoMeta){
                 $seoMetaDec = $seoMeta->meta_value;
@@ -338,6 +352,7 @@ class HomeController extends Controller
                 'page_name' => $ContactPage->name,
                 'meta_title' => $metaTitle,
                 'meta_description' => $metaDesc,
+                'banner_image'=> $pageBannerImage
             ];
         }
         return $response
@@ -569,6 +584,10 @@ class HomeController extends Controller
       
         $HomePage = Page::where('name','Home')->first();
         if($HomePage){
+            $pageBanner = $HomePage->image;
+            $pageBannerImage =  asset('storage/' . $pageBanner);
+           
+          
             $seoMeta = MetaBox::where('reference_id', $HomePage->id)->where('reference_type','Botble\Page\Models\Page')->first();
             if($seoMeta){
                 $seoMetaDec = $seoMeta->meta_value;
@@ -585,12 +604,12 @@ class HomeController extends Controller
         $result_array = [
             // 'logo_image' => Theme::asset()->url('images/logo.png'),
             // 'banner_image' => Theme::asset()->url('images/banner.jpg'),
+            // 'logo_image' => $logo,
             'id' => $HomePage->id,
             'page_name' => $HomePage->name,
             'meta_title' => $metaTitle,
             'meta_description' => $metaDesc,
-            'logo_image' => $logo,
-            'banner_image' => $banner,
+            'banner_image' => $pageBannerImage,
             'total_published_properties' => $totalPublishedProperties,
             'sale_properties' => $sale_properties,
         ];
