@@ -10,11 +10,14 @@ Route::group([
 ], function () {
 
     Route::get('home', 'HomeController@home');
+    Route::get('privacy', 'HomeController@privacy');
+    Route::get('terms_condition', 'HomeController@terms_condition');
+    Route::get('disclaimer', 'HomeController@disclaimer');
+    Route::get('contact', 'HomeController@contact');
     Route::get('developers', 'HomeController@developers');
     Route::get('communities', 'HomeController@communities');
     Route::get('about-us', 'HomeController@about_us');
     Route::get('service', 'HomeController@service');
-    Route::get('contact', 'HomeController@contact');
     Route::get('settings', 'HomeController@settings');
     Route::get('properties', 'HomeController@getProperties');
     Route::post('search', 'HomeController@search');

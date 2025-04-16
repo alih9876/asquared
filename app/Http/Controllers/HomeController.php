@@ -11,12 +11,14 @@ use Botble\Base\Events\DeletedContentEvent;
 use Botble\Base\Events\UpdatedContentEvent;
 
 use Botble\ACL\Repositories\Interfaces\UserInterface;
+use Botble\Slug\Repositories\Interfaces\SlugInterface;
 use Botble\Base\Http\Controllers\BaseController;
 use Botble\Base\Http\Responses\BaseHttpResponse;
 
 use Botble\Dashboard\Repositories\Interfaces\DashboardWidgetInterface;
 use Botble\Dashboard\Repositories\Interfaces\DashboardWidgetSettingInterface;
 use Exception;
+use SlugHelper;
 use Illuminate\Contracts\View\Factory;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Support\Collection;
@@ -26,6 +28,7 @@ use Auth;
 use DB;
 use Botble\RealEstate\Models\Property;
 use Botble\Page\Models\Page;
+use Botble\Slug\Models\Slug;
 use Botble\Base\Models\MetaBox;
 use Botble\RealEstate\Models\PropertyTempImages;
 use Botble\RealEstate\Models\DubaiLocations;
@@ -113,11 +116,19 @@ class HomeController extends Controller
         $resultProperties=$properties['props'];
         if(!$resultProperties->isEmpty()){
             foreach ( $resultProperties as $key => $value) {
+                $slugData = Slug::where('reference_id',$value->id)->where('prefix',SlugHelper::getPrefix(Property::class))->first();
+                if($slugData){
+                    $propSlug = $slugData->key;
+                }
+                else{
+                    $propSlug = null; 
+                }
                 $result_array[] = [
                     'id' => $value->id,
                     'purpose' => $value->purpose,
                     'completion_status' => $value->completion_status,
                     'name' => $value->name,
+                    'slug' => $propSlug,
                     'image' => Theme::asset()->url($value->default_image),
                     'price_unit' => $value->price_unit ? $value->price_unit : 'AED',
                     'price' => $value->price ? $value->price : 0,
@@ -162,6 +173,13 @@ class HomeController extends Controller
         $siteTitle =setting('theme-flex-home-site_title');
         $seoTitle =setting('theme-flex-home-seo_title');
         $seoDesc =setting('theme-flex-home-seo_description');
+        $phone =setting('theme-flex-home-hotline');
+        $whatsapp =setting('theme-flex-home-hotline');
+        $address =setting('theme-flex-home-address');
+        $email =setting('theme-flex-home-email');
+    
+       
+       
         
         
         $banner = get_image_url(setting('theme-flex-home-vi-home_banner'));
@@ -175,6 +193,10 @@ class HomeController extends Controller
             'site_title' => $siteTitle,
             'meta_title' => $seoTitle,
             'meta_description' => $seoDesc,
+            'address' => $address,
+            'phone' => $phone,
+            'email' => $email,
+            'whatsapp' => $whatsapp,
         ];
    
 
@@ -401,7 +423,7 @@ class HomeController extends Controller
                     $valueAgent = $value->agent;
                     $agentPhone = $valueAgent->phone;
                     $agentEmail = $valueAgent->email;
-                    $agentWhatsApp = null;
+                    $agentWhatsApp = $agentPhone;
                 }
                 else{
                     $agentPhone = null;
@@ -414,11 +436,21 @@ class HomeController extends Controller
                 else{
                      $propertyDefaultImage = null;
                 }
+                $slugData = Slug::where('reference_id',$value->id)->where('prefix',SlugHelper::getPrefix(Property::class))->first();
+            
+                if($slugData){
+                    $propSlug = $slugData->key;
+                }
+                else{
+                    $propSlug = null; 
+                }
+
                 $saleProperties[] = [
                     'id' => $value->id,
                     'purpose' => $value->purpose,
                     'completion_status' => $value->completion_status,
                     'name' => $value->name,
+                    'slug'=> $propSlug,
                     'image' => $propertyDefaultImage,
                     'price_unit' => $value->price_unit ? $value->price_unit : 'AED',
                     'price' => $value->price ? $value->price : 0,
@@ -459,7 +491,7 @@ class HomeController extends Controller
                     $valueAgent = $value->agent;
                     $agentPhone = $valueAgent->phone;
                     $agentEmail = $valueAgent->email;
-                    $agentWhatsApp = null;
+                    $agentWhatsApp = $agentPhone;
                 }
                 else{
                     $agentPhone = null;
@@ -472,11 +504,21 @@ class HomeController extends Controller
                 else{
                      $propertyDefaultImage2 = null;
                 }
+
+                $slugData = Slug::where('reference_id',$value->id)->where('prefix',SlugHelper::getPrefix(Property::class))->first();
+                if($slugData){
+                    $propSlug2 = $slugData->key;
+                }
+                else{
+                    $propSlug2 = null; 
+                }
+
                 $rentProperties[] = [
                     'id' => $value->id,
                     'purpose' => $value->purpose,
                     'completion_status' => $value->completion_status,
                     'name' => $value->name,
+                    'slug' => $propSlug2,
                     'image' => $propertyDefaultImage2,
                     'price_unit' => $value->price_unit ? $value->price_unit : 'AED',
                     'price' => $value->price ? $value->price : 0,
@@ -521,7 +563,7 @@ class HomeController extends Controller
                     $valueAgent = $value->agent;
                     $agentPhone = $valueAgent->phone;
                     $agentEmail = $valueAgent->email;
-                    $agentWhatsApp = null;
+                    $agentWhatsApp = $agentPhone;
                 }
                 else{
                     $agentPhone = null;
@@ -534,11 +576,20 @@ class HomeController extends Controller
                 else{
                      $propertyDefaultImage3 = null;
                 }
+                $slugData = Slug::where('reference_id',$value->id)->where('prefix',SlugHelper::getPrefix(Property::class))->first();
+                if($slugData){
+                    $propSlug3 = $slugData->key;
+                }
+                else{
+                    $propSlug3 = null; 
+                }
+
                 $offPlanProperties[] = [
                     'id' => $value->id,
                     'purpose' => $value->purpose,
                     'completion_status' => $value->completion_status,
                     'name' => $value->name,
+                    'slug' => $propSlug3,
                     'image' => $propertyDefaultImage3,
                     'price_unit' => $value->price_unit ? $value->price_unit : 'AED',
                     'price' => $value->price ? $value->price : 0,
@@ -627,6 +678,117 @@ class HomeController extends Controller
 
 
 
+    public function privacy(Request $request, BaseHttpResponse $response)
+    {
+        $result_array = array();
+    
+        $PrivacyPage = Page::where('name','Privacy Policy')->first();
+        if($PrivacyPage){
+            $pageBanner = $PrivacyPage->image;
+            $pageBannerImage =  asset('storage/' . $pageBanner);
+            $seoMeta = MetaBox::where('reference_id', $PrivacyPage->id)->where('reference_type','Botble\Page\Models\Page')->first();
+            if($seoMeta){
+                $seoMetaDec = $seoMeta->meta_value;
+                $metaTitle =  $seoMetaDec[0]['seo_title'];
+                $metaDesc =  $seoMetaDec[0]['seo_description'];
+            }
+            else{
+                $metaTitle =  null;
+                $metaDesc =  null;
+            }
+        
+            $result_array = [
+                'id' => $PrivacyPage->id,
+                'page_name' => $PrivacyPage->name,
+                'meta_title' => $metaTitle,
+                'meta_description' => $metaDesc,
+                'banner_image'=> $pageBannerImage
+            ];
+        }
+        return $response
+        ->setData($result_array)
+     
+        ->toApiResponse();
+
+    
+    }
+
+
+
+
+    public function terms_condition(Request $request, BaseHttpResponse $response)
+    {
+        $result_array = array();
+    
+        $TermPage = Page::where('name','Terms And Conditions')->first();
+        if($TermPage){
+            $pageBanner = $TermPage->image;
+            $pageBannerImage =  asset('storage/' . $pageBanner);
+            $seoMeta = MetaBox::where('reference_id', $TermPage->id)->where('reference_type','Botble\Page\Models\Page')->first();
+            if($seoMeta){
+                $seoMetaDec = $seoMeta->meta_value;
+                $metaTitle =  $seoMetaDec[0]['seo_title'];
+                $metaDesc =  $seoMetaDec[0]['seo_description'];
+            }
+            else{
+                $metaTitle =  null;
+                $metaDesc =  null;
+            }
+        
+            $result_array = [
+                'id' => $TermPage->id,
+                'page_name' => $TermPage->name,
+                'meta_title' => $metaTitle,
+                'meta_description' => $metaDesc,
+                'banner_image'=> $pageBannerImage
+            ];
+        }
+        return $response
+        ->setData($result_array)
+     
+        ->toApiResponse();
+
+    
+    }
+
+
+
+    public function disclaimer(Request $request, BaseHttpResponse $response)
+    {
+        $result_array = array();
+    
+        $DisclaimPage = Page::where('name','Disclaimer')->first();
+        if($DisclaimPage){
+            $pageBanner = $DisclaimPage->image;
+            $pageBannerImage =  asset('storage/' . $pageBanner);
+            $seoMeta = MetaBox::where('reference_id', $DisclaimPage->id)->where('reference_type','Botble\Page\Models\Page')->first();
+            if($seoMeta){
+                $seoMetaDec = $seoMeta->meta_value;
+                $metaTitle =  $seoMetaDec[0]['seo_title'];
+                $metaDesc =  $seoMetaDec[0]['seo_description'];
+            }
+            else{
+                $metaTitle =  null;
+                $metaDesc =  null;
+            }
+        
+            $result_array = [
+                'id' => $DisclaimPage->id,
+                'page_name' => $DisclaimPage->name,
+                'meta_title' => $metaTitle,
+                'meta_description' => $metaDesc,
+                'banner_image'=> $pageBannerImage
+            ];
+        }
+        return $response
+        ->setData($result_array)
+     
+        ->toApiResponse();
+
+    
+    }
+
+
     public function getProperties(Request $request, BaseHttpResponse $response)
     {
 
@@ -657,7 +819,7 @@ class HomeController extends Controller
                     $valueAgent = $value->agent;
                     $agentPhone = $valueAgent->phone;
                     $agentEmail = $valueAgent->email;
-                    $agentWhatsApp = null;
+                    $agentWhatsApp = $agentPhone;
                 }
                 else{
                     $agentPhone = null;
@@ -670,11 +832,19 @@ class HomeController extends Controller
                 else{
                      $propertyDefaultImage = null;
                 }
+                $slugData = Slug::where('reference_id',$value->id)->where('prefix',SlugHelper::getPrefix(Property::class))->first();
+                if($slugData){
+                    $propSlug = $slugData->key;
+                }
+                else{
+                    $propSlug = null; 
+                }
                 $saleProperties[] = [
                     'id' => $value->id,
                     'purpose' => $value->purpose,
                     'completion_status' => $value->completion_status,
                     'name' => $value->name,
+                    'slug' => $propSlug,
                     'image' => $propertyDefaultImage,
                     'price_unit' => $value->price_unit ? $value->price_unit : 'AED',
                     'price' => $value->price ? $value->price : 0,
@@ -715,18 +885,26 @@ class HomeController extends Controller
                     $valueAgent = $value->agent;
                     $agentPhone = $valueAgent->phone;
                     $agentEmail = $valueAgent->email;
-                    $agentWhatsApp = null;
+                    $agentWhatsApp = $agentPhone;
                 }
                 else{
                     $agentPhone = null;
                     $agentEmail = null;
                     $agentWhatsApp = null;
                 }
+                $slugData = Slug::where('reference_id',$value->id)->where('prefix',SlugHelper::getPrefix(Property::class))->first();
+                if($slugData){
+                    $propSlug2 = $slugData->key;
+                }
+                else{
+                    $propSlug2 = null; 
+                }
                 $rentProperties[] = [
                     'id' => $value->id,
                     'purpose' => $value->purpose,
                     'completion_status' => $value->completion_status,
                     'name' => $value->name,
+                    'slug' => $propSlug2,
                     'image' => Theme::asset()->url($value->default_image),
                     'price_unit' => $value->price_unit ? $value->price_unit : 'AED',
                     'price' => $value->price ? $value->price : 0,
@@ -771,18 +949,26 @@ class HomeController extends Controller
                     $valueAgent = $value->agent;
                     $agentPhone = $valueAgent->phone;
                     $agentEmail = $valueAgent->email;
-                    $agentWhatsApp = null;
+                    $agentWhatsApp = $agentPhone;
                 }
                 else{
                     $agentPhone = null;
                     $agentEmail = null;
                     $agentWhatsApp = null;
                 }
+                $slugData = Slug::where('reference_id',$value->id)->where('prefix',SlugHelper::getPrefix(Property::class))->first();
+                if($slugData){
+                    $propSlug3 = $slugData->key;
+                }
+                else{
+                    $propSlug3 = null; 
+                }
                 $offPlanProperties[] = [
                     'id' => $value->id,
                     'purpose' => $value->purpose,
                     'completion_status' => $value->completion_status,
                     'name' => $value->name,
+                    'slug' => $propSlug3,
                     'image' => Theme::asset()->url($value->default_image),
                     'price_unit' => $value->price_unit ? $value->price_unit : 'AED',
                     'price' => $value->price ? $value->price : 0,
@@ -888,12 +1074,26 @@ class HomeController extends Controller
 
 
 
-    public function getPropertyDetail(BaseHttpResponse $response , $property_id)
+    public function getPropertyDetail(BaseHttpResponse $response , $property_slug)
     {
    
+     
         $result_array = array();
         $propertyRepository = app(PropertyInterface::class);
-        $property = $propertyRepository->getProperty($property_id);
+     
+
+        // $property = $propertyRepository->getProperty($property_id);
+        $slugRepository = app(SlugInterface::class);
+        $slug = $slugRepository->getFirstBy(['slugs.key' => $property_slug, 'prefix' => SlugHelper::getPrefix(Property::class)]);
+        if (!$slug) {
+            abort(404);
+        }
+
+        $property = $propertyRepository->getProperty($slug->reference_id, ['features', 'project', 'currency', 'author', 'category']);
+        if (!$property) {
+            abort(404);
+        }
+     
         if($property){
             $multiImages = array();
             $propertyFloorPlans = array();
@@ -938,7 +1138,7 @@ class HomeController extends Controller
                 $propertyAgent = $property->agent;
                 $agentPhone = $propertyAgent->phone;
                 $agentEmail = $propertyAgent->email;
-                $agentWhatsApp = null;
+                $agentWhatsApp = $agentPhone;
             }
             else{
                 $agentPhone = null;
