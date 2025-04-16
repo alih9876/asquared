@@ -393,12 +393,18 @@ class HomeController extends Controller
                     $agentEmail = null;
                     $agentWhatsApp = null;
                 }
+                if($value->default_image){
+                     $propertyDefaultImage = asset('storage/' . $value->default_image);
+                }
+                else{
+                     $propertyDefaultImage = null;
+                }
                 $saleProperties[] = [
                     'id' => $value->id,
                     'purpose' => $value->purpose,
                     'completion_status' => $value->completion_status,
                     'name' => $value->name,
-                    'image' => Theme::asset()->url($value->default_image),
+                    'image' => $propertyDefaultImage,
                     'price_unit' => $value->price_unit ? $value->price_unit : 'AED',
                     'price' => $value->price ? $value->price : 0,
                     'type' => $value->category ? $value->category->name : '',
@@ -445,12 +451,18 @@ class HomeController extends Controller
                     $agentEmail = null;
                     $agentWhatsApp = null;
                 }
+                if($value->default_image){
+                     $propertyDefaultImage2 = asset('storage/' . $value->default_image);
+                }
+                else{
+                     $propertyDefaultImage2 = null;
+                }
                 $rentProperties[] = [
                     'id' => $value->id,
                     'purpose' => $value->purpose,
                     'completion_status' => $value->completion_status,
                     'name' => $value->name,
-                    'image' => Theme::asset()->url($value->default_image),
+                    'image' => $propertyDefaultImage2,
                     'price_unit' => $value->price_unit ? $value->price_unit : 'AED',
                     'price' => $value->price ? $value->price : 0,
                     'type' => $value->category ? $value->category->name : '',
@@ -501,12 +513,18 @@ class HomeController extends Controller
                     $agentEmail = null;
                     $agentWhatsApp = null;
                 }
+                if($value->default_image){
+                     $propertyDefaultImage3 = asset('storage/' . $value->default_image);
+                }
+                else{
+                     $propertyDefaultImage3 = null;
+                }
                 $offPlanProperties[] = [
                     'id' => $value->id,
                     'purpose' => $value->purpose,
                     'completion_status' => $value->completion_status,
                     'name' => $value->name,
-                    'image' => Theme::asset()->url($value->default_image),
+                    'image' => $propertyDefaultImage3,
                     'price_unit' => $value->price_unit ? $value->price_unit : 'AED',
                     'price' => $value->price ? $value->price : 0,
                     'type' => $value->category ? $value->category->name : '',
@@ -627,12 +645,18 @@ class HomeController extends Controller
                     $agentEmail = null;
                     $agentWhatsApp = null;
                 }
+                if($value->default_image){
+                     $propertyDefaultImage = asset('storage/' . $value->default_image);
+                }
+                else{
+                     $propertyDefaultImage = null;
+                }
                 $saleProperties[] = [
                     'id' => $value->id,
                     'purpose' => $value->purpose,
                     'completion_status' => $value->completion_status,
                     'name' => $value->name,
-                    'image' => Theme::asset()->url($value->default_image),
+                    'image' => $propertyDefaultImage,
                     'price_unit' => $value->price_unit ? $value->price_unit : 'AED',
                     'price' => $value->price ? $value->price : 0,
                     'type' => $value->category ? $value->category->name : '',
