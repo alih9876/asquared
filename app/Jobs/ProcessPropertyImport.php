@@ -16,6 +16,7 @@ use Botble\RealEstate\Repositories\Interfaces\PropertyInterface;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 use Carbon\Carbon;
+use Botble\RealEstate\Models\Investor;
 use Botble\Dashboard\Http\Controllers\DashboardController;
 use Botble\Base\Events\CreatedContentEvent;
 use Botble\RealEstate\Http\Requests\PropertyRequest;
@@ -60,9 +61,22 @@ class ProcessPropertyImport implements ShouldQueue
 
             $property->company = $this->row['developer_name'];
             $developer = trim($this->row['developer_name']);
+            $checkInvestor = Investor::where('name',  $developer)->first();
+            if ($checkInvestor == null) {
+                $addInvestor = new Investor;
+                $addInvestor->name =  $developer;
+                $addInvestor->status = 'published';
+                $addInvestor->created_at = Carbon::now();
+                $addInvestor->save();
+                $investorID = $addInvestor->id;
+            }
+            else{
+                $investorID = $checkInvestor->id;
+            }
             $sr_no = $this->row['srno'];
             // $property->agent_id = 3;
             $property->agent_id = 390;
+            $property->investor_id = $investorID;
 
             $property->Community = $this->row['location'];
             $property->location = $this->row['location'];
