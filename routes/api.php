@@ -22,6 +22,8 @@ Route::group([
     Route::get('properties', 'HomeController@getProperties');
     Route::get('developers_list', 'HomeController@getDevelopers');
     Route::post('search', 'HomeController@search');
+ 
+    Route::post('import_investors', 'HomeController@importInvestors');
     Route::post('post_contact', 'HomeController@postContact');
     Route::get('property_types', 'HomeController@getPropertyTypes');
     Route::get('post_contact_purposes', 'HomeController@getPostContactPurposes');

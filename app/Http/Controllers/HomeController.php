@@ -6,11 +6,13 @@ use Illuminate\Http\Request;
 use App\Offer;
 use Assets;
 use Illuminate\Support\Str;
+use Illuminate\Support\Facades\Log;
 use Botble\Base\Events\BeforeEditContentEvent;
 use Botble\Base\Events\CreatedContentEvent;
 use Botble\Base\Events\DeletedContentEvent;
 use Botble\Base\Events\UpdatedContentEvent;
 use EmailHandler;
+// use Maatwebsite\Excel\Excel;
 use Carbon\Carbon;
 use Botble\Contact\Http\Requests\ContactRequestApi;
 use Botble\Contact\Repositories\Interfaces\ContactInterface;
@@ -52,11 +54,19 @@ use Botble\Page\Repositories\Interfaces\PageInterface;
 use Illuminate\Contracts\Auth\Guard;
 use Botble\RealEstate\Http\Requests\PropertyRequest;
 use Botble\RealEstate\Imports\PropertiesImport;
+use Botble\RealEstate\Imports\InvestorImport;
 use Maatwebsite\Excel\Facades\Excel;
 
 
 class HomeController extends Controller
 {
+    private $excel;
+
+    function __construct(Excel $excel)
+    {
+        $this->excel=$excel;
+    }
+
     public function search(Request $request, BaseHttpResponse $response)
     {
         $result_array = array();
@@ -1104,7 +1114,7 @@ class HomeController extends Controller
         if (!$slug) {
             abort(404);
         }
-
+   
         $property = $propertyRepository->getProperty($slug->reference_id, ['features', 'project', 'currency', 'author', 'category']);
         if (!$property) {
             abort(404);
@@ -1152,12 +1162,14 @@ class HomeController extends Controller
 
             if($property->agent){
                 $propertyAgent = $property->agent;
+                $agentName = $propertyAgent->name;
                 $agentPhone = $propertyAgent->phone;
                 $agentEmail = $propertyAgent->email;
                 $agentWhatsApp = $agentPhone;
             }
             else{
                 $agentPhone = null;
+                $agentName = null;
                 $agentEmail = null;
                 $agentWhatsApp = null;
             }
@@ -1252,6 +1264,7 @@ class HomeController extends Controller
                 'availability' => $property->availability,
                 'is_deleted' => $property->is_deleted,
                 'is_dubai' => $property->is_dubai,
+                'agent_name' => $agentName,
                 'agent_phone' => $agentPhone,
                 'agent_email' => $agentEmail,
                 'agent_whatsapp' => $agentWhatsApp,
@@ -1482,5 +1495,37 @@ class HomeController extends Controller
 
 
 
+
+
+
+
+    public function importInvestors(Excel $excel,Request $request,BaseHttpResponse $response)
+    {
+        if(!$request->hasFile('import_file')){
+            $response['status'] = false;
+            $response['message'] = 'Please upload excel file';
+            return response()->json($response,500);
+        }
+        try {
+       
+            // Initiate the import process
+            Excel::import(new InvestorImport(), $request->file('import_file'));
+            // Return success message
+            return $response
+            ->setMessage('Imported successfully.')
+            ->setPreviousUrl(url()->previous())->toApiResponse();
+ 
+         } catch (\Exception $e) {
+             // Log the error for debugging
+             Log::error('Investor import failed: ' . $e->getMessage());
+             return $response
+                 ->setError()
+                 ->setMessage('Failed to start import: ' . $e->getMessage())
+                 ->setPreviousUrl(url()->previous())->toApiResponse();
+         }
+
+        dd("111");
+     
+    }
 
 }
