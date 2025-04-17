@@ -32,6 +32,13 @@ class InvestorForm extends FormAbstract
                     'data-counter' => 120,
                 ],
             ])
+            ->add('description', 'editor', [
+                'label'      => trans('core/base::forms.content'),
+                'label_attr' => ['class' => 'control-label required'],
+                'attr'       => [
+                    'rows' => 4,
+                ],
+            ])
              ->addMetaBoxes([
                 'developer_logo'    => [
                     'title'    => 'Developer Logo',

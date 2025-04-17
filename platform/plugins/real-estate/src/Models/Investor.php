@@ -23,6 +23,7 @@ class Investor extends BaseModel
     protected $fillable = [
         'name',
         'status',
+        'description',
         'developer_logo',
             ];
 

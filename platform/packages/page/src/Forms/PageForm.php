@@ -32,15 +32,15 @@ class PageForm extends FormAbstract
                     'data-counter' => 120,
                 ],
             ])
-            /*->add('description', 'textarea', [
-                'label'      => trans('core/base::forms.description'),
-                'label_attr' => ['class' => 'control-label'],
-                'attr'       => [
-                    'rows'         => 4,
-                    'placeholder'  => trans('core/base::forms.description_placeholder'),
-                    'data-counter' => 400,
-                ],
-            ])
+            // ->add('description', 'textarea', [
+            //     'label'      => trans('core/base::forms.description'),
+            //     'label_attr' => ['class' => 'control-label'],
+            //     'attr'       => [
+            //         'rows'         => 4,
+            //         'placeholder'  => trans('core/base::forms.description_placeholder'),
+            //         'data-counter' => 400,
+            //     ],
+            // ])
             ->add('content', 'editor', [
                 'label'      => trans('core/base::forms.content'),
                 'label_attr' => ['class' => 'control-label required'],
@@ -48,7 +48,7 @@ class PageForm extends FormAbstract
                     'placeholder'     => trans('core/base::forms.description_placeholder'),
                     'with-short-code' => true,
                 ],
-            ])*/
+            ])
             /*->add('is_featured', 'onOff', [
                 'label'         => trans('core/base::forms.is_featured'),
                 'label_attr'    => ['class' => 'control-label'],

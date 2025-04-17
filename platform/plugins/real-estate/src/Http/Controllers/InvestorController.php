@@ -109,6 +109,7 @@ class InvestorController extends BaseController
 
         page_title()->setTitle(trans('plugins/real-estate::investor.edit') . ' "' . $investor->name . '"');
 
+      
         return $formBuilder->create(InvestorForm::class, ['model' => $investor])->renderForm();
     }
 
@@ -120,9 +121,9 @@ class InvestorController extends BaseController
     public function update($id, InvestorRequest $request, BaseHttpResponse $response)
     {
         $investor = $this->investorRepository->findOrFail($id);
-
+    
         $investor->fill($request->input());
-
+    
         $this->investorRepository->createOrUpdate($investor);
 
         $checkSlug = Slug::where('reference_id',$investor->id)->where('reference_type','Botble\RealEstate\Models\Investor')->first();
@@ -136,7 +137,7 @@ class InvestorController extends BaseController
             $newSlug->created_at = Carbon::now();
             $newSlug->save();
         }
-        
+
         event(new UpdatedContentEvent(INVESTOR_MODULE_SCREEN_NAME, $request, $investor));
 
         return $response
