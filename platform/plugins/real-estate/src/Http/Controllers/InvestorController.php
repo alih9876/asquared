@@ -7,7 +7,10 @@ use Botble\RealEstate\Http\Requests\InvestorRequest;
 use Botble\RealEstate\Repositories\Interfaces\InvestorInterface;
 use Botble\Base\Http\Controllers\BaseController;
 use Illuminate\Contracts\View\Factory;
+use Botble\Slug\Models\Slug;
+use Illuminate\Support\Str;
 use Illuminate\Http\Request;
+use Carbon\Carbon;
 use Exception;
 use Botble\RealEstate\Tables\InvestorTable;
 use Botble\Base\Events\CreatedContentEvent;
@@ -70,7 +73,18 @@ class InvestorController extends BaseController
     {
          $request->merge(['developer_logo' => json_encode($request->input('developer_logo'))]);
         $investor = $this->investorRepository->createOrUpdate($request->input());
-
+        $checkSlug = Slug::where('reference_id',$investor->id)->where('reference_type','Botble\RealEstate\Models\Investor')->first();
+        if($checkSlug){
+        }{
+            $newSlug = new Slug;
+            $newSlug->key = Str::slug($investor->name);
+            $newSlug->reference_id = $investor->id;
+            $newSlug->reference_type = 'Botble\RealEstate\Models\Investor';
+            $newSlug->prefix = 'investors';
+            $newSlug->created_at = Carbon::now();
+            $newSlug->save();
+        }
+      
         event(new CreatedContentEvent(INVESTOR_MODULE_SCREEN_NAME, $request, $investor));
 
         return $response
@@ -111,6 +125,18 @@ class InvestorController extends BaseController
 
         $this->investorRepository->createOrUpdate($investor);
 
+        $checkSlug = Slug::where('reference_id',$investor->id)->where('reference_type','Botble\RealEstate\Models\Investor')->first();
+        if($checkSlug){
+        }{
+            $newSlug = new Slug;
+            $newSlug->key = Str::slug($investor->name);
+            $newSlug->reference_id = $investor->id;
+            $newSlug->reference_type = 'Botble\RealEstate\Models\Investor';
+            $newSlug->prefix = 'investors';
+            $newSlug->created_at = Carbon::now();
+            $newSlug->save();
+        }
+        
         event(new UpdatedContentEvent(INVESTOR_MODULE_SCREEN_NAME, $request, $investor));
 
         return $response

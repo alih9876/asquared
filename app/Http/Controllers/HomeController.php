@@ -5,10 +5,15 @@ namespace App\Http\Controllers;
 use Illuminate\Http\Request;
 use App\Offer;
 use Assets;
+use Illuminate\Support\Str;
 use Botble\Base\Events\BeforeEditContentEvent;
 use Botble\Base\Events\CreatedContentEvent;
 use Botble\Base\Events\DeletedContentEvent;
 use Botble\Base\Events\UpdatedContentEvent;
+use EmailHandler;
+use Carbon\Carbon;
+use Botble\Contact\Http\Requests\ContactRequestApi;
+use Botble\Contact\Repositories\Interfaces\ContactInterface;
 
 use Botble\ACL\Repositories\Interfaces\UserInterface;
 use Botble\Slug\Repositories\Interfaces\SlugInterface;
@@ -27,6 +32,7 @@ use Illuminate\View\View;
 use Auth;
 use DB;
 use Botble\RealEstate\Models\Property;
+use Botble\RealEstate\Models\Investor;
 use Botble\Page\Models\Page;
 use Botble\Slug\Models\Slug;
 use Botble\Base\Models\MetaBox;
@@ -40,6 +46,7 @@ use Session;
 use Theme;
 use Botble\RealEstate\Repositories\Interfaces\CategoryInterface;
 use Botble\RealEstate\Repositories\Interfaces\ProjectInterface;
+use Botble\RealEstate\Repositories\Interfaces\InvestorInterface;
 use Botble\RealEstate\Repositories\Interfaces\PropertyInterface;
 use Botble\Page\Repositories\Interfaces\PageInterface;
 use Illuminate\Contracts\Auth\Guard;
@@ -233,6 +240,7 @@ class HomeController extends Controller
                 'meta_title' => $metaTitle,
                 'meta_description' => $metaDesc,
                 'banner_image' => $pageBannerImage,
+                'page_content' => $DeveloperPage->content,
             ];
         }
         return $response
@@ -267,6 +275,7 @@ class HomeController extends Controller
                 'meta_title' => $metaTitle,
                 'meta_description' => $metaDesc,
                 'banner_image' => $pageBannerImage,
+                'page_content' => $CommunityPage->content,
             ];
         }
         return $response
@@ -302,7 +311,8 @@ class HomeController extends Controller
                 'page_name' => $AboutPage->name,
                 'meta_title' => $metaTitle,
                 'meta_description' => $metaDesc,
-                'banner_image'=> $pageBannerImage
+                'banner_image'=> $pageBannerImage,
+                'page_content' => $AboutPage->content,
             ];
         }
         return $response
@@ -338,7 +348,8 @@ class HomeController extends Controller
                 'page_name' => $ServicePage->name,
                 'meta_title' => $metaTitle,
                 'meta_description' => $metaDesc,
-                'banner_image'=> $pageBannerImage
+                'banner_image'=> $pageBannerImage,
+                'page_content' => $ServicePage->content,
             ];
         }
         return $response
@@ -374,7 +385,8 @@ class HomeController extends Controller
                 'page_name' => $ContactPage->name,
                 'meta_title' => $metaTitle,
                 'meta_description' => $metaDesc,
-                'banner_image'=> $pageBannerImage
+                'banner_image'=> $pageBannerImage,
+                'page_content' => $ContactPage->content,
             ];
         }
         return $response
@@ -661,6 +673,7 @@ class HomeController extends Controller
             'meta_title' => $metaTitle,
             'meta_description' => $metaDesc,
             'banner_image' => $pageBannerImage,
+            'page_content' => $HomePage->content,
             'total_published_properties' => $totalPublishedProperties,
             'sale_properties' => $sale_properties,
         ];
@@ -702,7 +715,8 @@ class HomeController extends Controller
                 'page_name' => $PrivacyPage->name,
                 'meta_title' => $metaTitle,
                 'meta_description' => $metaDesc,
-                'banner_image'=> $pageBannerImage
+                'banner_image'=> $pageBannerImage,
+                'page_content' => $PrivacyPage->content,
             ];
         }
         return $response
@@ -740,7 +754,8 @@ class HomeController extends Controller
                 'page_name' => $TermPage->name,
                 'meta_title' => $metaTitle,
                 'meta_description' => $metaDesc,
-                'banner_image'=> $pageBannerImage
+                'banner_image'=> $pageBannerImage,
+                'page_content' => $TermPage->content,
             ];
         }
         return $response
@@ -777,7 +792,8 @@ class HomeController extends Controller
                 'page_name' => $DisclaimPage->name,
                 'meta_title' => $metaTitle,
                 'meta_description' => $metaDesc,
-                'banner_image'=> $pageBannerImage
+                'banner_image'=> $pageBannerImage,
+                'page_content' => $DisclaimPage->content,
             ];
         }
         return $response
@@ -1260,4 +1276,211 @@ class HomeController extends Controller
     
     }
   
+
+
+    public function postContact(ContactRequestApi $request, BaseHttpResponse $response)
+    {
+        try {
+            $contactRepository = app(ContactInterface::class);
+            $contact = $contactRepository->getModel();
+            $contact->fill($request->input());
+            $ajax = $request->input('ajax');
+
+            $contactRepository->createOrUpdate($contact);
+
+            EmailHandler::setModule(CONTACT_MODULE_SCREEN_NAME)
+                ->setVariableValues([
+                    'contact_name'    => $contact->name ?? 'N/A',
+                    'contact_subject' => $contact->subject ?? 'N/A',
+                    'contact_email'   => $contact->email ?? 'N/A',
+                    'contact_phone'   => $contact->phone ?? 'N/A',
+                    'contact_address' => $contact->address ?? 'N/A',
+                    'contact_content' => $contact->content ?? 'N/A',
+                ])
+                ->sendUsingTemplate('notice');
+                if(!empty($ajax)){
+                    echo json_encode(['status' => 200, 'message' => 'Thank you for contacting asquared.']);
+                    exit;
+                }
+            return $response->setMessage(trans('plugins/contact::contact.email.success'));
+        } catch (Exception $exception) {
+            info($exception->getMessage());
+            return $response
+                ->setError()
+                ->setMessage(trans('plugins/contact::contact.email.failed'));
+        }
+    }
+
+
+
+
+
+    public function getPostContactPurposes(Request $request, BaseHttpResponse $response)
+    {
+        $result_array = array();
+    
+        $result_array = [
+            'buy a property' => "I'd like to buy a property",
+            'discuss advertising' => "I'd like to discuss advertising",
+            'business idea' => "I'd like to share a business idea",
+            'list property' => "I'd like to list a proeprty with you",
+            'general comment' => "I have a general comment",
+            'rent a property' => "I'd like to rent a property",
+            'join team' => "I'd like to join your team",
+        ];
+        return $response
+        ->setData($result_array)
+        // ->setError()
+        // ->setMessage($ex->getMessage())
+          // ->setMessage('Results Retrieved')
+        ->toApiResponse();
+
+    }
+
+
+
+
+
+
+
+    public function getDevelopers(Request $request, BaseHttpResponse $response)
+    {
+
+        $investors = array();
+        $slugDat = null;
+        $investorRepository = app(InvestorInterface::class);
+        $forDevelopers = Investor::where('status','published')->get();
+        if(!$forDevelopers->isEmpty()){
+            foreach ($forDevelopers as $key => $forDev) {
+                $DefaultImage = asset('storage/' . $forDev->developer_logo);
+                $logo = str_replace(['\\"', '"'], '', $DefaultImage);
+                $logo = str_replace(['\\"', '\\\\', '\\'], '', $logo);
+
+                // Ensure there's a slash between folder and filename if missing
+                $logo = preg_replace('/(developer-logos-\d+)([a-zA-Z0-9\-]+\.(png|jpg|jpeg|gif))/', '$1/$2', $logo);
+            
+                $checkSlug = Slug::where('reference_id',$forDev->id)->where('reference_type','Botble\RealEstate\Models\Investor')->first();
+                if($checkSlug){
+                    $slugDat = $checkSlug->key;
+                }{
+                    $newSlug = new Slug;
+                    $newSlug->key = Str::slug($forDev->name);
+                    $newSlug->reference_id = $forDev->id;
+                    $newSlug->reference_type = 'Botble\RealEstate\Models\Investor';
+                    $newSlug->prefix = 'investors';
+                    $newSlug->created_at = Carbon::now();
+                    $newSlug->save();
+                    $slugDat = $newSlug->key;
+                }
+
+                $investors[] = [
+                    'id' => $forDev->id,
+                    'name' => $forDev->name,
+                    'slug' => $slugDat,
+                    'logo' => $logo,
+                ];
+            }
+        }
+    
+    
+
+
+        return $response
+        ->setData($investors)
+        // ->setError()
+        // ->setMessage($ex->getMessage())
+          // ->setMessage('Results Retrieved')
+        ->toApiResponse();
+   
+
+    }
+
+
+
+
+    public function getDeveloperDetail(BaseHttpResponse $response , $developer_slug)
+    {
+   
+     
+        $result_array = array();
+     
+        // $property = $propertyRepository->getProperty($property_id);
+        $slugRepository = app(SlugInterface::class);
+        $slug = $slugRepository->getFirstBy(['slugs.key' => $developer_slug, 'prefix' => 'investors']);
+    
+        if (!$slug) {
+            abort(404);
+        }
+    
+        $investor = Investor::where('id',$slug->reference_id)->first();
+        if (!$investor) {
+            abort(404);
+        }
+     
+        if($investor){
+            $developer_properties = array();
+           $DefaultImage = asset('storage/' .$investor->developer_logo);
+           $logo = str_replace(['\\"', '"'], '', $DefaultImage);
+           $logo = str_replace(['\\"', '\\\\', '\\'], '', $logo);
+
+           // Ensure there's a slash between folder and filename if missing
+           $logo = preg_replace('/(developer-logos-\d+)([a-zA-Z0-9\-]+\.(png|jpg|jpeg|gif))/', '$1/$2', $logo);
+
+            $developerProperties = Property::where('investor_id',$investor->id)->get();
+            if(!$developerProperties->isEmpty()){
+                foreach ($developerProperties as $key => $devProp) {
+                    $slug2 = $slugRepository->getFirstBy(['slugs.reference_id' => $devProp->id, 'prefix' => 'properties']);
+                    if($slug2){
+                        $devPropSlug = $slug2->key;
+                    }
+                    else{
+                        $devPropSlug = null;
+                    }
+
+                    if($devProp->default_image){
+                        $propertyDefaultImage = asset('storage/' . $devProp->default_image);
+                   }
+                   else{
+                        $propertyDefaultImage = null;
+                   }
+
+                    $developer_properties[] = [
+                        'id' => $devProp->id,
+                        'name' => $devProp->name,
+                        'slug' => $devPropSlug,
+                        'default_image' =>  $propertyDefaultImage,
+                    ];
+                }
+            }
+            $result_array = [
+                'id' => $investor->id,
+                'name' => $investor->name,
+                'slug' => $investor->slug,
+                'logo' => $logo,
+                'description' => $investor->description,
+                'developer_properties' => $developer_properties,
+            ];
+           
+            return $response
+            ->setData($result_array)
+            // ->setError()
+            // ->setMessage($ex->getMessage())
+              ->setMessage('Result Retrieved')
+            ->toApiResponse();
+        }
+        else{
+            return $response
+            // ->setData($result_array)
+            ->setError()
+            // ->setMessage($ex->getMessage())
+            ->setMessage('Invalid Investor ID. Does not exists')
+            ->toApiResponse();
+        }
+    
+    }
+  
+
+
+
+
 }

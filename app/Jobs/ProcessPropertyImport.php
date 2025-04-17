@@ -287,8 +287,8 @@ class ProcessPropertyImport implements ShouldQueue
                 $property->moderation_status = 'pending';
             } else {
                 $property->moderation_status = 'approved';
-                $pref = Property::whereRaw("Property_Ref_No LIKE 'ASQ-S-%'")->max('Property_Ref_No');
-                $property->Property_Ref_No = $pref ? ++$pref : 'ASQ-S-0001';
+                $pref = Property::whereRaw("Property_Ref_No LIKE 'AS-S-%'")->max('Property_Ref_No');
+                $property->Property_Ref_No = $pref ? ++$pref : 'AS-S-0001';
             }
 
             $property->xml_feed = 0;

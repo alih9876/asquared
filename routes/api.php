@@ -20,9 +20,13 @@ Route::group([
     Route::get('service', 'HomeController@service');
     Route::get('settings', 'HomeController@settings');
     Route::get('properties', 'HomeController@getProperties');
+    Route::get('developers_list', 'HomeController@getDevelopers');
     Route::post('search', 'HomeController@search');
+    Route::post('post_contact', 'HomeController@postContact');
     Route::get('property_types', 'HomeController@getPropertyTypes');
+    Route::get('post_contact_purposes', 'HomeController@getPostContactPurposes');
     Route::get('property_detail/{id}', 'HomeController@getPropertyDetail');
+    Route::get('developer_detail/{id}', 'HomeController@getDeveloperDetail');
 });
 
 
