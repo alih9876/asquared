@@ -22,9 +22,12 @@ Route::group([
     Route::get('properties', 'HomeController@getProperties');
     Route::get('developers_list', 'HomeController@getDevelopers');
     Route::post('search', 'HomeController@search');
- 
+    Route::post('import-investors/status', 'HomeController@checkInvestorImportStatus');
     Route::post('import_investors', 'HomeController@importInvestors');
+    Route::post('import-projects/status', 'HomeController@checkProjectImportStatus');
+    Route::post('import_projects', 'HomeController@importProject');
     Route::post('post_contact', 'HomeController@postContact');
+    Route::post('post_consult', 'HomeController@postConsult');
     Route::get('property_types', 'HomeController@getPropertyTypes');
     Route::get('post_contact_purposes', 'HomeController@getPostContactPurposes');
     Route::get('property_detail/{id}', 'HomeController@getPropertyDetail');

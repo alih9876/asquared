@@ -13,9 +13,12 @@ use Botble\Base\Events\DeletedContentEvent;
 use Botble\Base\Events\UpdatedContentEvent;
 use EmailHandler;
 // use Maatwebsite\Excel\Excel;
+use Illuminate\Support\Facades\Cache;
 use Carbon\Carbon;
 use Botble\Contact\Http\Requests\ContactRequestApi;
 use Botble\Contact\Repositories\Interfaces\ContactInterface;
+use Botble\RealEstate\Http\Requests\ConsultRequestApi;
+use Botble\RealEstate\Repositories\Interfaces\ConsultInterface;
 
 use Botble\ACL\Repositories\Interfaces\UserInterface;
 use Botble\Slug\Repositories\Interfaces\SlugInterface;
@@ -1163,6 +1166,7 @@ class HomeController extends Controller
             if($property->agent){
                 $propertyAgent = $property->agent;
                 $agentName = $propertyAgent->name;
+                $agentImage = get_image_url($propertyAgent->profile_image);
                 $agentPhone = $propertyAgent->phone;
                 $agentEmail = $propertyAgent->email;
                 $agentWhatsApp = $agentPhone;
@@ -1170,6 +1174,7 @@ class HomeController extends Controller
             else{
                 $agentPhone = null;
                 $agentName = null;
+                $agentImage = null;
                 $agentEmail = null;
                 $agentWhatsApp = null;
             }
@@ -1190,6 +1195,8 @@ class HomeController extends Controller
                     $propertyAmenties[] = [
                         'name' => $valueProp->name,
                         'icon' => get_object_image(json_decode($valueProp->icon)),
+                        // 'icon' =>  Theme::asset()->url('images/'.str_replace("\"","", $valueProp->icon)),
+                       
                     ];
                 }
             }
@@ -1285,6 +1292,7 @@ class HomeController extends Controller
                 'is_deleted' => $property->is_deleted,
                 'is_dubai' => $property->is_dubai,
                 'agent_name' => $agentName,
+                'agent_image' => $agentImage,
                 'agent_phone' => $agentPhone,
                 'agent_email' => $agentEmail,
                 'agent_whatsapp' => $agentWhatsApp,
@@ -1532,12 +1540,14 @@ class HomeController extends Controller
             ->setPreviousUrl(url()->previous())->toApiResponse();
         }
         try {
-       
-            // Initiate the import process
-            Excel::import(new InvestorImport(), $request->file('import_file'));
+            $investorImport = new InvestorImport();
+                // Initiate the import process
+            Excel::import($investorImport, $request->file('import_file'));
+            // Excel::import(new InvestorImport(), $request->file('import_file'));
             // Return success message
             return $response
-            ->setMessage('Imported successfully.')
+            ->setMessage('Import started at background now...')
+            ->setData(['import_id' => $investorImport->getImportId()])
             ->setPreviousUrl(url()->previous())->toApiResponse();
  
          } catch (\Exception $e) {
@@ -1549,8 +1559,108 @@ class HomeController extends Controller
                  ->setPreviousUrl(url()->previous())->toApiResponse();
          }
 
-        dd("111");
-     
+   
     }
+
+
+
+
+    public function checkInvestorImportStatus(Request $request, BaseHttpResponse $response)
+{
+    $importId = $request->input('import_id');
+    if (!$importId) {
+        return $response
+            ->setError()
+            ->setMessage('Import ID is required.')
+            ->toApiResponse();
+    }
+
+    // Fetch stats directly from cache using the provided importId
+    $stats = Cache::get($importId, [
+        'inserted' => 0,
+        'updated' => 0,
+        'rejected' => 0,
+        'total' => 0,
+        'processed' => 0,
+    ]);
+
+    // Check if import is complete
+    $isComplete = $stats['processed'] >= $stats['total'];
+    // Generate message similar to InvestorImport::getMessage
+    $message = $isComplete
+        ? "Import completed: {$stats['inserted']} inserted, {$stats['updated']} updated, {$stats['rejected']} rejected."
+        : 'Import is still processing...';
+
+    return $response
+        ->setData([
+            'total' => $stats['total'],
+            'inserted' => $stats['inserted'],
+            'updated' => $stats['updated'],
+            'rejected' => $stats['rejected'],
+            'processed' => $stats['processed'],
+            'is_complete' => $isComplete,
+           'message' => $message,
+        ])
+        ->setMessage($isComplete ? 'Import completed.' : 'Import in progress.')
+        ->toApiResponse();
+}
+
+
+
+
+public function postConsult(ConsultRequestApi $request, BaseHttpResponse $response,    PropertyInterface $propertyRepository,
+ProjectInterface $projectRepository)
+{
+    try {
+        $consultRepository = app(ConsultInterface::class);
+        $consult = $consultRepository->getModel();
+
+        $sendTo = null;
+        $link = null;
+        $subject = null;
+
+        if($request->input('project_id')){
+            $request->merge(['project_id' => $request->input('project_id')]);
+            $project = $projectRepository->findById($request->input('project_id'));
+            if ($project) {
+                $link = $project->url;
+                $subject = $project->name;
+            }
+        }
+        else{
+            $request->merge(['property_id' => $request->input('property_id')]);
+            $property = $propertyRepository->findById($request->input('property_id'), ['author']);
+            if ($property && $property->author->email) {
+                $sendTo = $property->author->email;
+                $link = $property->url;
+                $subject = $property->name;
+            }
+        }
+    
+        $consult->fill($request->input());
+        $consultRepository->createOrUpdate($consult);
+
+        EmailHandler::setModule(REAL_ESTATE_MODULE_SCREEN_NAME)
+            ->setVariableValues([
+                'consult_name'    => $consult->name ?? 'N/A',
+                'consult_email'   => $consult->email ?? 'N/A',
+                'consult_phone'   => $consult->phone ?? 'N/A',
+                'consult_content' => $consult->content ?? 'N/A',
+                'consult_link'    => $link ?? 'N/A',
+                'consult_subject' => $subject ?? 'N/A',
+            ])
+            ->sendUsingTemplate('notice', $sendTo);
+
+        return $response->setMessage(trans('plugins/real-estate::consult.email.success'));
+    } catch (Exception $ex) {
+        info($ex->getMessage());
+        return $response
+            ->setError()
+            ->setMessage(trans('plugins/real-estate::consult.email.failed'));
+    }
+}
+
+
+
 
 }

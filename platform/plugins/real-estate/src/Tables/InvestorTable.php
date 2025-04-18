@@ -70,6 +70,7 @@ class InvestorTable extends TableAbstract
                 return $item->status->toHtml();
             });
 
+     
         return apply_filters(BASE_FILTER_GET_LIST_DATA, $data, $this->repository->getModel())
             ->addColumn('operations', function ($item) {
                 return table_actions('investor.edit', 'investor.destroy', $item);
@@ -93,7 +94,7 @@ class InvestorTable extends TableAbstract
             're_investors.created_at',
             're_investors.status',
         ]);
-
+   
         return $this->applyScopes(apply_filters(BASE_FILTER_TABLE_QUERY, $query, $model));
     }
 

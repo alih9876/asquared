@@ -60,7 +60,7 @@ class ProcessPropertyImport implements ShouldQueue
             $propertyFolderName = $this->row['folder'];
 
             $property->company = $this->row['developer_name'];
-            $developer = trim($this->row['developer_name']);
+            $developer = $this->row['developer_name'];
             $checkInvestor = Investor::where('name',  $developer)->first();
             if ($checkInvestor == null) {
                 $addInvestor = new Investor;
@@ -232,7 +232,8 @@ class ProcessPropertyImport implements ShouldQueue
                 $multiImagePaths = array_filter($multiImageFiles, function ($file) {
                     $filename = basename($file);
                     $allowedExtensions = ['jpg', 'jpeg', 'png', 'gif'];
-                    $excludedFiles = ['image.jpg', 'image.png', 'image.jpeg'];
+                    // $excludedFiles = ['image.jpg', 'image.png', 'image.jpeg'];
+                    $excludedFiles = ['image.jpg', 'image.png', 'image.jpeg', 'image-150x150.jpg', 'image-180x180.jpg', 'image-225.jpg', 'image-250.jpg', 'image-261.jpg'];
                     return in_array(strtolower(pathinfo($file, PATHINFO_EXTENSION)), $allowedExtensions)
                         && !in_array($filename, $excludedFiles);
                 });

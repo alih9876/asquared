@@ -46,9 +46,9 @@ class InvestorController extends BaseController
      */
     public function index(InvestorTable $table)
     {
-
+      
         page_title()->setTitle(trans('plugins/real-estate::investor.name'));
-
+     
         return $table->renderTable();
     }
 

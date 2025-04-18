@@ -71,6 +71,11 @@ class Project extends BaseModel
         'status' => ProjectStatusEnum::class,
     ];
 
+    public function project_categories(){
+        return $this->hasMany('Botble\RealEstate\Models\ProjectCategories','project_id','id');
+    } 
+    
+
     /**
      * @return HasMany
      */

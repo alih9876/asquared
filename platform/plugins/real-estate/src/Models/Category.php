@@ -41,4 +41,9 @@ class Category extends BaseModel
         return $this->hasMany('Botble\RealEstate\Models\PropertyCategory','property_id','id');
     } 
     
+    public function project_categories(){
+        return $this->hasMany('Botble\RealEstate\Models\ProjectCategory','project_id','id');
+    } 
+
+
 }
