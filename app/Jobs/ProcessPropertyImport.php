@@ -6,6 +6,8 @@ use Illuminate\Bus\Queueable;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Foundation\Bus\Dispatchable;
 use Illuminate\Queue\InteractsWithQueue;
+use Botble\Base\Events\DeletedContentEvent;
+use Botble\Base\Events\UpdatedContentEvent;
 use Illuminate\Queue\SerializesModels;
 use Botble\RealEstate\Models\Property;
 use Botble\RealEstate\Models\DubaiLocations;
@@ -28,6 +30,8 @@ class ProcessPropertyImport implements ShouldQueue
     use Dispatchable, InteractsWithQueue, Queueable, SerializesModels;
 
     protected $row;
+    protected $isEdit = 0;
+    protected $propertyRepository;
 
     /**
      * Create a new job instance.
@@ -37,6 +41,7 @@ class ProcessPropertyImport implements ShouldQueue
     public function __construct(array $row)
     {
         $this->row = $row;
+    
     }
 
     /**
@@ -52,7 +57,19 @@ class ProcessPropertyImport implements ShouldQueue
                 return;
             }
 
-            $property = app(PropertyInterface::class)->getModel();
+            if (!isset($this->row['property_title'])) {
+                return;
+            }
+            $this->propertyRepository = app(PropertyInterface::class);
+            // $property = $this->propertyRepository->findOrFail($id, ['features', 'author']);
+            $property = Property::where('name',$this->row['property_title'])->first();
+            if($property == null){
+                $property = app(PropertyInterface::class)->getModel();
+                $this->isEdit = 0;
+            }
+            else{
+                $this->isEdit = 1;
+            }    
             $dubaiLocationId = null;
             $categoryIds = [];
 
@@ -313,7 +330,14 @@ class ProcessPropertyImport implements ShouldQueue
             // Save property
             $request = new PropertyRequest();
             app(PropertyInterface::class)->createOrUpdate($property);
-            event(new CreatedContentEvent(PROPERTY_MODULE_SCREEN_NAME, $request, $property));
+
+            if($this->isEdit == 1){
+                event(new UpdatedContentEvent(PROPERTY_MODULE_SCREEN_NAME, $request, $property));
+            }
+            else{
+                event(new CreatedContentEvent(PROPERTY_MODULE_SCREEN_NAME, $request, $property));
+            }
+          
 
             // Insert language meta
             DB::table('language_meta')->insert([

@@ -25,7 +25,7 @@ Route::group([
     Route::post('import-investors/status', 'HomeController@checkInvestorImportStatus');
     Route::post('import_investors', 'HomeController@importInvestors');
     Route::post('import-projects/status', 'HomeController@checkProjectImportStatus');
-    Route::post('import_projects', 'HomeController@importProject');
+    Route::post('import_projects', 'HomeController@importProjects');
     Route::post('post_contact', 'HomeController@postContact');
     Route::post('post_consult', 'HomeController@postConsult');
     Route::get('property_types', 'HomeController@getPropertyTypes');

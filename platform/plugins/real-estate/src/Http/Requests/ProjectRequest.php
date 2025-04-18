@@ -19,7 +19,8 @@ class ProjectRequest extends Request
         return [
             'name'         => 'required|max:120',
             'description'  => 'max:350',
-            'content'      => 'required',
+            // 'content'      => 'required',
+          
             'number_block' => 'numeric|min:0|max:10000|nullable',
             'number_floor' => 'numeric|min:0|max:10000|nullable',
             'number_flat'  => 'numeric|min:0|max:10000|nullable',

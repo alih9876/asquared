@@ -11,6 +11,7 @@ use Botble\Base\Events\BeforeEditContentEvent;
 use Botble\Base\Events\CreatedContentEvent;
 use Botble\Base\Events\DeletedContentEvent;
 use Botble\Base\Events\UpdatedContentEvent;
+
 use EmailHandler;
 // use Maatwebsite\Excel\Excel;
 use Illuminate\Support\Facades\Cache;
@@ -57,6 +58,7 @@ use Botble\Page\Repositories\Interfaces\PageInterface;
 use Illuminate\Contracts\Auth\Guard;
 use Botble\RealEstate\Http\Requests\PropertyRequest;
 use Botble\RealEstate\Imports\PropertiesImport;
+use Botble\RealEstate\Imports\ProjectImport;
 use Botble\RealEstate\Imports\InvestorImport;
 use Maatwebsite\Excel\Facades\Excel;
 
@@ -136,6 +138,7 @@ class HomeController extends Controller
         $resultProperties=$properties['props'];
         if(!$resultProperties->isEmpty()){
             foreach ( $resultProperties as $key => $value) {
+                $logoDev = null;
                 $slugData = Slug::where('reference_id',$value->id)->where('prefix',SlugHelper::getPrefix(Property::class))->first();
                 if($slugData){
                     $propSlug = $slugData->key;
@@ -143,9 +146,23 @@ class HomeController extends Controller
                 else{
                     $propSlug = null; 
                 }
+                $getPropInvestor = Investor::where('id',$value->investor_id)->first();
+                if($getPropInvestor){
+                    $developerLogo = $getPropInvestor->developer_logo;
+                    $DefaultImage = asset('storage/' .$developerLogo);
+                    $logo = str_replace(['\\"', '"'], '', $DefaultImage);
+                    $logo = str_replace(['\\"', '\\\\', '\\'], '', $logo);
+         
+                    // Ensure there's a slash between folder and filename if missing
+                    $logoDev = preg_replace('/(developer-logos-\d+)([a-zA-Z0-9\-]+\.(png|jpg|jpeg|gif))/', '$1/$2', $logo);
+                }
+                else{
+                    $logoDev = null;
+                }
                 $result_array[] = [
                     'id' => $value->id,
                     'purpose' => $value->purpose,
+                    'developer_logo' => $logoDev,
                     'completion_status' => $value->completion_status,
                     'name' => $value->name,
                     'slug' => $propSlug,
@@ -1604,6 +1621,88 @@ class HomeController extends Controller
         ->setMessage($isComplete ? 'Import completed.' : 'Import in progress.')
         ->toApiResponse();
 }
+
+
+
+
+public function importProjects(Excel $excel,Request $request,BaseHttpResponse $response)
+{
+    if(!$request->hasFile('import_file')){
+        // $response['status'] = false;
+        // $response['message'] = 'Please upload excel file';
+        // return response()->json($response,500);
+
+        return $response
+        ->setMessage('Please upload excel file.')
+        ->setPreviousUrl(url()->previous())->toApiResponse();
+    }
+    try {
+        $projectImport = new ProjectImport();
+            // Initiate the import process
+        Excel::import($projectImport, $request->file('import_file'));
+        // Excel::import(new ProjectImport(), $request->file('import_file'));
+        // Return success message
+        return $response
+        ->setMessage('Import started at background now...')
+        ->setData(['import_id' => $projectImport->getImportId()])
+        ->setPreviousUrl(url()->previous())->toApiResponse();
+
+     } catch (\Exception $e) {
+         // Log the error for debugging
+         Log::error('Project import failed: ' . $e->getMessage());
+         return $response
+             ->setError()
+             ->setMessage('Failed to start import: ' . $e->getMessage())
+             ->setPreviousUrl(url()->previous())->toApiResponse();
+     }
+
+
+}
+
+
+
+
+public function checkProjectImportStatus(Request $request, BaseHttpResponse $response)
+{
+    $importId = $request->input('import_id');
+    if (!$importId) {
+        return $response
+            ->setError()
+            ->setMessage('Import ID is required.')
+            ->toApiResponse();
+    }
+
+    // Fetch stats directly from cache using the provided importId
+    $stats = Cache::get($importId, [
+        'inserted' => 0,
+        'updated' => 0,
+        'rejected' => 0,
+        'total' => 0,
+        'processed' => 0,
+    ]);
+
+    // Check if import is complete
+    $isComplete = $stats['processed'] >= $stats['total'];
+    // Generate message similar to InvestorImport::getMessage
+    $message = $isComplete
+        ? "Import completed: {$stats['inserted']} inserted, {$stats['updated']} updated, {$stats['rejected']} rejected."
+        : 'Import is still processing...';
+
+    return $response
+        ->setData([
+            'total' => $stats['total'],
+            'inserted' => $stats['inserted'],
+            'updated' => $stats['updated'],
+            'rejected' => $stats['rejected'],
+            'processed' => $stats['processed'],
+            'is_complete' => $isComplete,
+           'message' => $message,
+        ])
+        ->setMessage($isComplete ? 'Import completed.' : 'Import in progress.')
+        ->toApiResponse();
+}
+
+
 
 
 

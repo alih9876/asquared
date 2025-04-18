@@ -62,8 +62,18 @@ class Project extends BaseModel
         'banner_image',
         'completion_status',
         'area_from',
+        'dubai_location_id',
+        'is_dubai',
+        'lat',
+        'long',
+        'bedroom_option',
+        'installments',
+        'installment_details',
+        'xml_feed',
+        'generic_feed'
     ];
 
+  
     /**
      * @var array
      */
