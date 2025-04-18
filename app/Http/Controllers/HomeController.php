@@ -1174,6 +1174,26 @@ class HomeController extends Controller
                 $agentWhatsApp = null;
             }
 
+            $propertyFeatureIds =  array();
+            $propertyAmenties =  array();
+            $propertyFeatures = DB::table('re_property_features')
+            ->where('property_id', $property->id)
+            ->get();
+            if(!$propertyFeatures->isEmpty()){
+                foreach ($propertyFeatures as $key => $propFeature) {
+                    $propertyFeatureIds[] = $propFeature->feature_id;
+                }
+            }
+            $getPropFeatures = Feature::whereIn('id',$propertyFeatureIds)->where('status','published')->get();
+            if(!$getPropFeatures->isEmpty()){
+                foreach ($getPropFeatures as $key => $valueProp) {
+                    $propertyAmenties[] = [
+                        'name' => $valueProp->name,
+                        'icon' => get_object_image(json_decode($valueProp->icon)),
+                    ];
+                }
+            }
+           
 
             $result_array = [
                 'id' => $property->id,
@@ -1268,6 +1288,7 @@ class HomeController extends Controller
                 'agent_phone' => $agentPhone,
                 'agent_email' => $agentEmail,
                 'agent_whatsapp' => $agentWhatsApp,
+                'amenities' => $propertyAmenties,
                 'category' => $property->category,
             ];
            
@@ -1502,9 +1523,13 @@ class HomeController extends Controller
     public function importInvestors(Excel $excel,Request $request,BaseHttpResponse $response)
     {
         if(!$request->hasFile('import_file')){
-            $response['status'] = false;
-            $response['message'] = 'Please upload excel file';
-            return response()->json($response,500);
+            // $response['status'] = false;
+            // $response['message'] = 'Please upload excel file';
+            // return response()->json($response,500);
+
+            return $response
+            ->setMessage('Please upload excel file.')
+            ->setPreviousUrl(url()->previous())->toApiResponse();
         }
         try {
        
