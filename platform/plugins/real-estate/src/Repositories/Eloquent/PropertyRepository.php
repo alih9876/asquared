@@ -55,7 +55,7 @@ class PropertyRepository extends RepositoriesAbstract implements PropertyInterfa
     {
         $filters = array_merge([
             'keyword'     => null,
-            'is_featured'     => null,
+            'is_featured'     => 0,
             'show_home'     => null,
             'Exclusive'     => null,
             'type'        => null,
@@ -186,7 +186,8 @@ class PropertyRepository extends RepositoriesAbstract implements PropertyInterfa
             }
             
         }
-        if ($filters['is_featured'] !== null) {
+      
+        if ($filters['is_featured'] !== 0) {
             $this->model = $this->model->where('re_properties.is_featured', 1);
         }
         if ($filters['show_home'] !== null) {

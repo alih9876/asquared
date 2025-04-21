@@ -330,7 +330,7 @@ class ProcessPropertyImport implements ShouldQueue
             // Save property
             $request = new PropertyRequest();
             app(PropertyInterface::class)->createOrUpdate($property);
-
+        
             if($this->isEdit == 1){
                 event(new UpdatedContentEvent(PROPERTY_MODULE_SCREEN_NAME, $request, $property));
             }

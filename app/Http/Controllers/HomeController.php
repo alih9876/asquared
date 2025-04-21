@@ -514,11 +514,12 @@ class HomeController extends Controller
         $filters = [
             /*'purpose' => 'sale',*/
             'purpose' => 'Sale',
+            'is_featured' => 1,
         ];
 
         $params = [
             'paginate' => [
-                'per_page'      => 8,
+                'per_page'      => 9,
                 'current_paged' => 1,
             ],
             'order_by' => ['re_properties.created_at' => 'DESC'],
@@ -598,25 +599,10 @@ class HomeController extends Controller
                     'agent_whatsapp' => $agentWhatsApp,
                 ];   
             }
-            $saleProperties[] = [
-                'pagination' => [
-                    'total' => $forSaleProperties->total(),           // Total number of items
-                    'per_page' => $forSaleProperties->perPage(),      // Items per page
-                    'current_page' => $forSaleProperties->currentPage(), // Current page number
-                    'last_page' => $forSaleProperties->lastPage(),    // Last page number
-                    'from' => $forSaleProperties->firstItem(),        // Index of the first item on this page
-                    'to' => $forSaleProperties->lastItem(),           // Index of the last item on this page
-                    'links' => [
-                        'first' => $forSaleProperties->url(1),         // URL for the first page
-                        'last' => $forSaleProperties->url($forSaleProperties->lastPage()), // URL for the last page
-                        'prev' => $forSaleProperties->previousPageUrl(), // URL for the previous page (null if none)
-                        'next' => $forSaleProperties->nextPageUrl(),     // URL for the next page (null if none)
-                    ],
-                ],
-            ];
         }
     
         $filters['purpose'] = 'Rent';
+        $filters['is_featured'] = 1;
         $forRentProperties = $propertyRepository->getProperties($filters, $params);
         $forRentProperties=$forRentProperties['props'];
         if(!$forRentProperties->isEmpty()){
@@ -690,28 +676,13 @@ class HomeController extends Controller
                     'agent_whatsapp' => $agentWhatsApp,
                 ];  
             }
-            $rentProperties[] = [
-                'pagination' => [
-                    'total' => $forRentProperties->total(),           // Total number of items
-                    'per_page' => $forRentProperties->perPage(),      // Items per page
-                    'current_page' => $forRentProperties->currentPage(), // Current page number
-                    'last_page' => $forRentProperties->lastPage(),    // Last page number
-                    'from' => $forRentProperties->firstItem(),        // Index of the first item on this page
-                    'to' => $forRentProperties->lastItem(),           // Index of the last item on this page
-                    'links' => [
-                        'first' => $forRentProperties->url(1),         // URL for the first page
-                        'last' => $forRentProperties->url($forRentProperties->lastPage()), // URL for the last page
-                        'prev' => $forRentProperties->previousPageUrl(), // URL for the previous page (null if none)
-                        'next' => $forRentProperties->nextPageUrl(),     // URL for the next page (null if none)
-                    ],
-                ],
-            ];
         }
 
 
 
         $filters = [
             'completion_status' => 'off_plan',
+            'is_featured' => 1,
         ];
         $forOffPlanProperties = $propertyRepository->getProperties($filters, $params);
         $forOffPlanProperties=$forOffPlanProperties['props'];
@@ -786,22 +757,7 @@ class HomeController extends Controller
                     'agent_whatsapp' => $agentWhatsApp,
                 ];   
             }
-            $offPlanProperties[] = [
-                'pagination' => [
-                    'total' => $forOffPlanProperties->total(),           // Total number of items
-                    'per_page' => $forOffPlanProperties->perPage(),      // Items per page
-                    'current_page' => $forOffPlanProperties->currentPage(), // Current page number
-                    'last_page' => $forOffPlanProperties->lastPage(),    // Last page number
-                    'from' => $forOffPlanProperties->firstItem(),        // Index of the first item on this page
-                    'to' => $forOffPlanProperties->lastItem(),           // Index of the last item on this page
-                    'links' => [
-                        'first' => $forOffPlanProperties->url(1),         // URL for the first page
-                        'last' => $forOffPlanProperties->url($forOffPlanProperties->lastPage()), // URL for the last page
-                        'prev' => $forOffPlanProperties->previousPageUrl(), // URL for the previous page (null if none)
-                        'next' => $forOffPlanProperties->nextPageUrl(),     // URL for the next page (null if none)
-                    ],
-                ],
-            ];
+         
         }
 
 
@@ -845,7 +801,7 @@ class HomeController extends Controller
             'meta_description' => $metaDesc,
             'banner_image' => $pageBannerImage,
             'page_content' => $HomePage->content,
-            'total_published_properties' => $totalPublishedProperties,
+            // 'total_published_properties' => $totalPublishedProperties,
             'sale_properties' => $sale_properties,
         ];
    
@@ -1505,8 +1461,32 @@ class HomeController extends Controller
                 $dubaiLocation= $property->location;
             }
 
+            $brochureLink = null;
+            $propBrouchers = $property->brochures;
+            if(!empty($propBrouchers)){
+                // Map relative paths to asset URLs
+                $propertyBrochures = array_map(function ($relativePath3) {
+                    return asset('storage/' . $relativePath3);
+                }, $propBrouchers);
+            }
+            if(isset($propertyBrochures[0])){
+                $brochureLink = $propertyBrochures[0];
+            }
+            
+            $investorProp = Investor::where('id',$property->investor_id)->first();
+       
+            if ($investorProp) {
+                $developerName = $investorProp->name;
+            }
+            else{
+                $developerName = '';
+            }
 
+
+            $metaTitle = $property->name. ' By ' .$developerName. ' at ' .$dubaiLocation;
+          
             $result_array = [
+                'meta_title' => $metaTitle,
                 'id' => $property->id,
                 'name' => $property->name,
                 'content' => $property->content,
@@ -1516,6 +1496,7 @@ class HomeController extends Controller
                 'number_bedroom' => $property->number_bedroom,
                 'number_bathroom' => $property->number_bathroom,
                 'number_floor' => $property->number_floor,
+                'bedroom_option' => $property->bedroom_option,
                 'square' => $property->square,
                 'price' => $property->price,
                 'price_unit' => $property->price_unit,
@@ -1584,12 +1565,12 @@ class HomeController extends Controller
                 'installment_details' => $property->installment_details,
                 'installments' => $property->installments,
                 'dld_waiver' => $property->dld_waiver,
-                'bedroom_option' => $property->bedroom_option,
+              
                 'per_sqft' => $property->per_sqft,
                 'service_fee_waiver' => $property->service_fee_waiver,
                 'completion_date' => $property->completion_date,
                 'payment_plans' => $property->payment_plans,
-                'brochures' => $propertyBrochures,
+              
                 'area_from' => $property->area_from,
                 'starting_price' => $property->starting_price,
              
@@ -1604,6 +1585,7 @@ class HomeController extends Controller
                 'agent_whatsapp' => $agentWhatsApp,
                 'floor_plans' => $propertyFloorPlans,
                 'floor_plan_details' => $floorPlanDetails,
+                'broucher_link' => $brochureLink,
                 'amenities' => $propertyAmenties,
                 'faqs' => $faqFormatted,
                 'category' => $property->category,
@@ -1803,10 +1785,23 @@ class HomeController extends Controller
                     ];
                 }
             }
+            // $investorProp = Investor::where('id',$property->investor_id)->first();
+       
+            // if ($investorProp) {
+            //     $developerName = $investorProp->name;
+            // }
+            // else{
+            //     $developerName = '';
+            // }
+
+
+            // $metaTitle = $investor->name. ' at ' .$dubaiLocation;
+
             $result_array = [
+                // 'meta_title' => $metaTitle,
                 'id' => $investor->id,
                 'name' => $investor->name,
-                'slug' => $investor->slug,
+                'slug' => $developer_slug,
                 'logo' => $logo,
                 'description' => $investor->description,
                 'developer_properties' => $developer_properties,
