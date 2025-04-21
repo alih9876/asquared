@@ -104,6 +104,7 @@ class Property extends BaseModel
 'dld_waiver',
 'bedroom_option',
 'per_sqft',
+'qr_code',
     ];
 
     /**

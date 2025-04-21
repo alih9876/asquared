@@ -24,6 +24,7 @@ class Investor extends BaseModel
         'name',
         'status',
         'description',
+        'is_featured',
         'developer_logo',
             ];
 

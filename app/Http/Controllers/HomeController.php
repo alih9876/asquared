@@ -38,6 +38,7 @@ use Illuminate\View\View;
 use Auth;
 use DB;
 use Botble\RealEstate\Models\Property;
+use Botble\RealEstate\Models\Testimonial;
 use Botble\RealEstate\Models\Investor;
 use Botble\Page\Models\Page;
 use Botble\Slug\Models\Slug;
@@ -215,9 +216,63 @@ class HomeController extends Controller
         $address =setting('theme-flex-home-address');
         $email =setting('theme-flex-home-email');
     
-       
-       
+        $developers = array();
+        $communities = array();
+
+        $getTopDevelopers = Investor::where('is_featured',1)->orderBy('id','DESC')->limit(10)->get();
+        if(!$getTopDevelopers->isEmpty()){
+            foreach ($getTopDevelopers as $key => $top1) {
+                $developerLogo = $top1->developer_logo;
+                $DefaultImage = asset('storage/' .$developerLogo);
+                $logo = str_replace(['\\"', '"'], '', $DefaultImage);
+                $logo = str_replace(['\\"', '\\\\', '\\'], '', $logo);
+                // Ensure there's a slash between folder and filename if missing
+                $logoDev = preg_replace('/(developer-logos-\d+)([a-zA-Z0-9\-]+\.(png|jpg|jpeg|gif))/', '$1/$2', $logo);
+
+
+                $checkSlug = Slug::where('reference_id',$top1->id)->where('reference_type','Botble\RealEstate\Models\Investor')->first();
+                if($checkSlug){
+                    $slugDat = $checkSlug->key;
+                }{
+                    $newSlug = new Slug;
+                    $newSlug->key = Str::slug($top1->name);
+                    $newSlug->reference_id = $top1->id;
+                    $newSlug->reference_type = 'Botble\RealEstate\Models\Investor';
+                    $newSlug->prefix = 'investors';
+                    $newSlug->created_at = Carbon::now();
+                    $newSlug->save();
+                    $slugDat = $newSlug->key;
+                }
+
+
+                $developers[] = [
+                    'id' => $top1->id,
+                    'name' => $top1->name,
+                    'image' => $logoDev,
+                    'slug' => $slugDat,
+                ];
+            }
+        }
+    
         
+        $getTopCommunities = DubaiLocations::where('is_featured',1)->orderBy('id','DESC')->limit(10)->get();
+        if(!$getTopCommunities->isEmpty()){
+            foreach ($getTopCommunities as $key => $top2) {
+
+                $communities[] = [
+                    'id' => $top2->id,
+                    'community' => $top2->community,
+                    'community_ar' => $top2->community_ar,
+                    'subcommunity' => $top2->subcommunity,
+                    'subcommunity_ar' => $top2->subcommunity_ar,
+                    'city_ar' => $top2->city_ar,
+                    'city' => $top2->city,
+                    'city_ar' => $top2->city_ar,
+                    'slug' => $slugDat,
+                ];
+            }
+        }
+
         
         $banner = get_image_url(setting('theme-flex-home-vi-home_banner'));
   
@@ -234,6 +289,8 @@ class HomeController extends Controller
             'phone' => $phone,
             'email' => $email,
             'whatsapp' => $whatsapp,
+            'top_developers' => $developers,
+            'top_communities' => $communities
         ];
    
 
@@ -1914,6 +1971,56 @@ public function getTestmonials(Request $request, BaseHttpResponse $response)
     ->setData($responseData)
     ->toApiResponse();
 }
+
+
+
+
+
+
+public function getTestmonialsData(Request $request, BaseHttpResponse $response)
+{
+
+    $testmonials = array();
+    $result_testmonials = array();
+
+    $getData = Testimonial::orderBy('id','DESC')->paginate(20);
+
+    if(!$getData->isEmpty()){
+        foreach ( $getData as $key => $value) {
+            $testmonials[] = [
+                'id' => $value->id,
+                'name' => $value->name,
+                'pic' => get_object_image($value->picture),
+                'review_date' => $value->review_date,
+                'rating' => $value->rating,
+                'review' => $value->review,
+            ];   
+        }
+    }
+
+    $responseData = [
+        'testmonials' => $testmonials,
+        'pagination' => [
+            'total' => $getData->total(),
+            'per_page' => $getData->perPage(),
+            'current_page' => $getData->currentPage(),
+            'last_page' => $getData->lastPage(),
+            'from' => $getData->firstItem(),
+            'to' => $getData->lastItem(),
+            'links' => [
+                'first' => $getData->url(1),
+                'last' => $getData->url($getData->lastPage()),
+                'prev' => $getData->previousPageUrl(),
+                'next' => $getData->nextPageUrl(),
+            ],
+        ],
+    ];
+    return $response
+    ->setData($responseData)
+    ->toApiResponse();
+}
+
+
 
 
 
