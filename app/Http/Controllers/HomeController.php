@@ -263,12 +263,12 @@ class HomeController extends Controller
                     'id' => $top2->id,
                     'community' => $top2->community,
                     'community_ar' => $top2->community_ar,
+                    'image' => asset('storage/community_image.png'),
                     'subcommunity' => $top2->subcommunity,
                     'subcommunity_ar' => $top2->subcommunity_ar,
                     'city_ar' => $top2->city_ar,
                     'city' => $top2->city,
                     'city_ar' => $top2->city_ar,
-                    'slug' => $slugDat,
                 ];
             }
         }
@@ -1317,6 +1317,14 @@ class HomeController extends Controller
                 $propertyDefaultImage = null;
            }
 
+
+            if($property->qr_code){
+            $propertyQRCode = asset('storage/' . $property->qr_code);
+            }
+            else{
+                 $propertyQRCode = null;
+            }
+
             if($property->agent){
                 $propertyAgent = $property->agent;
                 $agentName = $propertyAgent->name;
@@ -1466,6 +1474,7 @@ class HomeController extends Controller
                 'availability' => $property->availability,
                 'is_deleted' => $property->is_deleted,
                 'is_dubai' => $property->is_dubai,
+                'qr_code' => $propertyQRCode,
                 'agent_name' => $agentName,
                 'agent_image' => $agentImage,
                 'agent_phone' => $agentPhone,

@@ -1531,19 +1531,24 @@ public function custom_logout(Request $request,Guard $guard){
         public function admin_property_update(Request $request){
 
             $files = $request->images;
+            $qr_code = $request->qr_code;
+       
 
         // dd($request->images);exit;
             $new = Property::where('id',$request->form_key)->first();
 
             $default_image=$new->default_image;
 
+            if(isset($request->qr_code)){
+
+            }
         // $images_array = [];
             if(isset($new->images)){
                 if(isset($request->images))
                     $files = $request->images;
                 if(is_array($files) && count($files) > 0)
-                {
-                // dd('asdasd');
+            {
+            
 
                     $existing_images = $request->existing_images;
                     $images_array=$existing_images;
@@ -1601,14 +1606,14 @@ public function custom_logout(Request $request,Guard $guard){
                     // latest carrurnt try
                     self::add_watermark_to_image($uploaded, $wtrmk, $new_image_path);
                     echo $new_image_path;
-                }
+                    }
 
-                // $existing_images = array_merge($existing_images,$images_array);
-                // $images_array = $existing_images;
-                $all_images = json_encode($images_array);
-                // print_r($all_images);exit;
+                    // $existing_images = array_merge($existing_images,$images_array);
+                    // $images_array = $existing_images;
+                    $all_images = json_encode($images_array);
+                    // print_r($all_images);exit;
 
-                $new->images = $all_images;
+                    $new->images = $all_images;
 
             }
             else{
@@ -1879,11 +1884,11 @@ public function custom_logout(Request $request,Guard $guard){
             $new->permit_number = $request->permit_number;
             $new->dewa_number = $request->dewa_number;
             $new->living_type = $request->living_type;
-            if($request->furnish_type == 'Yes')
+            if($request->furnishing_type == 'Yes')
                 $new->furnish_type = 1;
-            if($request->furnish_type == 'No')
+            if($request->furnishing_type == 'No')
                 $new->furnish_type = 0;
-            if($request->furnish_type == 'Partly')
+            if($request->furnishing_type == 'Partly')
                 $new->furnish_type = 2;
 
             if($request->has('xml_feed')){

@@ -934,15 +934,24 @@
 
                                             <div class="col-md-6">
                                                 <div class="form-group row">
-                                                    <label class="col-md-12 col-form-label">Price on
-                                                    Application</label>
-                                                    <div class="col-md-12">
-                                                        <label>
-                                                            <input type="radio" value="1" <?php if($property->price_on_application==1) echo "checked='checked'"; ?> name="price_on_application">&nbsp;Yes</label><br>
-                                                            <label><input type="radio" <?php if($property->price_on_application==0) echo "checked='checked'"; ?> value="0" name="price_on_application">&nbsp;No</label>
+                                                    <label class="col-md-12 col-form-label">QR Code</label>
+                                                        <div class="col-md-12">
+                                                            <input type="file" id="qr_code" name="qr_code">
                                                         </div>
                                                     </div>
-                                                </div>
+                                            </div>
+
+
+
+                                         
+
+
+
+
+
+                                       
+
+
 
 
                                                             <!-- <div class="col-md-6">
@@ -976,6 +985,7 @@
 
 
 
+
 <div class="row">
     <div class="col-md-12" style="position: relative;">
         <p align="right" class="images-count"><span id="img-count">{{count($property->images)}}</span>/30</p>
@@ -1003,6 +1013,7 @@
 
         <input type="hidden" id="swap1">
         <input type="hidden" id="swap2">
+       
         <input type="file" id="default_img" name="default_img"  style="display:none;">
         <div   class="row sortable"  id="tableLocation" >
             @php $it=0; @endphp 
@@ -1021,6 +1032,7 @@
             @endphp
             <div class="col-2 img-sf card" style="width: 8rem;"   >
                 <input type="hidden" name="existing_images[]" value="{{$img}}">
+                <input type="hidden" name="existing_qr_code" value="{{$img}}">
                 <img class="card-img-top" src="{{asset('storage/'.$img)}}" alt="Card image cap" style="height:105px;overflow:hidden;">
                 <span class="card-body" style="padding:0.5rem  !important;">
                     <input value="{{$index}}" type="radio" class="radio-def" name="default" {{$checked}} >
