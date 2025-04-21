@@ -1785,6 +1785,11 @@ class HomeController extends Controller
                     ];
                 }
             }
+
+
+
+
+            
             // $investorProp = Investor::where('id',$property->investor_id)->first();
        
             // if ($investorProp) {
