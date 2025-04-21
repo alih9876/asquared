@@ -153,7 +153,13 @@ class PropertyRepository extends RepositoriesAbstract implements PropertyInterfa
                 ->orWhereHas('features', function($query) use ($filters){
                     $query->where('name', 'LIKE', "%".$filters['keyword']."%");
                 })
-                ->orWhere('re_properties.location', 'LIKE', '%' . $filters['keyword'] . '%');
+                ->orWhere('re_properties.location', 'LIKE', '%' . $filters['keyword'] . '%')
+                ->orWhere('re_properties.subcommunity', 'LIKE', '%' . $filters['keyword'] . '%')
+                ->orWhere('re_properties.Community', 'LIKE', '%' . $filters['keyword'] . '%')
+                ->orWhereHas('dubai_location', function($query2) use ($filters){
+                    $query2->where('community', 'LIKE', "%".$filters['keyword']."%")
+                            ->orwhere('subcommunity', 'LIKE', "%".$filters['keyword']."%");
+                });
             });
         }
         if ($filters['viewings'] !== null) {

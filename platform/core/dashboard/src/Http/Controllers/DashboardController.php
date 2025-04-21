@@ -1540,7 +1540,12 @@ public function custom_logout(Request $request,Guard $guard){
             $default_image=$new->default_image;
 
             if(isset($request->qr_code)){
-
+                $existing_qr_code = $request->existing_qr_code;
+                $qr_images_array=$existing_qr_code;
+                $qrimageName = uniqid().'.jpg';//.$f->extension();
+                $qr_code->move(public_path('/storage/property-qr-images'), $qrimageName);
+                $pictureQr = 'property-qr-images/'.$qrimageName;
+                $new->qr_code = $pictureQr;
             }
         // $images_array = [];
             if(isset($new->images)){

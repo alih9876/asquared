@@ -105,6 +105,8 @@ class Property extends BaseModel
 'bedroom_option',
 'per_sqft',
 'qr_code',
+'permit_number',
+'dubai_location_id',
     ];
 
     /**
@@ -133,6 +135,14 @@ class Property extends BaseModel
     {
         return $this->belongsTo(Project::class, 'project_id')->withDefault();
     }
+
+
+    public function dubai_location(): BelongsTo
+    {
+        return $this->belongsTo(DubaiLocations::class, 'dubai_location_id')->withDefault();
+    }
+
+
 
     public function property_categories(){
         return $this->hasMany('Botble\RealEstate\Models\PropertyCategories','property_id','id');

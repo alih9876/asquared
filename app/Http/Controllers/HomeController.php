@@ -88,6 +88,8 @@ class HomeController extends Controller
         $price = $request->price;
         $sort_by_price = $request->sort_by_price;
         $for_type = $request->for_type;
+        $search_text = $request->search_text;
+  
    
         if($for_type == 'Sale' || $for_type == 'sale'){
             $purpose = 'Sale';
@@ -127,7 +129,9 @@ class HomeController extends Controller
             'max_area' => $area,
             'max_price' => $price,
             'sort' => $sort,
+            'keyword' => $search_text,
         ];
+   
         $params = [
             'paginate' => [
                 'per_page'      => 8,
@@ -160,6 +164,13 @@ class HomeController extends Controller
                 else{
                     $logoDev = null;
                 }
+                if($value->dubai_location){
+                    $getDubaiLocation = $value->dubai_location;
+                    $dubaiLocation=$getDubaiLocation->city;
+                }
+                else{
+                    $dubaiLocation= $value->location;
+                }
                 $result_array[] = [
                     'id' => $value->id,
                     'purpose' => $value->purpose,
@@ -171,7 +182,7 @@ class HomeController extends Controller
                     'price_unit' => $value->price_unit ? $value->price_unit : 'AED',
                     'price' => $value->price ? $value->price : 0,
                     'type' => $value->category ? $value->category->name : '',
-                    'location' => $value->location,
+                    'location' => $dubaiLocation,
                     'number_bedroom' => $value->number_bedroom,
                     'number_bathroom' => $value->number_bathroom,
                     'square' => $value->square ? $value->square .' sq.ft' : 0  .' sq.ft',
@@ -207,7 +218,7 @@ class HomeController extends Controller
     }
     public function settings(Request $request, BaseHttpResponse $response)
     {
-        $logo =get_image_url(setting('admin_logo'));
+        $logo2 =get_image_url(setting('admin_logo'));
         $siteTitle =setting('theme-flex-home-site_title');
         $seoTitle =setting('theme-flex-home-seo_title');
         $seoDesc =setting('theme-flex-home-seo_description');
@@ -280,7 +291,7 @@ class HomeController extends Controller
         $result_array = [
             // 'logo_image' => Theme::asset()->url('images/logo.png'),
             // 'banner_image' => Theme::asset()->url('images/banner.jpg'),
-            'logo_image' => $logo,
+            'logo_image' => $logo2,
             'banner_image' => $banner,
             'site_title' => $siteTitle,
             'meta_title' => $seoTitle,
@@ -544,17 +555,41 @@ class HomeController extends Controller
                     $propSlug = null; 
                 }
 
+                if($value->dubai_location){
+                    $getDubaiLocation = $value->dubai_location;
+                    $dubaiLocation=$getDubaiLocation->city;
+                }
+                else{
+                    $dubaiLocation= $value->location;
+                }
+
+                $getPropInvestor1 = Investor::where('id',$value->investor_id)->first();
+                if($getPropInvestor1){
+                    $developerLogo1 = $getPropInvestor1->developer_logo;
+                    $DefaultImage1 = asset('storage/' .$developerLogo1);
+                    $logo1 = str_replace(['\\"', '"'], '', $DefaultImage1);
+                    $logo1 = str_replace(['\\"', '\\\\', '\\'], '', $logo1);
+         
+                    // Ensure there's a slash between folder and filename if missing
+                    $logoDev1 = preg_replace('/(developer-logos-\d+)([a-zA-Z0-9\-]+\.(png|jpg|jpeg|gif))/', '$1/$2', $logo1);
+                }
+                else{
+                    $logoDev1 = null;
+                }
+
+
                 $saleProperties[] = [
                     'id' => $value->id,
                     'purpose' => $value->purpose,
                     'completion_status' => $value->completion_status,
                     'name' => $value->name,
+                    'developer_logo' => $logoDev1,
                     'slug'=> $propSlug,
                     'image' => $propertyDefaultImage,
                     'price_unit' => $value->price_unit ? $value->price_unit : 'AED',
                     'price' => $value->price ? $value->price : 0,
                     'type' => $value->category ? $value->category->name : '',
-                    'location' => $value->location,
+                    'location' => $dubaiLocation,
                     'number_bedroom' => $value->number_bedroom,
                     'number_bathroom' => $value->number_bathroom,
                     'square' => $value->square ? $value->square .' sq.ft' : 0  .' sq.ft',
@@ -611,18 +646,42 @@ class HomeController extends Controller
                 else{
                     $propSlug2 = null; 
                 }
+                if($value->dubai_location){
+                    $getDubaiLocation = $value->dubai_location;
+                    $dubaiLocation2=$getDubaiLocation->city;
+                }
+                else{
+                    $dubaiLocation2= $value->location;
+                }
+
+
+                $getPropInvestor2 = Investor::where('id',$value->investor_id)->first();
+                if($getPropInvestor2){
+                    $developerLogo2 = $getPropInvestor2->developer_logo;
+                    $DefaultImage2 = asset('storage/' .$developerLogo2);
+                    $logo2 = str_replace(['\\"', '"'], '', $DefaultImage2);
+                    $logo2 = str_replace(['\\"', '\\\\', '\\'], '', $logo2);
+         
+                    // Ensure there's a slash between folder and filename if missing
+                    $logoDev2 = preg_replace('/(developer-logos-\d+)([a-zA-Z0-9\-]+\.(png|jpg|jpeg|gif))/', '$1/$2', $logo2);
+                }
+                else{
+                    $logoDev2 = null;
+                }
+
 
                 $rentProperties[] = [
                     'id' => $value->id,
                     'purpose' => $value->purpose,
                     'completion_status' => $value->completion_status,
                     'name' => $value->name,
+                    'developer_logo' => $logoDev2,
                     'slug' => $propSlug2,
                     'image' => $propertyDefaultImage2,
                     'price_unit' => $value->price_unit ? $value->price_unit : 'AED',
                     'price' => $value->price ? $value->price : 0,
                     'type' => $value->category ? $value->category->name : '',
-                    'location' => $value->location,
+                    'location' => $dubaiLocation2,
                     'number_bedroom' => $value->number_bedroom,
                     'number_bathroom' => $value->number_bathroom,
                     'square' => $value->square ? $value->square .' sq.ft' : 0  .' sq.ft',
@@ -683,17 +742,42 @@ class HomeController extends Controller
                     $propSlug3 = null; 
                 }
 
+                if($value->dubai_location){
+                    $getDubaiLocation = $value->dubai_location;
+                    $dubaiLocation3=$getDubaiLocation->city;
+                }
+                else{
+                    $dubaiLocation3= $value->location;
+                }
+                
+
+                $getPropInvestor3 = Investor::where('id',$value->investor_id)->first();
+                if($getPropInvestor3){
+                    $developerLogo3 = $getPropInvestor3->developer_logo;
+                    $DefaultImage3 = asset('storage/' .$developerLogo3);
+                    $logo3 = str_replace(['\\"', '"'], '', $DefaultImage3);
+                    $logo3 = str_replace(['\\"', '\\\\', '\\'], '', $logo3);
+         
+                    // Ensure there's a slash between folder and filename if missing
+                    $logoDev3 = preg_replace('/(developer-logos-\d+)([a-zA-Z0-9\-]+\.(png|jpg|jpeg|gif))/', '$1/$2', $logo3);
+                }
+                else{
+                    $logoDev3 = null;
+                }
+
+
                 $offPlanProperties[] = [
                     'id' => $value->id,
                     'purpose' => $value->purpose,
                     'completion_status' => $value->completion_status,
                     'name' => $value->name,
+                    'developer_logo' => $logoDev3,
                     'slug' => $propSlug3,
                     'image' => $propertyDefaultImage3,
                     'price_unit' => $value->price_unit ? $value->price_unit : 'AED',
                     'price' => $value->price ? $value->price : 0,
                     'type' => $value->category ? $value->category->name : '',
-                    'location' => $value->location,
+                    'location' => $dubaiLocation3,
                     'number_bedroom' => $value->number_bedroom,
                     'number_bathroom' => $value->number_bathroom,
                     'square' => $value->square ? $value->square .' sq.ft' : 0  .' sq.ft',
@@ -961,6 +1045,15 @@ class HomeController extends Controller
                 else{
                     $propSlug = null; 
                 }
+
+                if($value->dubai_location){
+                    $getDubaiLocation = $value->dubai_location;
+                    $dubaiLocation=$getDubaiLocation->city;
+                }
+                else{
+                    $dubaiLocation= $value->location;
+                }
+
                 $saleProperties[] = [
                     'id' => $value->id,
                     'purpose' => $value->purpose,
@@ -971,7 +1064,7 @@ class HomeController extends Controller
                     'price_unit' => $value->price_unit ? $value->price_unit : 'AED',
                     'price' => $value->price ? $value->price : 0,
                     'type' => $value->category ? $value->category->name : '',
-                    'location' => $value->location,
+                    'location' => $dubaiLocation,
                     'number_bedroom' => $value->number_bedroom,
                     'number_bathroom' => $value->number_bathroom,
                     'square' => $value->square ? $value->square .' sq.ft' : 0  .' sq.ft',
@@ -1039,6 +1132,15 @@ class HomeController extends Controller
                 else{
                     $propSlug2 = null; 
                 }
+
+                if($value->dubai_location){
+                    $getDubaiLocation = $value->dubai_location;
+                    $dubaiLocation2=$getDubaiLocation->city;
+                }
+                else{
+                    $dubaiLocation2= $value->location;
+                }
+
                 $rentProperties[] = [
                     'id' => $value->id,
                     'purpose' => $value->purpose,
@@ -1049,7 +1151,7 @@ class HomeController extends Controller
                     'price_unit' => $value->price_unit ? $value->price_unit : 'AED',
                     'price' => $value->price ? $value->price : 0,
                     'type' => $value->category ? $value->category->name : '',
-                    'location' => $value->location,
+                    'location' => $dubaiLocation2,
                     'number_bedroom' => $value->number_bedroom,
                     'number_bathroom' => $value->number_bathroom,
                     'square' => $value->square ? $value->square .' sq.ft' : 0  .' sq.ft',
@@ -1122,6 +1224,15 @@ class HomeController extends Controller
                 else{
                     $propSlug3 = null; 
                 }
+
+                if($value->dubai_location){
+                    $getDubaiLocation = $value->dubai_location;
+                    $dubaiLocation3=$getDubaiLocation->city;
+                }
+                else{
+                    $dubaiLocation3= $value->location;
+                }
+
                 $offPlanProperties[] = [
                     'id' => $value->id,
                     'purpose' => $value->purpose,
@@ -1132,7 +1243,7 @@ class HomeController extends Controller
                     'price_unit' => $value->price_unit ? $value->price_unit : 'AED',
                     'price' => $value->price ? $value->price : 0,
                     'type' => $value->category ? $value->category->name : '',
-                    'location' => $value->location,
+                    'location' => $dubaiLocation3,
                     'number_bedroom' => $value->number_bedroom,
                     'number_bathroom' => $value->number_bathroom,
                     'square' => $value->square ? $value->square .' sq.ft' : 0  .' sq.ft',
@@ -1385,11 +1496,21 @@ class HomeController extends Controller
 
 
 
+
+            if($property->dubai_location){
+                $getDubaiLocation = $property->dubai_location;
+                $dubaiLocation=$getDubaiLocation->city;
+            }
+            else{
+                $dubaiLocation= $property->location;
+            }
+
+
             $result_array = [
                 'id' => $property->id,
                 'name' => $property->name,
                 'content' => $property->content,
-                'location' => $property->location,
+                'location' => $dubaiLocation,
                 'images' => $multiImages,
                 'project_id' => $property->project_id,
                 'number_bedroom' => $property->number_bedroom,
@@ -1443,6 +1564,7 @@ class HomeController extends Controller
                 'xml_feed' => $property->xml_feed,
                 'subcommunity' => $property->subcommunity,
                 'location_id' => $property->location_id,
+                'dubai_location_id' => $property->dubai_location_id,
                 'living_type' => $property->living_type,
                 'dewa_number' => $property->dewa_number,
                 'furnish_type' => $property->furnish_type,
@@ -1470,7 +1592,7 @@ class HomeController extends Controller
                 'brochures' => $propertyBrochures,
                 'area_from' => $property->area_from,
                 'starting_price' => $property->starting_price,
-                'dubai_location_id' => $property->dubai_location_id,
+             
                 'availability' => $property->availability,
                 'is_deleted' => $property->is_deleted,
                 'is_dubai' => $property->is_dubai,

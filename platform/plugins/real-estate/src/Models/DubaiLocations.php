@@ -11,4 +11,11 @@ class DubaiLocations extends BaseModel
     protected $table = 're_dubai_locations';
 
     protected   $guarded=[];
+
+    public function properties(): HasMany
+    {
+        return $this->hasMany(Property::class, 'dubai_location_id');
+    }
+
+
 }

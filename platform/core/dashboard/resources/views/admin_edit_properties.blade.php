@@ -1032,7 +1032,7 @@
             @endphp
             <div class="col-2 img-sf card" style="width: 8rem;"   >
                 <input type="hidden" name="existing_images[]" value="{{$img}}">
-                <input type="hidden" name="existing_qr_code" value="{{$img}}">
+                <input type="hidden" name="existing_qr_code" value="{{$property->qr_code}}">
                 <img class="card-img-top" src="{{asset('storage/'.$img)}}" alt="Card image cap" style="height:105px;overflow:hidden;">
                 <span class="card-body" style="padding:0.5rem  !important;">
                     <input value="{{$index}}" type="radio" class="radio-def" name="default" {{$checked}} >
