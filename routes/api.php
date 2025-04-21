@@ -20,6 +20,7 @@ Route::group([
     Route::get('service', 'HomeController@service');
     Route::get('settings', 'HomeController@settings');
     Route::get('properties', 'HomeController@getProperties');
+    Route::get('getTestmonials', 'HomeController@getTestmonials');
     Route::get('developers_list', 'HomeController@getDevelopers');
     Route::post('search', 'HomeController@search');
     Route::post('import-investors/status', 'HomeController@checkInvestorImportStatus');

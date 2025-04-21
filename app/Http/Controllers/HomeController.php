@@ -861,6 +861,25 @@ class HomeController extends Controller
         $forSaleProperties=$forSaleProperties['props'];
         if(!$forSaleProperties->isEmpty()){
             foreach ( $forSaleProperties as $key => $value) {
+                /////////////////////////////////////////////////////////////
+                $checkSlug = Slug::where('reference_id',$value->id)->where('reference_type','Botble\RealEstate\Models\Property')->first();
+                if($checkSlug){
+                    $checkSlug->key = Str::slug($value->name);
+                    $checkSlug->updated_at = Carbon::now();
+                    $checkSlug->update();
+                    $slugDat = $checkSlug->key;
+                }{
+                    $newSlug = new Slug;
+                    $newSlug->key = Str::slug($value->name);
+                    $newSlug->reference_id = $value->id;
+                    $newSlug->reference_type = 'Botble\RealEstate\Models\Property';
+                    $newSlug->prefix = 'properties';
+                    $newSlug->created_at = Carbon::now();
+                    $newSlug->save();
+                    $slugDat = $newSlug->key;
+                }
+                //////////////////////////////////////////////////////////////////
+
                 if($value->agent){
                     $valueAgent = $value->agent;
                     $agentPhone = $valueAgent->phone;
@@ -927,6 +946,24 @@ class HomeController extends Controller
         $forRentProperties=$forRentProperties['props'];
         if(!$forRentProperties->isEmpty()){
             foreach ( $forRentProperties as $key => $value) {
+                  /////////////////////////////////////////////////////////////
+                  $checkSlug2 = Slug::where('reference_id',$value->id)->where('reference_type','Botble\RealEstate\Models\Property')->first();
+                  if($checkSlug2){
+                      $checkSlug2->key = Str::slug($value->name);
+                      $checkSlug2->updated_at = Carbon::now();
+                      $checkSlug2->update();
+                      $slugDat2 = $checkSlug2->key;
+                  }{
+                      $newSlug2 = new Slug;
+                      $newSlug2->key = Str::slug($value->name);
+                      $newSlug2->reference_id = $value->id;
+                      $newSlug2->reference_type = 'Botble\RealEstate\Models\Property';
+                      $newSlug2->prefix = 'properties';
+                      $newSlug2->created_at = Carbon::now();
+                      $newSlug2->save();
+                      $slugDat2 = $newSlug2->key;
+                  }
+                  //////////////////////////////////////////////////////////////////
                 if($value->agent){
                     $valueAgent = $value->agent;
                     $agentPhone = $valueAgent->phone;
@@ -991,6 +1028,25 @@ class HomeController extends Controller
         $forOffPlanProperties=$forOffPlanProperties['props'];
         if(!$forOffPlanProperties->isEmpty()){
             foreach ( $forOffPlanProperties as $key => $value) {
+                   /////////////////////////////////////////////////////////////
+                   $checkSlug3 = Slug::where('reference_id',$value->id)->where('reference_type','Botble\RealEstate\Models\Property')->first();
+                   if($checkSlug3){
+                       $checkSlug3->key = Str::slug($value->name);
+                       $checkSlug3->updated_at = Carbon::now();
+                       $checkSlug3->update();
+                       $slugDat3 = $checkSlug3->key;
+                   }{
+                       $newSlug3 = new Slug;
+                       $newSlug3->key = Str::slug($value->name);
+                       $newSlug3->reference_id = $value->id;
+                       $newSlug3->reference_type = 'Botble\RealEstate\Models\Property';
+                       $newSlug3->prefix = 'properties';
+                       $newSlug3->created_at = Carbon::now();
+                       $newSlug3->save();
+                       $slugDat3 = $newSlug3->key;
+                   }
+                   //////////////////////////////////////////////////////////////////
+
                 if($value->agent){
                     $valueAgent = $value->agent;
                     $agentPhone = $valueAgent->phone;
@@ -1044,6 +1100,30 @@ class HomeController extends Controller
                     ],
                 ],
             ];
+
+            // $resultOffplanProperties = [
+            //     'testmonials' => $testmonials,
+            // ];
+
+
+            // $responseData = [
+            //     'testmonials' => $testmonials,
+            //     'pagination' => [
+            //         'total' => $getData->total(),
+            //         'per_page' => $getData->perPage(),
+            //         'current_page' => $getData->currentPage(),
+            //         'last_page' => $getData->lastPage(),
+            //         'from' => $getData->firstItem(),
+            //         'to' => $getData->lastItem(),
+            //         'links' => [
+            //             'first' => $getData->url(1),
+            //             'last' => $getData->url($getData->lastPage()),
+            //             'prev' => $getData->previousPageUrl(),
+            //             'next' => $getData->nextPageUrl(),
+            //         ],
+            //     ],
+            // ];
+
         }
 
 
@@ -1217,7 +1297,28 @@ class HomeController extends Controller
                     ];
                 }
             }
-           
+            $faqRaw = $property->faqs;
+            $faqFormatted = [];
+             // Parse the FAQ JSON
+             if ($faqRaw) {
+                $pairs = explode('$', $faqRaw);
+                foreach ($pairs as $pair) {
+                    [$question, $answer] = explode(':', $pair, 2); // limit to 2 in case answer has ":"
+                    $faqFormatted[] = [
+                        'question' => trim($question),
+                        'answer' => trim($answer),
+                    ];
+                }
+            }
+        
+
+             // Parse Floor Plan Details
+            $floorPlanDetails = [];
+            if ($property->floor_plan_details) {
+                $floorPlanDetails = json_decode($property->floor_plan_details, true); // convert to array
+            }
+
+
 
             $result_array = [
                 'id' => $property->id,
@@ -1289,7 +1390,7 @@ class HomeController extends Controller
                 'dubizzle_feed' => $property->dubizzle_feed,
                 'show_home' => $property->show_home,
                 'video' => $property->video,
-                'floor_plans' => $propertyFloorPlans,
+            
                 'milestone_payments' => $property->milestone_payments,
                 'milestones_due' => $property->milestones_due,
                 'milestones' => $property->milestones,
@@ -1313,7 +1414,10 @@ class HomeController extends Controller
                 'agent_phone' => $agentPhone,
                 'agent_email' => $agentEmail,
                 'agent_whatsapp' => $agentWhatsApp,
+                'floor_plans' => $propertyFloorPlans,
+                'floor_plan_details' => $floorPlanDetails,
                 'amenities' => $propertyAmenties,
+                'faqs' => $faqFormatted,
                 'category' => $property->category,
             ];
            
@@ -1759,6 +1863,57 @@ ProjectInterface $projectRepository)
     }
 }
 
+
+
+
+
+
+
+
+
+public function getTestmonials(Request $request, BaseHttpResponse $response)
+{
+
+    $testmonials = array();
+    $result_testmonials = array();
+
+    $getData = Agent::orderBy('id','DESC')->paginate(20);
+
+    if(!$getData->isEmpty()){
+        foreach ( $getData as $key => $value) {
+            $testmonials[] = [
+                'id' => $value->id,
+                'name' => $value->name,
+                'title' => $value->title,
+                'phone' => $value->phone,
+                'email' => $value->email,
+                'whats_app' => $value->phone,
+                'pic' =>  get_image_url($value->profile_image),
+            ];   
+        }
+    }
+
+    $responseData = [
+        'testmonials' => $testmonials,
+        'pagination' => [
+            'total' => $getData->total(),
+            'per_page' => $getData->perPage(),
+            'current_page' => $getData->currentPage(),
+            'last_page' => $getData->lastPage(),
+            'from' => $getData->firstItem(),
+            'to' => $getData->lastItem(),
+            'links' => [
+                'first' => $getData->url(1),
+                'last' => $getData->url($getData->lastPage()),
+                'prev' => $getData->previousPageUrl(),
+                'next' => $getData->nextPageUrl(),
+            ],
+        ],
+    ];
+    return $response
+    ->setData($responseData)
+    ->toApiResponse();
+}
 
 
 
