@@ -244,7 +244,9 @@ class HomeController extends Controller
                 $checkSlug = Slug::where('reference_id',$top1->id)->where('reference_type','Botble\RealEstate\Models\Investor')->first();
                 if($checkSlug){
                     $slugDat = $checkSlug->key;
-                }{
+                }
+                else
+                {
                     $newSlug = new Slug;
                     $newSlug->key = Str::slug($top1->name);
                     $newSlug->reference_id = $top1->id;
@@ -940,6 +942,8 @@ class HomeController extends Controller
         $rentProperties = array();
         $offPlanProperties = array();
         $propertyRepository = app(PropertyInterface::class);
+        $currentPage = $request->input('page', 1); // default to 1 if not passed
+    
         $filters = [
             /*'purpose' => 'sale',*/
             'purpose' => 'Sale',
@@ -947,8 +951,9 @@ class HomeController extends Controller
 
         $params = [
             'paginate' => [
-                'per_page'      => 8,
-                'current_paged' => 1,
+                'per_page'      => 4,
+                // 'current_paged' => 1,
+                'current_paged' => $currentPage,
             ],
             'order_by' => ['re_properties.created_at' => 'DESC'],
         ];
@@ -965,7 +970,9 @@ class HomeController extends Controller
                     $checkSlug->updated_at = Carbon::now();
                     $checkSlug->update();
                     $slugDat = $checkSlug->key;
-                }{
+                }
+                else
+                {
                     $newSlug = new Slug;
                     $newSlug->key = Str::slug($value->name);
                     $newSlug->reference_id = $value->id;
@@ -1029,22 +1036,26 @@ class HomeController extends Controller
                     'agent_whatsapp' => $agentWhatsApp,
                 ];   
             }
-            $saleProperties[] = [
+            $salePropertiesResult = [
+                'data' => $saleProperties,
                 'pagination' => [
-                    'total' => $forSaleProperties->total(),           // Total number of items
-                    'per_page' => $forSaleProperties->perPage(),      // Items per page
-                    'current_page' => $forSaleProperties->currentPage(), // Current page number
-                    'last_page' => $forSaleProperties->lastPage(),    // Last page number
-                    'from' => $forSaleProperties->firstItem(),        // Index of the first item on this page
-                    'to' => $forSaleProperties->lastItem(),           // Index of the last item on this page
+                    'total' => $forSaleProperties->total(),
+                    'per_page' => $forSaleProperties->perPage(),
+                    'current_page' => $forSaleProperties->currentPage(),
+                    'last_page' => $forSaleProperties->lastPage(),
+                    'from' => $forSaleProperties->firstItem(),
+                    'to' => $forSaleProperties->lastItem(),
                     'links' => [
-                        'first' => $forSaleProperties->url(1),         // URL for the first page
-                        'last' => $forSaleProperties->url($forSaleProperties->lastPage()), // URL for the last page
-                        'prev' => $forSaleProperties->previousPageUrl(), // URL for the previous page (null if none)
-                        'next' => $forSaleProperties->nextPageUrl(),     // URL for the next page (null if none)
+                        'first' => $forSaleProperties->url(1),
+                        'last' => $forSaleProperties->url($forSaleProperties->lastPage()),
+                        'prev' => $forSaleProperties->previousPageUrl(),
+                        'next' => $forSaleProperties->nextPageUrl(),
                     ],
                 ],
             ];
+        }
+        else{
+            $salePropertiesResult = [];
         }
     
         $filters['purpose'] = 'Rent';
@@ -1116,22 +1127,27 @@ class HomeController extends Controller
                     'agent_whatsapp' => $agentWhatsApp,
                 ];  
             }
-            $rentProperties[] = [
+
+            $rentPropertiesResult = [
+                'data' => $rentProperties,
                 'pagination' => [
-                    'total' => $forRentProperties->total(),           // Total number of items
-                    'per_page' => $forRentProperties->perPage(),      // Items per page
-                    'current_page' => $forRentProperties->currentPage(), // Current page number
-                    'last_page' => $forRentProperties->lastPage(),    // Last page number
-                    'from' => $forRentProperties->firstItem(),        // Index of the first item on this page
-                    'to' => $forRentProperties->lastItem(),           // Index of the last item on this page
+                    'total' => $forRentProperties->total(),
+                    'per_page' => $forRentProperties->perPage(),
+                    'current_page' => $forRentProperties->currentPage(),
+                    'last_page' => $forRentProperties->lastPage(),
+                    'from' => $forRentProperties->firstItem(),
+                    'to' => $forRentProperties->lastItem(),
                     'links' => [
-                        'first' => $forRentProperties->url(1),         // URL for the first page
-                        'last' => $forRentProperties->url($forRentProperties->lastPage()), // URL for the last page
-                        'prev' => $forRentProperties->previousPageUrl(), // URL for the previous page (null if none)
-                        'next' => $forRentProperties->nextPageUrl(),     // URL for the next page (null if none)
+                        'first' => $forRentProperties->url(1),
+                        'last' => $forRentProperties->url($forRentProperties->lastPage()),
+                        'prev' => $forRentProperties->previousPageUrl(),
+                        'next' => $forRentProperties->nextPageUrl(),
                     ],
                 ],
             ];
+        }
+        else{
+            $rentPropertiesResult = [];
         }
 
 
@@ -1208,19 +1224,21 @@ class HomeController extends Controller
                     'agent_whatsapp' => $agentWhatsApp,
                 ];   
             }
-            $offPlanProperties[] = [
+
+            $offPlanPropertiesResult = [
+                'data' => $offPlanProperties,
                 'pagination' => [
-                    'total' => $forOffPlanProperties->total(),           // Total number of items
-                    'per_page' => $forOffPlanProperties->perPage(),      // Items per page
-                    'current_page' => $forOffPlanProperties->currentPage(), // Current page number
-                    'last_page' => $forOffPlanProperties->lastPage(),    // Last page number
-                    'from' => $forOffPlanProperties->firstItem(),        // Index of the first item on this page
-                    'to' => $forOffPlanProperties->lastItem(),           // Index of the last item on this page
+                    'total' => $forOffPlanProperties->total(),
+                    'per_page' => $forOffPlanProperties->perPage(),
+                    'current_page' => $forOffPlanProperties->currentPage(),
+                    'last_page' => $forOffPlanProperties->lastPage(),
+                    'from' => $forOffPlanProperties->firstItem(),
+                    'to' => $forOffPlanProperties->lastItem(),
                     'links' => [
-                        'first' => $forOffPlanProperties->url(1),         // URL for the first page
-                        'last' => $forOffPlanProperties->url($forOffPlanProperties->lastPage()), // URL for the last page
-                        'prev' => $forOffPlanProperties->previousPageUrl(), // URL for the previous page (null if none)
-                        'next' => $forOffPlanProperties->nextPageUrl(),     // URL for the next page (null if none)
+                        'first' => $forOffPlanProperties->url(1),
+                        'last' => $forOffPlanProperties->url($forOffPlanProperties->lastPage()),
+                        'prev' => $forOffPlanProperties->previousPageUrl(),
+                        'next' => $forOffPlanProperties->nextPageUrl(),
                     ],
                 ],
             ];
@@ -1249,13 +1267,16 @@ class HomeController extends Controller
             // ];
 
         }
+        else{
+            $offPlanPropertiesResult = [];
+        }
 
 
         $result_array = array();
         $sale_properties = [
-            'forSale' => $saleProperties,
-            'forRent' => $rentProperties,
-            'forOffPlan' => $offPlanProperties,
+            'forSale' => $salePropertiesResult,
+            'forRent' => $rentPropertiesResult,
+            'forOffPlan' => $offPlanPropertiesResult,
         ];
 
         $PropertyPage = Page::where('name','Properties')->first();
@@ -1476,12 +1497,35 @@ class HomeController extends Controller
             $investorProp = Investor::where('id',$property->investor_id)->first();
        
             if ($investorProp) {
+                $slugDev = $slugRepository->getFirstBy(['slugs.reference_id' => $property->investor_id, 'prefix' => 'investors']);
+                if($slugDev){
+                    $devSlug = $slugDev->key;
+                }
+                else{
+                    $devSlug = null;
+                }
                 $developerName = $investorProp->name;
+                $devLogo4 = $investorProp->developer_logo;
+                $DefaultImage4 = asset('storage/' .$devLogo4);
+                $logo4 = str_replace(['\\"', '"'], '', $DefaultImage4);
+                $logo4 = str_replace(['\\"', '\\\\', '\\'], '', $logo4);
+                $logoDev4 = preg_replace('/(developer-logos-\d+)([a-zA-Z0-9\-]+\.(png|jpg|jpeg|gif))/', '$1/$2', $logo4);
+    
+                $developerDetails = [
+                    'id' => $investorProp->id,
+                    'name' => $developerName,
+                    'slug' => $devSlug,
+                    'logo' => $logoDev4,
+                    'is_featured' => $investorProp->is_featured,
+                    'status' => $investorProp->status,
+                    'description' => $investorProp->description,
+                ];
             }
             else{
                 $developerName = '';
+                $developerDetails = [];
             }
-
+          
 
             $metaTitle = $property->name. ' By ' .$developerName. ' at ' .$dubaiLocation;
           
@@ -1586,6 +1630,7 @@ class HomeController extends Controller
                 'floor_plans' => $propertyFloorPlans,
                 'floor_plan_details' => $floorPlanDetails,
                 'broucher_link' => $brochureLink,
+                'developer_detail' => $developerDetails,
                 'amenities' => $propertyAmenties,
                 'faqs' => $faqFormatted,
                 'category' => $property->category,
@@ -1695,7 +1740,9 @@ class HomeController extends Controller
                 $checkSlug = Slug::where('reference_id',$forDev->id)->where('reference_type','Botble\RealEstate\Models\Investor')->first();
                 if($checkSlug){
                     $slugDat = $checkSlug->key;
-                }{
+                }
+                else
+                {
                     $newSlug = new Slug;
                     $newSlug->key = Str::slug($forDev->name);
                     $newSlug->reference_id = $forDev->id;
