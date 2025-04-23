@@ -139,7 +139,8 @@ class HomeController extends Controller
             ],
             'order_by' => ['re_properties.price' => $sortOrder],
         ];
-        $properties = $propertyRepository->getProperties($filters, $params);
+        // $properties = $propertyRepository->getProperties($filters, $params);
+        $properties = $propertyRepository->getPropertiesWithContent($filters, $params);
         $resultProperties=$properties['props'];
         if(!$resultProperties->isEmpty()){
             foreach ( $resultProperties as $key => $value) {
@@ -178,7 +179,7 @@ class HomeController extends Controller
                     'completion_status' => $value->completion_status,
                     'name' => $value->name,
                     'slug' => $propSlug,
-                    'image' => Theme::asset()->url($value->default_image),
+                    'image' => get_image_url($value->default_image),
                     'price_unit' => $value->price_unit ? $value->price_unit : 'AED',
                     'price' => $value->price ? $value->price : 0,
                     'type' => $value->category ? $value->category->name : '',

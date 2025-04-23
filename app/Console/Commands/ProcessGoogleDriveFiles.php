@@ -135,7 +135,7 @@ class ProcessGoogleDriveFiles extends Command
 
                             //projectNameForSearch
                             $property = Property::where('name', $projectNameForSearch)->first();
-                       
+                            // $this->error('Property Name Trimmed:- '.$projectNameForSearch);
 
                             try {
                                 $description = $this->fetchWordFileContentV1($driveService, $descriptionLink);

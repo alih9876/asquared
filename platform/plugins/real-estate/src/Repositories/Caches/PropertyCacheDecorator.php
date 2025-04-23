@@ -23,6 +23,14 @@ class PropertyCacheDecorator extends CacheAbstractDecorator implements PropertyI
         return $this->getDataIfExistCache(__FUNCTION__, func_get_args());
     }
 
+
+
+    public function getPropertiesWithContent($filters = [], $params = [])
+    {
+        return $this->getDataIfExistCache(__FUNCTION__, func_get_args());
+    }
+
+
     /**
      * {@inheritdoc}
      */

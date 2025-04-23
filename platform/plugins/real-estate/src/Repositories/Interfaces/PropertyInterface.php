@@ -20,6 +20,10 @@ interface PropertyInterface extends RepositoryInterface
      */
     public function getProperties($filters = [], $params = []);
 
+
+    public function getPropertiesWithContent($filters = [], $params = []);
+
+
     /**
      * @param int $propertyId
      * @param array $with
