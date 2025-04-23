@@ -1788,13 +1788,14 @@ class HomeController extends Controller
         // $property = $propertyRepository->getProperty($property_id);
         $slugRepository = app(SlugInterface::class);
         $slug = $slugRepository->getFirstBy(['slugs.key' => $developer_slug, 'prefix' => 'investors']);
-    
         if (!$slug) {
             abort(404);
         }
     
         $investor = Investor::where('id',$slug->reference_id)->first();
+    
         if (!$investor) {
+
             abort(404);
         }
      
@@ -1838,20 +1839,28 @@ class HomeController extends Controller
 
 
             
-            // $investorProp = Investor::where('id',$property->investor_id)->first();
-       
-            // if ($investorProp) {
-            //     $developerName = $investorProp->name;
-            // }
-            // else{
-            //     $developerName = '';
-            // }
+           
 
-
-            // $metaTitle = $investor->name. ' at ' .$dubaiLocation;
-
+          
+            $getDevProp = Property::where('investor_id',$investor->id)->first();
+            if($getDevProp != null){
+                $devPropName = $getDevProp->name;
+                if($getDevProp->dubai_location){
+                    $getDubaiLocation = $getDevProp->dubai_location;
+                    $devPropLocation=$getDubaiLocation->city;
+                }
+                else{
+                    $devPropLocation= $getDevProp->location;
+                }
+                // $metaTitle = $property->name. ' By ' .$investor->name. ' at ' .$dubaiLocation;
+                $metaTitle = $investor->name. ' at ' .$devPropLocation;
+            }
+            else{
+                $metaTitle = 'Developers';
+            }
+      
             $result_array = [
-                // 'meta_title' => $metaTitle,
+                'meta_title' => $metaTitle,
                 'id' => $investor->id,
                 'name' => $investor->name,
                 'slug' => $developer_slug,
