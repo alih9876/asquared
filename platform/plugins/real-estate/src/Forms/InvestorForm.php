@@ -47,6 +47,14 @@ class InvestorForm extends FormAbstract
                     'priority' => 1,
                 ],
             ])
+            ->addMetaBoxes([
+                'banner_image'    => [
+                    'title'    => 'Developer Banner Image',
+                    'content'  => view('plugins/real-estate::partials.form-banner-image',
+                        ['object' => $this->getModel()])->render(),
+                    'priority' => 1,
+                ],
+            ])
             ->add('status', 'customSelect', [
                 'label'      => trans('core/base::tables.status'),
                 'label_attr' => ['class' => 'control-label required'],

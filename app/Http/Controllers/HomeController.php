@@ -1728,7 +1728,18 @@ class HomeController extends Controller
         $investors = array();
         $slugDat = null;
         $investorRepository = app(InvestorInterface::class);
-        $forDevelopers = Investor::where('status','published')->get();
+        
+        // $forDevelopers = Investor::where('status','published')->get();
+        $forDevelopers = Investor::where('status', 'published')
+            ->whereHas('slug', function ($query) {
+                $query->where('reference_type', 'Botble\RealEstate\Models\Investor')
+                      ->where('prefix', 'investors');
+            })
+            ->with(['slug' => function ($query) {
+                $query->where('reference_type', 'Botble\RealEstate\Models\Investor')
+                      ->where('prefix', 'investors');
+            }])
+        ->get();
         if(!$forDevelopers->isEmpty()){
             foreach ($forDevelopers as $key => $forDev) {
                 $DefaultImage = asset('storage/' . $forDev->developer_logo);
@@ -1738,22 +1749,23 @@ class HomeController extends Controller
                 // Ensure there's a slash between folder and filename if missing
                 $logo = preg_replace('/(developer-logos-\d+)([a-zA-Z0-9\-]+\.(png|jpg|jpeg|gif))/', '$1/$2', $logo);
             
-                $checkSlug = Slug::where('reference_id',$forDev->id)->where('reference_type','Botble\RealEstate\Models\Investor')->first();
-                if($checkSlug){
-                    $slugDat = $checkSlug->key;
-                }
-                else
-                {
-                    $newSlug = new Slug;
-                    $newSlug->key = Str::slug($forDev->name);
-                    $newSlug->reference_id = $forDev->id;
-                    $newSlug->reference_type = 'Botble\RealEstate\Models\Investor';
-                    $newSlug->prefix = 'investors';
-                    $newSlug->created_at = Carbon::now();
-                    $newSlug->save();
-                    $slugDat = $newSlug->key;
-                }
-
+                // $checkSlug = Slug::where('reference_id',$forDev->id)->where('reference_type','Botble\RealEstate\Models\Investor')->first();
+                // if($checkSlug){
+                //     $slugDat = $checkSlug->key;
+                // }
+                // else
+                // {
+                //     continue;
+                //     // $newSlug = new Slug;
+                //     // $newSlug->key = Str::slug($forDev->name);
+                //     // $newSlug->reference_id = $forDev->id;
+                //     // $newSlug->reference_type = 'Botble\RealEstate\Models\Investor';
+                //     // $newSlug->prefix = 'investors';
+                //     // $newSlug->created_at = Carbon::now();
+                //     // $newSlug->save();
+                //     // $slugDat = $newSlug->key;
+                // }
+                $slugDat = optional($forDev->slug)->key; // safe access to the key
                 $investors[] = [
                     'id' => $forDev->id,
                     'name' => $forDev->name,
@@ -1801,12 +1813,20 @@ class HomeController extends Controller
      
         if($investor){
             $developer_properties = array();
+            $developer_property_types = array();
            $DefaultImage = asset('storage/' .$investor->developer_logo);
            $logo = str_replace(['\\"', '"'], '', $DefaultImage);
            $logo = str_replace(['\\"', '\\\\', '\\'], '', $logo);
 
            // Ensure there's a slash between folder and filename if missing
            $logo = preg_replace('/(developer-logos-\d+)([a-zA-Z0-9\-]+\.(png|jpg|jpeg|gif))/', '$1/$2', $logo);
+
+
+           $DefaultBannerImage = asset('storage/' .$investor->banner_image);
+           $banner_image = str_replace(['\\"', '"'], '', $DefaultBannerImage);
+           $banner_image = str_replace(['\\"', '\\\\', '\\'], '', $banner_image);
+           $banner_image = preg_replace('/(developer-logos-\d+)([a-zA-Z0-9\-]+\.(png|jpg|jpeg|gif))/', '$1/$2', $banner_image);
+
 
             $developerProperties = Property::where('investor_id',$investor->id)->get();
             if(!$developerProperties->isEmpty()){
@@ -1858,15 +1878,31 @@ class HomeController extends Controller
             else{
                 $metaTitle = 'Developers';
             }
-      
+            $investorId = $investor->id;
+            $categories = Category::whereHas('pivotProperties', function ($query) use ($investorId) {
+                $query->whereHas('investor', function ($q) use ($investorId) {
+                    $q->where('id', $investorId);
+                });
+            })->get();
+            if(!$categories->isEmpty()){
+                foreach ($categories as $key => $cat) {
+                    $developer_property_types[] = [
+                        'id' => $cat->id,
+                        'name' => $cat->name,
+                    ];
+                }
+            }
+        
             $result_array = [
                 'meta_title' => $metaTitle,
                 'id' => $investor->id,
                 'name' => $investor->name,
                 'slug' => $developer_slug,
                 'logo' => $logo,
+                'banner_image' => $banner_image,
                 'description' => $investor->description,
                 'developer_properties' => $developer_properties,
+                'developer_property_types' => $developer_property_types
             ];
            
             return $response

@@ -17,6 +17,7 @@
            name="{{ $name }}"
            value="{{ $value }}"
            class="image-data">
+        
     <img src="{{ get_image_url($value, 'thumb', false, config('media.default-img')) }}" alt="preview image" class="preview_image">
     <div class="image-box-actions">
         <a class="btn-images" data-result="{{ $name }}" data-action="{{ $attributes['action'] ?? 'select-image' }}">

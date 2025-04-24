@@ -14,6 +14,17 @@ use Botble\Slug\Traits\SlugTrait;
 use Exception;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
+use Botble\Slug\Models\Slug;
+use Botble\RealEstate\Models\Property;
+use Botble\RealEstate\Models\Testimonial;
+use Botble\RealEstate\Models\Investor;
+use Botble\Page\Models\Page;
+use Botble\Base\Models\MetaBox;
+use Botble\RealEstate\Models\PropertyTempImages;
+use Botble\RealEstate\Models\DubaiLocations;
+use Botble\RealEstate\Models\Category;
+use Botble\RealEstate\Models\Agent;
+use Botble\RealEstate\Models\Feature;
 use Illuminate\Database\Eloquent\Relations\MorphTo;
 use Illuminate\Support\Arr;
 
@@ -105,6 +116,7 @@ class Property extends BaseModel
 'bedroom_option',
 'per_sqft',
 'qr_code',
+'new_launch',
 'permit_number',
 'dubai_location_id',
     ];
@@ -128,6 +140,18 @@ class Property extends BaseModel
         'expire_date',
     ];
 
+    public function investor()
+    {
+        return $this->belongsTo(Investor::class);
+    }
+
+    public function categories()
+    {
+    return $this->belongsToMany(Category::class, 're_property_categories', 'property_id', 'category_id');
+    }
+
+
+    
     /**
      * @return BelongsTo
      */
