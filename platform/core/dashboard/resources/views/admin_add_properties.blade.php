@@ -1170,6 +1170,52 @@
 @endif
 
 </div>
+
+<div class="tab-pane" id="notes_div1"    style="display:block !important;">
+    <div class="card" style="width: 100%">
+        <div class="card-body">
+            <div class="col-xl-12 col-sm-12 col-md-12">
+                <label class="col-form-label"
+                    for="example-textarea">Content Bayut </label>
+                <textarea class="form-control"
+                name="content_bayut"></textarea>
+            </div>
+        </div>
+    </div>
+</div>
+
+
+<div class="tab-pane" id="notes_div2"    style="display:block !important;">
+    <div class="card" style="width: 100%">
+        <div class="card-body">
+            <div class="col-xl-12 col-sm-12 col-md-12">
+                <label class="col-form-label"
+                    for="example-textarea">Content Property Finder </label>
+                <textarea class="form-control"
+                name="content_property_finder"></textarea>
+            </div>
+        </div>
+    </div>
+</div>
+
+
+
+
+<div class="tab-pane" id="notes_div3"    style="display:block !important;">
+    <div class="card" style="width: 100%">
+        <div class="card-body">
+            <div class="col-xl-12 col-sm-12 col-md-12">
+                <label class="col-form-label"
+                    for="example-textarea">Content Dubizzle </label>
+                <textarea class="form-control"
+                name="content_dubizzle"></textarea>
+            </div>
+        </div>
+    </div>
+</div>
+
+
+
 <div class="tab-pane" id="notes_div"    style="display:block !important;">
 
     <div class="card" style="width: 100%">
@@ -1317,6 +1363,9 @@ aria-hidden="true">
             <script src="https://cdn.ckeditor.com/4.15.0/standard/ckeditor.js"></script>
             <script>
                 CKEDITOR.replace('description_name');
+                CKEDITOR.replace('content_bayut');
+                CKEDITOR.replace('content_property_finder');
+                CKEDITOR.replace('content_dubizzle');
                 CKEDITOR.replace('notes_name');
 
             </script>

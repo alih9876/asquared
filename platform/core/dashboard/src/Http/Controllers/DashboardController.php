@@ -1674,6 +1674,7 @@ public function custom_logout(Request $request,Guard $guard){
             $is_featured=($request->is_featured==1)?1:0;
             $new->is_featured=$is_featured;
 
+            $new->new_launch = $request->new_launch;
 
             $show_home=($request->show_home==1)?1:0;
             $new->show_home=$show_home;
@@ -1724,6 +1725,9 @@ public function custom_logout(Request $request,Guard $guard){
         // echo $default_image;
         // exit;;
             $new->description = $request->description_name;
+            $new->content_bayut = $request->content_bayut;
+            $new->content_property_finder = $request->content_property_finder;
+            $new->content_dubizzle = $request->content_dubizzle;
             $new->currency_id = 1;
         //$new->rent_cycle=$request->price_type;
             $new->city_id = 1;
