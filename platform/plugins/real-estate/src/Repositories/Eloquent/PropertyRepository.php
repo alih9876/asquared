@@ -438,6 +438,7 @@ class PropertyRepository extends RepositoriesAbstract implements PropertyInterfa
             'bathroom'    => null,
             'city' => null,
             'agent_id' => null,
+            'investor_id' => null,
             'floor'       => null,
             'location'       => null,
             'min_area'  => null,
@@ -457,16 +458,19 @@ class PropertyRepository extends RepositoriesAbstract implements PropertyInterfa
         
         // print_r($filters);exit;
         $sort = array(
-            're_properties.price' => 'DESC',
-            're_properties.is_featured' => 'DESC',
+            // 're_properties.price' => 'DESC',
+            // 're_properties.is_featured' => 'DESC',
+            're_properties.new_launch' => 'DESC',
             're_properties.created_at' => 'DESC',
         );
-        
+  
         if(!empty($filters['sort'])){
+        
             // echo $filters['sort'];
             switch ($filters['sort']) {
                 case 'price-lh':
                 $sort = array('price' => 'ASC');
+                
                 break;
                 case 'price-hl':
                 $sort = array('price' => 'DESC');
@@ -480,21 +484,25 @@ class PropertyRepository extends RepositoriesAbstract implements PropertyInterfa
                 case 'newest':
                 $sort = array('created_at' => 'DESC');
                 break;
+                case 'new_launch':
+                $sort = array('new_launch' => 'DESC');
+                break;
                 case 'featured':
                 $sort = array('is_featured' => 'DESC');
                 break;
                 
                 default:
                 $sort = array(
-                    're_properties.is_featured' => 'DESC',
-                    're_properties.price' => 'ASC',
+                    // 're_properties.is_featured' => 'DESC',
+                    // 're_properties.price' => 'ASC',
                     're_properties.created_at' => 'DESC',
+                    're_properties.new_launch' => 'DESC',
                 );
                 break;
             }
+          
         }
 
-        // dd($sort);exit;
 
         $params = array_merge([
             'condition' => [],
@@ -719,6 +727,9 @@ class PropertyRepository extends RepositoriesAbstract implements PropertyInterfa
 
             if ($filters['category_id'] !== null) {
                 $this->model = $this->model->where('re_properties.category_id', $filters['category_id']);
+            }
+            if ($filters['investor_id'] !== null) {
+                $this->model = $this->model->where('re_properties.investor_id', $filters['investor_id']);
             }
             if ($filters['amenities'] !== null) {
             //RE Features

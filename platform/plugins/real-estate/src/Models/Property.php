@@ -117,6 +117,9 @@ class Property extends BaseModel
 'per_sqft',
 'qr_code',
 'new_launch',
+'content_bayut',
+'content_property_finder',
+'content_dubizzle',
 'permit_number',
 'dubai_location_id',
     ];
@@ -144,6 +147,12 @@ class Property extends BaseModel
     {
         return $this->belongsTo(Investor::class);
     }
+
+    public function dubaiLocation()
+{
+    return $this->belongsTo(DubaiLocation::class);
+}
+
 
     public function categories()
     {

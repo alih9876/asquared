@@ -76,17 +76,20 @@ class HomeController extends Controller
     public function search(Request $request, BaseHttpResponse $response)
     {
         $result_array = array();
+        $response_data = array();
         $purpose = null;
         $sort = 'price-lh';
         $sortOrder = 'ASC';
         $completion_status = null;
         $propertyRepository = app(PropertyInterface::class);
         $category_id = $request->category_id;
+        $investor_id = $request->investor_id;
         $bedrooms = $request->bedrooms;
         $bathrooms = $request->bathrooms;
         $area = $request->area;
         $price = $request->price;
         $sort_by_price = $request->sort_by_price;
+        $new_launch = $request->new_launch;
         $for_type = $request->for_type;
         $search_text = $request->search_text;
   
@@ -116,14 +119,33 @@ class HomeController extends Controller
             }
         }
         else{
-            $sort = 'price-lh';
-            $sortOrder = 'ASC';
-        }
+            // $sort = 'price-lh';
+            // $sortOrder = 'ASC';
+            $sort = 'newest';
+            $sortOrder = 'DESC';
         
+        }
+  
+     
+            if($new_launch == 1){  // ASCENDING
+                $sort = 'new_launch';
+                $sortOrder = 'DESC';
+            }
+            else if($new_launch == 0){ // DESCENDING
+            
+                $sort = 'newest';
+                $sortOrder = 'DESC';
+            }
+            else{
+                $sort = 'newest';
+                $sortOrder = 'DESC'; 
+            }
+   
         $filters = [
             'completion_status' => $completion_status,
             'purpose' => $purpose,
             'category_id' => $category_id,
+            'investor_id' => $investor_id,
             'bedroom' => $bedrooms,
             'bathroom' => $bathrooms,
             'max_area' => $area,
@@ -144,6 +166,18 @@ class HomeController extends Controller
         $resultProperties=$properties['props'];
         if(!$resultProperties->isEmpty()){
             foreach ( $resultProperties as $key => $value) {
+                if($value->agent){
+                    $valueAgent = $value->agent;
+                    $agentPhone = $valueAgent->phone;
+                    $agentEmail = $valueAgent->email;
+                    $agentWhatsApp = $agentPhone;
+                }
+                else{
+                    $agentPhone = null;
+                    $agentEmail = null;
+                    $agentWhatsApp = null;
+                }
+
                 $logoDev = null;
                 $slugData = Slug::where('reference_id',$value->id)->where('prefix',SlugHelper::getPrefix(Property::class))->first();
                 if($slugData){
@@ -187,10 +221,16 @@ class HomeController extends Controller
                     'number_bedroom' => $value->number_bedroom,
                     'number_bathroom' => $value->number_bathroom,
                     'square' => $value->square ? $value->square .' sq.ft' : 0  .' sq.ft',
+                    'agent_phone' => $agentPhone,
+                    'agent_email' => $agentEmail,
+                    'agent_whatsapp' => $agentWhatsApp,
                 ];   
             }
-            $result_array[] = [
-                'pagination' => [
+        }
+
+        $responseData = [
+            'data' => $result_array,
+            'pagination' => [
                     'total' => $resultProperties->total(),           // Total number of items
                     'per_page' => $resultProperties->perPage(),      // Items per page
                     'current_page' => $resultProperties->currentPage(), // Current page number
@@ -203,17 +243,15 @@ class HomeController extends Controller
                         'prev' => $resultProperties->previousPageUrl(), // URL for the previous page (null if none)
                         'next' => $resultProperties->nextPageUrl(),     // URL for the next page (null if none)
                     ],
-                ],
-            ];
-        }
-
+            ],
+        ];
         return $response
-        ->setData($result_array)
-        // ->setError()
-        // ->setMessage($ex->getMessage())
+        ->setData($responseData)
+           // ->setError()
+            // ->setMessage($ex->getMessage())
           // ->setMessage('Results Retrieved')
         ->toApiResponse();
-        
+
         dd($properties);
        
     }
@@ -1793,8 +1831,7 @@ class HomeController extends Controller
 
     public function getDeveloperDetail(BaseHttpResponse $response , $developer_slug)
     {
-   
-     
+
         $result_array = array();
      
         // $property = $propertyRepository->getProperty($property_id);
@@ -1893,6 +1930,19 @@ class HomeController extends Controller
                 }
             }
         
+            $totalDubaiLocations = DB::table('re_properties')
+                ->where('investor_id', $investorId)
+                ->distinct('dubai_location_id')
+                ->count('dubai_location_id');
+
+                $totalProjects = DB::table('re_properties')
+                ->where('investor_id', $investorId)
+                ->whereNotNull('project_id')
+                ->where('project_id', '!=', 0)
+                ->distinct('project_id')
+                ->count('project_id');
+
+        
             $result_array = [
                 'meta_title' => $metaTitle,
                 'id' => $investor->id,
@@ -1901,6 +1951,8 @@ class HomeController extends Controller
                 'logo' => $logo,
                 'banner_image' => $banner_image,
                 'description' => $investor->description,
+                'developer_communities' => $totalDubaiLocations,
+                'developer_projects' => $totalProjects,
                 'developer_properties' => $developer_properties,
                 'developer_property_types' => $developer_property_types
             ];

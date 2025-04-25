@@ -637,6 +637,21 @@
                         </div>
                     </div>
 
+
+                    <div class="form-group row">
+                        <div class="col-lg-12">
+                            <label class="col-form-label"
+                            for="example-password">New Launch</label>
+
+                            <select name="new_launch" class="form-control"
+                            id="new_launch" aria-invalid="false">
+                                <option <?php if($property->new_launch == 1) echo "selected='selected'"; ?> value="1">Yes</option>
+                                <option <?php if($property->new_launch == 0) echo "selected='selected'"; ?> value="0">No</option>
+                        </select>
+                    </div>
+                    </div>
+
+
                 </div>
                 <div class="col-lg-6">
                     <div class="row">

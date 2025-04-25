@@ -579,18 +579,29 @@
                                         <option value="10">10</option>
                                         <option value="11">10+</option>
                                     </select>
-
-
                                     <label class="col-form-label"
                                     for="example-password">Unit Number</label>
 
                                     <input   type="text" name="unit_number"  placeholder="Unit Number"  class="form-control">
-
-
-
-
                                 </div>
                             </div>
+
+
+
+                            <div class="form-group row">
+                                <div class="col-lg-12">
+                                    <label class="col-form-label"
+                                    for="example-password">New Launch</label>
+
+                                    <select name="new_launch" class="form-control"
+                                    id="new_launch" aria-invalid="false">
+                                        <option value="1">Yes</option>
+                                        <option value="0" selected>No</option>
+                                </select>
+                            </div>
+                            </div>
+
+
 
                         </div>
                         <div class="col-lg-6">
