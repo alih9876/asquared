@@ -283,6 +283,29 @@ class ProjectForm extends FormAbstract
                     'priority' => 0,
                 ]
             ])
+          
+
+            ->add('floor_plan_details', 'textarea', [
+                'label'      => 'Floor Plan Details',
+                'label_attr' => ['class' => 'control-label'],
+                'wrapper'    => [
+                    'class' => 'form-group col-md-12',
+                ],
+                'attr'       => [
+                    'placeholder' => 'Floor Plan Details',
+                ],
+            ])
+
+            
+
+            ->addMetaBoxes([
+                'qr_code'    => [
+                    'title'    => 'QR Code',
+                    'content'  => view('plugins/real-estate::partials.form-qr-code',
+                        ['object' => $this->getModel()])->render(),
+                    'priority' => 0,
+                ]
+            ])
             ->addMetaBoxes([
                 'payment_plan'    => [
                     'title'    => 'Payment Plans',
@@ -322,6 +345,38 @@ class ProjectForm extends FormAbstract
                     'priority' => 1,
                 ],
             ])
+            ->add('content_bayut', 'editor', [
+                'label'      => trans('core/base::forms.content').' Bayut',
+                'label_attr' => ['class' => 'control-label'],
+                'attr'       => [
+                    'rows' => 4,
+                ],
+            ])
+            ->add('content_property_finder', 'editor', [
+                'label'      => trans('core/base::forms.content').' Property Finder',
+                'label_attr' => ['class' => 'control-label'],
+                'attr'       => [
+                    'rows' => 4,
+                ],
+            ])
+            ->add('content_dubizzel', 'editor', [
+                'label'      => trans('core/base::forms.content').' Dubizzel',
+                'label_attr' => ['class' => 'control-label'],
+                'attr'       => [
+                    'rows' => 4,
+                ],
+            ])
+            ->add('faqs', 'textarea', [
+                'label'      => 'FAQs',
+                'label_attr' => ['class' => 'control-label'],
+                'wrapper'    => [
+                    'class' => 'form-group col-md-12',
+                ],
+                'attr'       => [
+                    'placeholder' => 'FAQs',
+                ],
+            ])
+
             ->add('rowOpenAm', 'html', [
                 'html' => '<div class="row">',
             ])
@@ -337,6 +392,8 @@ class ProjectForm extends FormAbstract
                     'class'       => 'form-control ',
                 ],
             ])
+          
+
             ->add('rowCloseAM', 'html', [
                 'html' => '</div>',
             ])
@@ -383,6 +440,11 @@ class ProjectForm extends FormAbstract
                     'class'            => 'form-control ',
                     /*'data-date-format' => config('core.base.general.date_format.js.date'),*/
                 ],
+            ])
+            ->add('new_launch', 'customSelect', [
+                'label'      => 'New Launch',
+                'label_attr' => ['class' => 'control-label'],
+                'choices'    => array(0 => 'No', 1 => 'Yes'),
             ])
             /*->add('date_sell', 'text', [
                 'label'      => trans('plugins/real-estate::project.form.date_sell'),

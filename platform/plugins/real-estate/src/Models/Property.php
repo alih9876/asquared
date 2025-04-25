@@ -89,6 +89,8 @@ class Property extends BaseModel
         'rent_cycle',
         'developer_logo',
         'company',
+        'faqs',
+        'floor_plan_details',
         'Parking',
         'completion_status',
         'price_on_application',
