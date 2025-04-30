@@ -313,11 +313,14 @@ class HomeController extends Controller
 
                 $communities[] = [
                     'id' => $top2->id,
+                    'slug'=> optional($top2->slug)->key, // safe access to the key
                     'community' => $top2->community,
                     'community_ar' => $top2->community_ar,
                     'image' => asset('storage/community_image.png'),
                     'subcommunity' => $top2->subcommunity,
                     'subcommunity_ar' => $top2->subcommunity_ar,
+                    // 'property' => $top2->property,
+                    // 'property_ar' => $top2->property_ar,
                     'city_ar' => $top2->city_ar,
                     'city' => $top2->city,
                     'city_ar' => $top2->city_ar,
@@ -2296,6 +2299,225 @@ public function getTestmonialsData(Request $request, BaseHttpResponse $response)
     ->toApiResponse();
 }
 
+
+
+
+
+public function getCommunities(Request $request, BaseHttpResponse $response)
+{
+
+    $communitiesArray = array();
+    $slugDat = null;
+    
+    $communities = DubaiLocations::whereNotNull('content')->whereNull('property')->get();
+    if(!$communities->isEmpty()){
+        foreach ($communities as $key => $comm) {
+        
+            $slugDat = optional($comm->slug)->key; // safe access to the key
+            $communitiesArray[] = [
+                'id' => $comm->id,
+                'slug' => $slugDat,
+                'image' => asset('storage/community_image2.jpeg'),
+                'community' => $comm->community,
+                'sub_community' => $comm->sub_community,
+                'lat' => $comm->lat,
+                'long' => $comm->long,
+                'location' => $comm->location,
+            ];
+        }
+    }
+
+
+    return $response
+    ->setData($communitiesArray)
+    // ->setError()
+    // ->setMessage($ex->getMessage())
+      // ->setMessage('Results Retrieved')
+    ->toApiResponse();
+
+
+}
+
+
+
+public function getCommunityDetail(BaseHttpResponse $response , $community_slug)
+{
+
+    $result_array = array();
+ 
+    // $property = $propertyRepository->getProperty($property_id);
+    $slugRepository = app(SlugInterface::class);
+    $slug = $slugRepository->getFirstBy(['slugs.key' => $community_slug, 'prefix' => 'communities']);
+    if (!$slug) {
+        abort(404);
+    }
+    $community =  DubaiLocations::where('id',$slug->reference_id)->first();
+    if (!$community) {
+        abort(404);
+    }
+    if($community->content == null){
+        return $response
+        ->setData($result_array)
+        ->setMessage('Given Community Has Its Content Null!!!')
+        ->toApiResponse();
+    }
+    else if($community->property != null){
+        return $response
+        ->setData($result_array)
+        ->setMessage('Given Community Has Its Property Not Null!!!')
+        ->toApiResponse();
+    }
+  
+
+    if($community){
+        $result_array = [
+            'id' => $community->id,
+            'slug' => $community_slug,
+            // 'image' => asset('storage/community_image.png'),
+            'image' => asset('storage/community_image2.jpeg'),
+            'community' => $community->community,
+            'lat' => $community->lat,
+            'long' => $community->long,
+            'location' => $community->location,
+            'content' => $community->content,
+        ];
+       
+        return $response
+        ->setData($result_array)
+        // ->setError()
+        // ->setMessage($ex->getMessage())
+          ->setMessage('Results Retrieved')
+        ->toApiResponse();
+    }
+    else{
+        return $response
+        // ->setData($result_array)
+        ->setError()
+        // ->setMessage($ex->getMessage())
+        ->setMessage('Invalid Community Slug. Does not exist')
+        ->toApiResponse();
+    }
+
+}
+
+
+
+
+
+
+public function updateCommunitiesContent(Request $request, BaseHttpResponse $response)
+{
+
+    $communitiesArray = array();
+    $slugDat = null;
+    
+    // $communities = DubaiLocations::whereNotNull('content')->whereNotNull('location')->whereNull('property')->get();
+    // $communities = DubaiLocations::orderBy('id','DESC')->get();
+    $communities = DubaiLocations::whereNull('subcommunity')->whereNull('property')->orderBy('id','DESC')->get();
+    // $communities = DubaiLocations::whereNotNull('subcommunity')->whereNull('property')->orderBy('id','DESC')->get();
+    // $communities = DubaiLocations::whereNotNull('subcommunity')->whereNotNull('property')->orderBy('id','DESC')->get();
+ 
+    if(!$communities->isEmpty()){
+        foreach ($communities as $key => $comm) {
+                $checkSlug = Slug::where('reference_id',$comm->id)->where('reference_type','Botble\RealEstate\Models\DubaiLocations')->first();
+                if($checkSlug){
+                    continue;
+                }
+                else
+                {
+                    $newSlug = new Slug;
+                    // $newSlug->key = Str::slug($comm->community);
+                    // $newSlug->key = Str::slug($comm->subcommunity);
+
+                    if($comm->property == "" || $comm->property == " "){
+                        $newSlug->key = Str::slug($comm->community);
+                    }
+                    else{
+                        $newSlug->key = Str::slug($comm->community);
+                    }
+                   
+                    $newSlug->reference_id = $comm->id;
+                    $newSlug->reference_type = 'Botble\RealEstate\Models\DubaiLocations';
+                    $newSlug->prefix = 'communities';
+                    $newSlug->created_at = Carbon::now();
+                    $newSlug->save();
+                }
+        }
+    }
+
+
+    return $response
+    // ->setData($communitiesArray)
+    // ->setError()
+    // ->setMessage($ex->getMessage())
+      ->setMessage('Done')
+    ->toApiResponse();
+
+
+}
+
+
+
+
+public function updateCommunityContent(Request $request, BaseHttpResponse $response)
+{
+
+    $communitiesArray = array();
+    $slugDat = null;
+    
+    // $communities = DubaiLocations::whereNotNull('content')->whereNotNull('location')->whereNull('property')->get();
+    $community = DubaiLocations::orderBy('id','DESC')->first();
+    if($community){
+        $community->content = 'Mina Rashid is a vibrant waterfront community in Dubai that blends maritime heritage with modern luxury living. Located along the Arabian Gulf, it offers residents stunning sea views, a world-class marina, and easy access to cultural and leisure attractions. Designed with elegant residences, promenade cafes, and lush parks, Mina Rashid also features the historic QE2 cruise ship and a yacht club, reflecting its rich nautical history. This upscale neighborhood provides a unique coastal lifestyle while being conveniently close to the heart of Dubai.';
+        $community->location = $community->community;
+        $community->update();
+    }
+
+
+    return $response
+    // ->setData($communitiesArray)
+    // ->setError()
+    // ->setMessage($ex->getMessage())
+      ->setMessage('Done')
+    ->toApiResponse();
+
+
+}
+
+
+
+public function deleteCommunitiesSlug(Request $request, BaseHttpResponse $response)
+{
+
+    $communitiesArray = array();
+    $slugDat = null;
+    
+    // $communities = DubaiLocations::whereNotNull('content')->whereNotNull('location')->whereNull('property')->get();
+    $communities = DubaiLocations::orderBy('id','DESC')->get();
+    // $communities = DubaiLocations::whereNotNull('content')->whereNull('subcommunity')->whereNull('property')->orderBy('id','DESC')->get();
+    if(!$communities->isEmpty()){
+        foreach ($communities as $key => $comm) {
+                $checkSlug = Slug::where('reference_id',$comm->id)->where('reference_type','Botble\RealEstate\Models\DubaiLocations')->first();
+                if($checkSlug){
+                    $checkSlug->delete();  
+                }
+                else
+                {
+                    continue;
+                }
+        }
+    }
+
+
+    return $response
+    // ->setData($communitiesArray)
+    // ->setError()
+    // ->setMessage($ex->getMessage())
+      ->setMessage('Done')
+    ->toApiResponse();
+
+
+}
 
 
 

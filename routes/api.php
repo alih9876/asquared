@@ -23,6 +23,7 @@ Route::group([
     Route::get('getTestmonials', 'HomeController@getTestmonials');
     Route::get('getTestmonialsData', 'HomeController@getTestmonialsData');
     Route::get('developers_list', 'HomeController@getDevelopers');
+    Route::get('communities_list', 'HomeController@getCommunities');
     Route::post('search', 'HomeController@search');
     Route::post('import-investors/status', 'HomeController@checkInvestorImportStatus');
     Route::post('import_investors', 'HomeController@importInvestors');
@@ -34,6 +35,10 @@ Route::group([
     Route::get('post_contact_purposes', 'HomeController@getPostContactPurposes');
     Route::get('property_detail/{id}', 'HomeController@getPropertyDetail');
     Route::get('developer_detail/{id}', 'HomeController@getDeveloperDetail');
+    Route::get('community/{id}', 'HomeController@getCommunityDetail');
+    Route::get('update_communities_content', 'HomeController@updateCommunitiesContent');
+    Route::get('delete_communities_slug', 'HomeController@deleteCommunitiesSlug');
+    Route::get('update_community_content', 'HomeController@updateCommunityContent');
 });
 
 
