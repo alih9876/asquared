@@ -87,9 +87,9 @@ class UpdateCommunityContent extends Command
     public function handle()
     {
         // $communities = DubaiLocations::orderBy('id','DESC')->get();
-        $communities1 = DubaiLocations::whereNull('subcommunity')->whereNull('property')->orderBy('id','DESC')->get();
-        $communities2 = DubaiLocations::whereNotNull('subcommunity')->whereNull('property')->orderBy('id','DESC')->get();
-        $communities3 = DubaiLocations::whereNotNull('subcommunity')->whereNotNull('property')->orderBy('id','DESC')->get();
+        $communities1 = DubaiLocations::whereNotNull('content')->whereNull('subcommunity')->whereNull('property')->orderBy('id','DESC')->get();
+        $communities2 = DubaiLocations::whereNotNull('content')->whereNotNull('subcommunity')->whereNull('property')->orderBy('id','DESC')->get();
+        $communities3 = DubaiLocations::whereNotNull('content')->whereNotNull('subcommunity')->whereNotNull('property')->orderBy('id','DESC')->get();
         if(!$communities1->isEmpty()){
             foreach ($communities1 as $key => $comm) {
                     $checkSlug = Slug::where('reference_id',$comm->id)->where('reference_type','Botble\RealEstate\Models\DubaiLocations')->first();

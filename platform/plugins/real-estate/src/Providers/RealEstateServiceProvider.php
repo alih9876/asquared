@@ -175,7 +175,7 @@ class RealEstateServiceProvider extends ServiceProvider
                     'url'         => route('property_feature.index'),
                     'permissions' => ['property_feature.index'],
                 ])
-                /*->registerItem([
+                ->registerItem([
                     'id'          => 'cms-plugins-investor',
                     'priority'    => 3,
                     'parent_id'   => 'cms-plugins-real-estate',
@@ -183,7 +183,7 @@ class RealEstateServiceProvider extends ServiceProvider
                     'icon'        => null,
                     'url'         => route('investor.index'),
                     'permissions' => ['investor.index'],
-                ])*/
+                ])
                 ->registerItem([
                     'id'          => 'cms-plugins-agent',
                     'priority'    => 3,
