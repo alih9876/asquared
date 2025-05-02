@@ -307,16 +307,21 @@ class HomeController extends Controller
         }
     
         
-        $getTopCommunities = DubaiLocations::where('is_featured',1)->orderBy('id','DESC')->limit(10)->get();
+        // $getTopCommunities = DubaiLocations::where('is_featured',1)->orderBy('id','DESC')->limit(10)->get();
+        $getTopCommunities = DubaiLocations::whereNotNull('content')->orderBy('id','DESC')->limit(10)->get();
+     
         if(!$getTopCommunities->isEmpty()){
             foreach ($getTopCommunities as $key => $top2) {
-
+                $comSlug = optional($top2->slug)->key;
+                if($comSlug == null){
+                    continue;
+                }
                 $communities[] = [
                     'id' => $top2->id,
-                    'slug'=> optional($top2->slug)->key, // safe access to the key
+                    'slug'=> $comSlug, // safe access to the key
                     'community' => $top2->community,
                     'community_ar' => $top2->community_ar,
-                    'image' => asset('storage/community_image.png'),
+                    'image' => asset('storage/community_image2.jpeg'),
                     'subcommunity' => $top2->subcommunity,
                     'subcommunity_ar' => $top2->subcommunity_ar,
                     // 'property' => $top2->property,
@@ -1150,13 +1155,20 @@ class HomeController extends Controller
                     $dubaiLocation2= $value->location;
                 }
 
+                if($value->default_image){
+                    $propertyDefaultImage2 = asset('storage/' . $value->default_image);
+                }
+                else{
+                     $propertyDefaultImage2 = null;
+                }
+
                 $rentProperties[] = [
                     'id' => $value->id,
                     'purpose' => $value->purpose,
                     'completion_status' => $value->completion_status,
                     'name' => $value->name,
                     'slug' => $propSlug2,
-                    'image' => Theme::asset()->url($value->default_image),
+                    'image' => $propertyDefaultImage2,
                     'price_unit' => $value->price_unit ? $value->price_unit : 'AED',
                     'price' => $value->price ? $value->price : 0,
                     'type' => $value->category ? $value->category->name : '',
@@ -1247,13 +1259,20 @@ class HomeController extends Controller
                     $dubaiLocation3= $value->location;
                 }
 
+                if($value->default_image){
+                    $propertyDefaultImage3 = asset('storage/' . $value->default_image);
+                }
+                else{
+                     $propertyDefaultImage3 = null;
+                }
+
                 $offPlanProperties[] = [
                     'id' => $value->id,
                     'purpose' => $value->purpose,
                     'completion_status' => $value->completion_status,
                     'name' => $value->name,
                     'slug' => $propSlug3,
-                    'image' => Theme::asset()->url($value->default_image),
+                    'image' => $propertyDefaultImage3,
                     'price_unit' => $value->price_unit ? $value->price_unit : 'AED',
                     'price' => $value->price ? $value->price : 0,
                     'type' => $value->category ? $value->category->name : '',
