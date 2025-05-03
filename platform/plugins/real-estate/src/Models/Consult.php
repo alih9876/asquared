@@ -29,6 +29,8 @@ class Consult extends BaseModel
         'project_id',
         'property_id',
         'status',
+        'source',
+        'lead_number'
     ];
 
     /**

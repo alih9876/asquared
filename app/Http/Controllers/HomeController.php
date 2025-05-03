@@ -265,6 +265,8 @@ class HomeController extends Controller
         $whatsapp =setting('theme-flex-home-hotline');
         $address =setting('theme-flex-home-address');
         $email =setting('theme-flex-home-email');
+        $google_analytics =setting('google_analytics');
+    
     
         $developers = array();
         $communities = array();
@@ -340,6 +342,7 @@ class HomeController extends Controller
         $result_array = [
             // 'logo_image' => Theme::asset()->url('images/logo.png'),
             // 'banner_image' => Theme::asset()->url('images/banner.jpg'),
+            'analytics_id' => $google_analytics,
             'logo_image' => $logo2,
             'banner_image' => $banner,
             'site_title' => $siteTitle,
