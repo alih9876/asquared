@@ -4,6 +4,7 @@ namespace Botble\RealEstate\Models;
 
 use Botble\RealEstate\Enums\ConsultStatusEnum;
 use Botble\Base\Traits\EnumCastable;
+use Illuminate\Support\Facades\Crypt;
 use Botble\Base\Models\BaseModel;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
@@ -30,9 +31,34 @@ class Consult extends BaseModel
         'property_id',
         'status',
         'source',
-        'lead_number'
+        'lead_number',
+        'property_type_id',
+        'property_ref_no',
+        'lead_date'
     ];
 
+     // Encrypt before saving to database
+     public function setEmailAttribute($value)
+     {
+         $this->attributes['email'] = Crypt::encryptString($value);
+     }
+
+     public function setPhoneAttribute($value)
+     {
+         $this->attributes['phone'] = Crypt::encryptString($value);
+     }
+
+     // Decrypt when retrieving from database
+    public function getEmailAttribute($value)
+    {
+        return Crypt::decryptString($value);
+    }
+
+    public function getPhoneAttribute($value)
+    {
+        return Crypt::decryptString($value);
+    }
+    
     /**
      * @var array
      */

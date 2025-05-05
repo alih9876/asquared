@@ -100,6 +100,11 @@ return [
         'parent_flag' => 'consult.index',
     ],
     [
+        'name'        => 'Contact Info',
+        'flag'        => 'consult.contact_info',
+        'parent_flag' => 'consult.index',
+    ],
+    [
         'name' => 'Categories',
         'flag' => 'category.index',
     ],

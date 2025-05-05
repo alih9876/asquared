@@ -42,6 +42,10 @@ class ConsultTable extends TableAbstract
             $this->hasOperations = false;
             $this->hasActions = false;
         }
+        else if (!Auth::user()->hasAnyPermission(['consult.contact_info'])) {
+            $this->hasOperations = false;
+            $this->hasActions = false;
+        }
     }
 
     /**
@@ -56,6 +60,9 @@ class ConsultTable extends TableAbstract
             ->eloquent($this->query())
             ->editColumn('name', function ($item) {
                 if (!Auth::user()->hasPermission('consult.edit')) {
+                    return $item->name;
+                }
+                else if(!Auth::user()->hasPermission('consult.contact_info')){
                     return $item->name;
                 }
                 return anchor_link(route('consult.edit', $item->id), $item->name);

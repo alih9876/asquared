@@ -8,11 +8,14 @@
         <div class="col-md-6">
             <p><strong>{{ trans('plugins/real-estate::consult.email.header') }}</strong>: <i><a href="mailto:{{ $consult->email }}">{{ $consult->email }}</a></i></p>
             <p><strong>{{ trans('plugins/real-estate::consult.phone') }}</strong>: <i>@if ($consult->phone) <a href="tel:{{ $consult->phone }}">{{ $consult->phone }}</a> @else N/A @endif</i></p>
+         
             @if ($consult->project_id)
                 <p><strong>{{ trans('plugins/real-estate::consult.project') }}</strong>: <a href="{{ $consult->project->url }}" target="_blank"><i>{{ $consult->project->name }}</i></a></p>
             @endif
             @if ($consult->property_id)
-                <p><strong>{{ trans('plugins/real-estate::consult.property') }}</strong>: <a href="{{ $consult->property->url }}" target="_blank"><i>{{ $consult->property->name }}</i></a></p>
+                @if (check_property_reference($consult->property_id,$consult->property_ref_no))
+                    <p><strong>{{ trans('plugins/real-estate::consult.property') }}</strong>: <a href="{{ $consult->property->url }}" target="_blank"><i>{{ $consult->property->name }}</i></a></p>
+                @endif
             @endif
         </div>
     </div>

@@ -7,6 +7,8 @@ use App\SyncLog;
 use Carbon\Carbon;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Facades\DB;
+use Botble\RealEstate\Models\Category;
 
 class LeadSyncService
 {
@@ -39,9 +41,9 @@ class LeadSyncService
         foreach ($leads as $lead) {
             $localLead = $this->storeLocally($lead, $config['portal']);
         
-            // $mapped = $this->mapLead($lead);
-            // $mapped['COMMENTS'] .= "\n\nInternal Lead ID: " . $localLead->id;
-            // $this->pushToBitrix($mapped);
+            $mapped = $this->mapLead($lead);
+            $mapped['COMMENTS'] .= "\n\nInternal Lead ID: " . $localLead->id;
+            $this->pushToBitrix($mapped);
         }
 
         if (count($leads)) {
@@ -76,7 +78,6 @@ class LeadSyncService
         $response = Http::post(env('BITRIX_WEBHOOK_URL'), [
             'fields' => $fields,
         ]);
-
         if (!$response->successful()) {
             Log::error('Failed to push lead to Bitrix: ' . $response->body());
         }
@@ -85,16 +86,39 @@ class LeadSyncService
     protected function storeLocally(array $lead, string $source)
     {
    
+        if($lead['current_type'] && $lead['current_type'] != ""){
+            $checkType = Category::where('name',$lead['current_type'])->first();
+            if($checkType){
+                $propertyTypeID = $checkType->id;
+            }
+            else{
+           
+                $addCat = new Category;
+                $addCat->name = $lead['current_type'];
+                $addCat->status = 'published';
+                $addCat->p_type = json_encode(["rent", "buy", "commercial-rent", "commercial-buy"]);
+                $addCat->save();
+             
+                $propertyTypeID = $addCat->id;
+            }
+        }
+        else{
+            $propertyTypeID = null;
+        }
+    
         return Consult::create([
             'name'        => $lead['client_name'] ?? 'Unknown',
             'email'       => $lead['client_email'] ?? null,
             'phone'       => $lead['client_phone'] ?? null,
             'project_id'  => null,
             'property_id' => $lead['property_id'] ?? null,
+            'property_ref_no' => $lead['property_reference'] ?? null,
+            'property_type_id' => $propertyTypeID,
             'content'     => $lead['message'] ?? null,
             // 'status'      => 'new',
             'source'      => $source,
             'lead_number' => $lead['lead_id'] ?? null,
+            'lead_date' => $lead['date_time'] ?? null,
             'created_at'      => Carbon::now(),
         ]);
     }

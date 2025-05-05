@@ -4,6 +4,7 @@ use Botble\RealEstate\Facades\CurrencyFacade;
 use Botble\RealEstate\Repositories\Interfaces\CurrencyInterface;
 use Botble\RealEstate\Models\Currency;
 use Botble\RealEstate\Models\Category;
+use Botble\RealEstate\Models\Property;
 use Botble\RealEstate\Supports\CurrencySupport;
 use Illuminate\Support\Collection;
 
@@ -133,3 +134,30 @@ if (!function_exists('get_cat_id')) {
         return $currency ? $currency->id : null;
     }
 }
+
+
+if (!function_exists('check_property_reference')) {
+    function check_property_reference($property_id = null, $property_ref_no = null)
+    {
+        $exists = Property::where('id',$property_id)->first();
+        if($exists){
+            return 1;
+        }
+        else{
+            if($property_ref_no != null){
+                $exists = Property::where('Property_Ref_No',$property_ref_no)->first();
+                if($exists){
+                    return 1;
+                }
+                else{
+                    return 0;
+                }
+            }
+            else{
+                return 0;
+            }
+        }
+    }
+}
+
+
