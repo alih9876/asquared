@@ -41,7 +41,7 @@ class LeadSyncService
         foreach ($leads as $lead) {
             $localLead = $this->storeLocally($lead, $config['portal']);
         
-            $mapped = $this->mapLead($lead);
+            $mapped = $this->mapLead($lead,$config['portal']);
             $mapped['COMMENTS'] .= "\n\nInternal Lead ID: " . $localLead->id;
             $this->pushToBitrix($mapped);
         }
@@ -51,7 +51,7 @@ class LeadSyncService
         }
     }
 
-    protected function mapLead(array $lead)
+    protected function mapLead(array $lead, string $source)
     {
         if($lead['property_reference'] && $lead['property_reference'] != ""){
             $propertyReference = $lead['property_reference'];
@@ -60,7 +60,8 @@ class LeadSyncService
             $propertyReference ='No Ref';
         }
         return [
-            'TITLE' => 'Lead from Portal - ' . ($propertyReference),
+            // 'TITLE' => 'Lead from Portal - ' . ($propertyReference),
+            'TITLE' => 'Lead from ' . ucfirst($source) . ' - ' .  ($propertyReference),
             'NAME' => $lead['client_name'] ?? 'Unknown',
             'PHONE' => [
                 ['VALUE' => $lead['client_phone'] ?? '', 'VALUE_TYPE' => 'MOBILE']
@@ -69,7 +70,8 @@ class LeadSyncService
                 ['VALUE' => $lead['client_email'] ?? '', 'VALUE_TYPE' => 'WORK']
             ],
             'COMMENTS' => $lead['message'] ?? '',
-            'SOURCE_ID' => 'WEB',
+            // 'SOURCE_ID' => 'WEB',
+            'SOURCE_ID' => strtoupper($source),
         ];
     }
 

@@ -6,6 +6,7 @@ use Illuminate\Http\Request;
 use App\Offer;
 use Assets;
 use Illuminate\Support\Str;
+use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Log;
 use Botble\Base\Events\BeforeEditContentEvent;
 use Botble\Base\Events\CreatedContentEvent;
@@ -38,6 +39,7 @@ use Illuminate\View\View;
 use Auth;
 use DB;
 use Botble\RealEstate\Models\Property;
+use Botble\RealEstate\Models\Project;
 use Botble\RealEstate\Models\Testimonial;
 use Botble\RealEstate\Models\Investor;
 use Botble\Page\Models\Page;
@@ -2180,6 +2182,12 @@ ProjectInterface $projectRepository)
         $subject = null;
 
         if($request->input('project_id')){
+            $checkProj = Project::where('id',$request->input('project_id'))->first();
+            if($checkProj == null){
+                return $response
+                ->setError()
+                ->setMessage('Given Project ID Does Not Exists'); 
+            }
             $request->merge(['project_id' => $request->input('project_id')]);
             $project = $projectRepository->findById($request->input('project_id'));
             if ($project) {
@@ -2187,7 +2195,13 @@ ProjectInterface $projectRepository)
                 $subject = $project->name;
             }
         }
-        else{
+        else if($request->input('property_id')){
+            $checkProp = Property::where('id',$request->input('property_id'))->first();
+            if($checkProp == null){
+                return $response
+                ->setError()
+                ->setMessage('Given Property ID Does Not Exists'); 
+            }
             $request->merge(['property_id' => $request->input('property_id')]);
             $property = $propertyRepository->findById($request->input('property_id'), ['author']);
             if ($property && $property->author->email) {
@@ -2199,6 +2213,11 @@ ProjectInterface $projectRepository)
     
         $consult->fill($request->input());
         $consultRepository->createOrUpdate($consult);
+
+        $mapped = $this->mapLead($consult);
+        $mapped['COMMENTS'] .= "\n\nInternal Lead ID: " . $consult->id;
+        // dd($mapped);
+        $this->pushToBitrix($mapped);
 
         EmailHandler::setModule(REAL_ESTATE_MODULE_SCREEN_NAME)
             ->setVariableValues([
@@ -2221,6 +2240,47 @@ ProjectInterface $projectRepository)
 }
 
 
+
+
+
+
+protected function mapLead($lead)
+{
+    if($lead->property){
+        $leadProperty = $lead->property;
+        $propertyReference = $leadProperty->Property_Ref_No;
+    }
+    else{
+        $propertyReference ='No Ref'; 
+    }
+ 
+    return [
+        'TITLE' => 'Lead from Portal - ' . ($propertyReference),
+        'NAME' => $lead->name ?? 'Unknown',
+        'PHONE' => [
+            ['VALUE' => $lead->phone ?? '', 'VALUE_TYPE' => 'MOBILE']
+        ],
+        'EMAIL' => [
+            ['VALUE' => $lead->email ?? '', 'VALUE_TYPE' => 'WORK']
+        ],
+        'COMMENTS' => $lead->content ?? '',
+        'SOURCE_ID' => 'WEB',
+    ];
+}
+
+
+
+
+
+protected function pushToBitrix(array $fields)
+{
+    $response = Http::post(env('BITRIX_WEBHOOK_URL'), [
+        'fields' => $fields,
+    ]);
+    if (!$response->successful()) {
+        Log::error('Failed to push lead to Bitrix: ' . $response->body());
+    }
+}
 
 
 
