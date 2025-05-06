@@ -32,7 +32,7 @@ class LeadSyncService
      
         $data = $response->json();
         $leads = is_array($data) ? $data : [];
-    
+  
         if (!is_array($leads)) {
             Log::warning("Unexpected lead structure from {$config['portal']}: " . json_encode($data));
             return;
@@ -43,6 +43,7 @@ class LeadSyncService
         
             $mapped = $this->mapLead($lead,$config['portal']);
             $mapped['COMMENTS'] .= "\n\nInternal Lead ID: " . $localLead->id;
+        
             $this->pushToBitrix($mapped);
         }
 
@@ -59,6 +60,18 @@ class LeadSyncService
         else{
             $propertyReference ='No Ref';
         }
+
+        if($lead['current_type'] && $lead['current_type'] != ""){
+            $comments = ($lead['message'] ?? '') . "
+            Current Type: " . $lead['current_type']. "
+            Date Time: " . $lead['date_time'];
+        }
+        else{
+            $comments = ($lead['message'] ?? '') . "
+            Current Type: " . $lead['current_type']. "
+            Date Time: " . $lead['date_time'];
+        }
+        
         return [
             // 'TITLE' => 'Lead from Portal - ' . ($propertyReference),
             'TITLE' => 'Lead from ' . ucfirst($source) . ' - ' .  ($propertyReference),
@@ -69,7 +82,7 @@ class LeadSyncService
             'EMAIL' => [
                 ['VALUE' => $lead['client_email'] ?? '', 'VALUE_TYPE' => 'WORK']
             ],
-            'COMMENTS' => $lead['message'] ?? '',
+            'COMMENTS' => $comments,
             // 'SOURCE_ID' => 'WEB',
             'SOURCE_ID' => strtoupper($source),
         ];
