@@ -736,8 +736,11 @@ class HomeController extends Controller
 
         $filters = [
             'completion_status' => 'off_plan',
-            'is_featured' => 1,
+            // 'is_featured' => 1,
         ];
+
+
+
         $forOffPlanProperties = $propertyRepository->getProperties($filters, $params);
         $forOffPlanProperties=$forOffPlanProperties['props'];
         if(!$forOffPlanProperties->isEmpty()){
@@ -1003,7 +1006,7 @@ class HomeController extends Controller
 
         $params = [
             'paginate' => [
-                'per_page'      => 4,
+                'per_page'      => 12,
                 // 'current_paged' => 1,
                 'current_paged' => $currentPage,
             ],
@@ -1789,6 +1792,7 @@ class HomeController extends Controller
     public function getDevelopers(Request $request, BaseHttpResponse $response)
     {
 
+        $result_array = array();
         $investors = array();
         $slugDat = null;
         $investorRepository = app(InvestorInterface::class);
@@ -1803,7 +1807,8 @@ class HomeController extends Controller
                 $query->where('reference_type', 'Botble\RealEstate\Models\Investor')
                       ->where('prefix', 'investors');
             }])
-        ->get();
+        ->orderBy('id','DESC')->paginate(12);
+
         if(!$forDevelopers->isEmpty()){
             foreach ($forDevelopers as $key => $forDev) {
                 $DefaultImage = asset('storage/' . $forDev->developer_logo);
@@ -1813,22 +1818,6 @@ class HomeController extends Controller
                 // Ensure there's a slash between folder and filename if missing
                 $logo = preg_replace('/(developer-logos-\d+)([a-zA-Z0-9\-]+\.(png|jpg|jpeg|gif))/', '$1/$2', $logo);
             
-                // $checkSlug = Slug::where('reference_id',$forDev->id)->where('reference_type','Botble\RealEstate\Models\Investor')->first();
-                // if($checkSlug){
-                //     $slugDat = $checkSlug->key;
-                // }
-                // else
-                // {
-                //     continue;
-                //     // $newSlug = new Slug;
-                //     // $newSlug->key = Str::slug($forDev->name);
-                //     // $newSlug->reference_id = $forDev->id;
-                //     // $newSlug->reference_type = 'Botble\RealEstate\Models\Investor';
-                //     // $newSlug->prefix = 'investors';
-                //     // $newSlug->created_at = Carbon::now();
-                //     // $newSlug->save();
-                //     // $slugDat = $newSlug->key;
-                // }
                 $slugDat = optional($forDev->slug)->key; // safe access to the key
                 $investors[] = [
                     'id' => $forDev->id,
@@ -1837,13 +1826,33 @@ class HomeController extends Controller
                     'logo' => $logo,
                 ];
             }
+               $result_array = [
+                'developers' => $investors,
+                'pagination' => [
+                    'total' => $forDevelopers->total(),
+                    'per_page' => $forDevelopers->perPage(),
+                    'current_page' => $forDevelopers->currentPage(),
+                    'last_page' => $forDevelopers->lastPage(),
+                    'from' => $forDevelopers->firstItem(),
+                    'to' => $forDevelopers->lastItem(),
+                    'links' => [
+                        'first' => $forDevelopers->url(1),
+                        'last' => $forDevelopers->url($forDevelopers->lastPage()),
+                        'prev' => $forDevelopers->previousPageUrl(),
+                        'next' => $forDevelopers->nextPageUrl(),
+                    ],
+                ],
+            ];
         }
     
     
 
+       
+
+
 
         return $response
-        ->setData($investors)
+        ->setData($result_array)
         // ->setError()
         // ->setMessage($ex->getMessage())
           // ->setMessage('Results Retrieved')
@@ -1862,11 +1871,12 @@ class HomeController extends Controller
      
         // $property = $propertyRepository->getProperty($property_id);
         $slugRepository = app(SlugInterface::class);
+     
         $slug = $slugRepository->getFirstBy(['slugs.key' => $developer_slug, 'prefix' => 'investors']);
         if (!$slug) {
             abort(404);
         }
-    
+   
         $investor = Investor::where('id',$slug->reference_id)->first();
     
         if (!$investor) {
@@ -1936,7 +1946,9 @@ class HomeController extends Controller
                     $devPropLocation= $getDevProp->location;
                 }
                 // $metaTitle = $property->name. ' By ' .$investor->name. ' at ' .$dubaiLocation;
-                $metaTitle = $investor->name. ' at ' .$devPropLocation;
+                $metaTitle = $investor->name. ' Off Plan Projects in Dubai UAE - Luxury Real Estate Projects ';
+                // <Developer Name> Off Plan Projects in Dubai UAE - Luxury Real Estate Projects
+
             }
             else{
                 $metaTitle = 'Developers';
@@ -2387,10 +2399,11 @@ public function getTestmonialsData(Request $request, BaseHttpResponse $response)
 public function getCommunities(Request $request, BaseHttpResponse $response)
 {
 
+    $result_array = array();
     $communitiesArray = array();
     $slugDat = null;
     
-    $communities = DubaiLocations::whereNotNull('content')->whereNull('property')->get();
+    $communities = DubaiLocations::whereNotNull('content')->whereNull('property')->orderBy('id','DESC')->paginate(12);
     if(!$communities->isEmpty()){
         foreach ($communities as $key => $comm) {
         
@@ -2406,11 +2419,29 @@ public function getCommunities(Request $request, BaseHttpResponse $response)
                 'location' => $comm->location,
             ];
         }
+         $result_array = [
+                'communities' => $communitiesArray,
+                'pagination' => [
+                    'total' => $communities->total(),
+                    'per_page' => $communities->perPage(),
+                    'current_page' => $communities->currentPage(),
+                    'last_page' => $communities->lastPage(),
+                    'from' => $communities->firstItem(),
+                    'to' => $communities->lastItem(),
+                    'links' => [
+                        'first' => $communities->url(1),
+                        'last' => $communities->url($communities->lastPage()),
+                        'prev' => $communities->previousPageUrl(),
+                        'next' => $communities->nextPageUrl(),
+                    ],
+                ],
+            ];
+
     }
 
 
     return $response
-    ->setData($communitiesArray)
+    ->setData($result_array)
     // ->setError()
     // ->setMessage($ex->getMessage())
       // ->setMessage('Results Retrieved')
