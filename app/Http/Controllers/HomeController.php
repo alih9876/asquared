@@ -2578,7 +2578,7 @@ class HomeController extends Controller
         }
      
         if($investor){
-            $developer_properties = array();
+            $developer_projects = array();
             $developer_property_types = array();
            $DefaultImage = asset('storage/' .$investor->developer_logo);
            $logo = str_replace(['\\"', '"'], '', $DefaultImage);
@@ -2594,10 +2594,42 @@ class HomeController extends Controller
            $banner_image = preg_replace('/(developer-logos-\d+)([a-zA-Z0-9\-]+\.(png|jpg|jpeg|gif))/', '$1/$2', $banner_image);
 
 
-            $developerProperties = Property::where('investor_id',$investor->id)->get();
-            if(!$developerProperties->isEmpty()){
-                foreach ($developerProperties as $key => $devProp) {
-                    $slug2 = $slugRepository->getFirstBy(['slugs.reference_id' => $devProp->id, 'prefix' => 'properties']);
+            // $developerProperties = Property::where('investor_id',$investor->id)->get();
+            // if(!$developerProperties->isEmpty()){
+            //     foreach ($developerProperties as $key => $devProp) {
+            //         $slug2 = $slugRepository->getFirstBy(['slugs.reference_id' => $devProp->id, 'prefix' => 'properties']);
+            //         if($slug2){
+            //             $devPropSlug = $slug2->key;
+            //         }
+            //         else{
+            //             $devPropSlug = null;
+            //         }
+
+            //         if($devProp->default_image){
+            //             $propertyDefaultImage = asset('storage/' . $devProp->default_image);
+            //        }
+            //        else{
+            //             $propertyDefaultImage = null;
+            //        }
+
+            //         $developer_properties[] = [
+            //             'id' => $devProp->id,
+            //             'name' => $devProp->name,
+            //             'slug' => $devPropSlug,
+            //             'default_image' =>  $propertyDefaultImage,
+            //         ];
+            //     }
+            // }
+
+
+
+
+
+
+               $developerProjects = Project::where('investor_id',$investor->id)->get();
+            if(!$developerProjects->isEmpty()){
+                foreach ($developerProjects as $key => $devProp) {
+                    $slug2 = $slugRepository->getFirstBy(['slugs.reference_id' => $devProp->id, 'prefix' => 'projects']);
                     if($slug2){
                         $devPropSlug = $slug2->key;
                     }
@@ -2605,14 +2637,15 @@ class HomeController extends Controller
                         $devPropSlug = null;
                     }
 
-                    if($devProp->default_image){
-                        $propertyDefaultImage = asset('storage/' . $devProp->default_image);
+                    if($devProp->images){
+                        // $propertyDefaultImage = asset('storage/' . $devProp->default_image);
+                        $propertyDefaultImage = get_image_url($devProp->image);
                    }
                    else{
                         $propertyDefaultImage = null;
                    }
 
-                    $developer_properties[] = [
+                    $developer_projects[] = [
                         'id' => $devProp->id,
                         'name' => $devProp->name,
                         'slug' => $devPropSlug,
@@ -2620,19 +2653,15 @@ class HomeController extends Controller
                     ];
                 }
             }
-
-
-
-
             
            
 
           
-            $getDevProp = Property::where('investor_id',$investor->id)->first();
+            $getDevProp = Project::where('investor_id',$investor->id)->first();
             if($getDevProp != null){
                 $devPropName = $getDevProp->name;
-                if($getDevProp->dubai_location){
-                    $getDubaiLocation = $getDevProp->dubai_location;
+                if($getDevProp->dubaiLocation){
+                    $getDubaiLocation = $getDevProp->dubaiLocation;
                     $devPropLocation=$getDubaiLocation->city;
                 }
                 else{
@@ -2647,11 +2676,12 @@ class HomeController extends Controller
                 $metaTitle = 'Developers';
             }
             $investorId = $investor->id;
-            $categories = Category::whereHas('pivotProperties', function ($query) use ($investorId) {
+            $categories = Category::whereHas('pivotProjects', function ($query) use ($investorId) {
                 $query->whereHas('investor', function ($q) use ($investorId) {
                     $q->where('id', $investorId);
                 });
             })->get();
+            // dd($categories);
             if(!$categories->isEmpty()){
                 foreach ($categories as $key => $cat) {
                     $developer_property_types[] = [
@@ -2661,19 +2691,30 @@ class HomeController extends Controller
                 }
             }
         
-            $totalDubaiLocations = DB::table('re_properties')
+            // $totalDubaiLocations = DB::table('re_properties')
+            //     ->where('investor_id', $investorId)
+            //     ->distinct('dubai_location_id')
+            //     ->count('dubai_location_id');
+
+                $totalDubaiLocations = DB::table('re_projects')
                 ->where('investor_id', $investorId)
                 ->distinct('dubai_location_id')
                 ->count('dubai_location_id');
 
-                $totalProjects = DB::table('re_properties')
-                ->where('investor_id', $investorId)
-                ->whereNotNull('project_id')
-                ->where('project_id', '!=', 0)
-                ->distinct('project_id')
-                ->count('project_id');
+                // $totalProjects = DB::table('re_properties')
+                // ->where('investor_id', $investorId)
+                // ->whereNotNull('project_id')
+                // ->where('project_id', '!=', 0)
+                // ->distinct('project_id')
+                // ->count('project_id');
 
         
+
+                $totalProjects = DB::table('re_projects')
+                ->where('investor_id', $investorId)
+                ->count('id');
+
+
             $result_array = [
                 'meta_title' => $metaTitle,
                 'id' => $investor->id,
@@ -2683,8 +2724,8 @@ class HomeController extends Controller
                 'banner_image' => $banner_image,
                 'description' => $investor->description,
                 'developer_communities' => $totalDubaiLocations,
-                'developer_projects' => $totalProjects,
-                'developer_properties' => $developer_properties,
+                'total_developer_projects' => $totalProjects,
+                'developer_properties' => $developer_projects,
                 'developer_property_types' => $developer_property_types
             ];
            
@@ -3148,10 +3189,19 @@ public function getCommunities(Request $request, BaseHttpResponse $response)
                 $CommImage = get_image_url('community_image2.jpeg');  
             }
            
+            $checkSlug = Slug::where('reference_id',$comm->id)->where('prefix','communities')->first();
+            if($checkSlug){
+                $slugDat= $checkSlug->key;
+            }
+            else{
+                continue;
+            }
+
+         
             // $slugDat = optional($comm->slug)->key; // safe access to the key
             $communitiesArray[] = [
                 'id' => $comm->id,
-                // 'slug' => $slugDat,
+                'slug' => $slugDat,
                 'image' => $CommImage,
                 // 'image' => get_image_url($comm->banner_image),
                 'community' => $comm->community,

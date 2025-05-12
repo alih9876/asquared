@@ -7,6 +7,7 @@ use Botble\Base\Enums\BaseStatusEnum;
 use Botble\Base\Models\BaseModel;
 use Botble\Slug\Models\Slug;
 use Botble\RealEstate\Models\Property;
+use Botble\RealEstate\Models\Project;
 use Botble\RealEstate\Models\Testimonial;
 use Botble\RealEstate\Models\Investor;
 use Botble\Page\Models\Page;
@@ -52,6 +53,14 @@ class Category extends BaseModel
     {
         return $this->belongsToMany(Property::class, 're_property_categories', 'category_id', 'property_id');
     }
+
+
+    public function pivotProjects()
+    {
+        return $this->belongsToMany(Project::class, 're_project_categories', 'category_id', 'project_id');
+    }
+
+
 
     public function property_categories(){
         return $this->hasMany('Botble\RealEstate\Models\PropertyCategory','property_id','id');
