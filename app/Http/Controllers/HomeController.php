@@ -2482,7 +2482,9 @@ class HomeController extends Controller
         $investorRepository = app(InvestorInterface::class);
         
         // $forDevelopers = Investor::where('status','published')->get();
-        $forDevelopers = Investor::where('status', 'published')->withCount([
+        $forDevelopers = Investor::where('status', 'published')
+         ->whereHas('projects') // Only include investors with at least 1 project
+        ->withCount([
                 'projects',
                 'communities'
             ])
@@ -2507,7 +2509,8 @@ class HomeController extends Controller
                 // Ensure there's a slash between folder and filename if missing
                 $logo = preg_replace('/(developer-logos-\d+)([a-zA-Z0-9\-]+\.(png|jpg|jpeg|gif))/', '$1/$2', $logo);
             
-                $slugDat = optional($forDev->slug)->key; // safe access to the key
+                $slugDat = optional($forDev->slug)->key; // safe access to the 
+               
                 $investors[] = [
                     'id' => $forDev->id,
                     'name' => $forDev->name,
@@ -3148,28 +3151,32 @@ public function getCommunities(Request $request, BaseHttpResponse $response)
     $page = request()->get('page', 1);
     $perPage = 12;
 
-    $LocationsRaw = DB::table('re_dubai_locations as dl')
-    ->select(
-        'dl.*', // Select all columns from re_dubai_locations
-        DB::raw('(SELECT COUNT(DISTINCT p.id) FROM re_projects as p WHERE p.location LIKE CONCAT("%", dl.community, "%")) as projects_count'),
-        DB::raw('(SELECT COUNT(DISTINCT i.id) FROM re_investors as i JOIN re_projects as p ON i.id = p.investor_id WHERE p.location LIKE CONCAT("%", dl.community, "%")) as developers_count')
-    )
-    ->orderBy('dl.id', 'desc')
-    ->skip(($page - 1) * $perPage)  // Skip rows based on the current page
-    ->take($perPage)  // Limit the number of rows to fetch per page
-    ->get();
-
-    // Get the total count of records for pagination
-    $totalCount = DB::table('re_dubai_locations as dl')
+  $LocationsRaw = DB::table('re_dubai_locations as dl')
     ->select(
         'dl.*',
         DB::raw('(SELECT COUNT(DISTINCT p.id) FROM re_projects as p WHERE p.location LIKE CONCAT("%", dl.community, "%")) as projects_count'),
         DB::raw('(SELECT COUNT(DISTINCT i.id) FROM re_investors as i JOIN re_projects as p ON i.id = p.investor_id WHERE p.location LIKE CONCAT("%", dl.community, "%")) as developers_count')
     )
-    ->count();  // Only get the total count of records
-  
+    ->whereExists(function ($query) {
+        $query->select(DB::raw(1))
+            ->from('re_projects as p')
+            ->whereRaw('p.location LIKE CONCAT("%", dl.community, "%")');
+    })
+    ->orderBy('dl.id', 'desc')
+    ->skip(($page - 1) * $perPage)
+    ->take($perPage)
+    ->get();
 
-   // Manually create pagination
+    // Get the total count with the same filter
+    $totalCount = DB::table('re_dubai_locations as dl')
+        ->whereExists(function ($query) {
+            $query->select(DB::raw(1))
+                ->from('re_projects as p')
+                ->whereRaw('p.location LIKE CONCAT("%", dl.community, "%")');
+        })
+        ->count();
+    
+    // Create pagination
     $communities = new LengthAwarePaginator(
         $LocationsRaw, 
         $totalCount, 
