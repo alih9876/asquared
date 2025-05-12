@@ -7,6 +7,7 @@ use Botble\Base\Enums\BaseStatusEnum;
 use Botble\Base\Models\BaseModel;
 use Botble\Slug\Models\Slug;
 use Botble\RealEstate\Models\Property;
+use Botble\RealEstate\Models\Project;
 use Botble\RealEstate\Models\Testimonial;
 use Botble\RealEstate\Models\Investor;
 use Botble\Page\Models\Page;
@@ -51,6 +52,28 @@ class Investor extends BaseModel
     {
         return $this->hasMany(Property::class);
     }
+
+     public function projects()
+    {
+        return $this->hasMany(Project::class);
+    }
+
+
+
+    // Define hasManyThrough if you want direct access to communities via projects
+    public function communities()
+    {
+        return $this->hasManyThrough(
+            DubaiLocations::class,
+            Project::class,
+            'investor_id',    // Foreign key on the projects table
+            'id',             // Foreign key on the communities table
+            'id',             // Local key on the investors table
+            'dubai_location_id'    // Local key on the projects table
+        )->distinct();
+    }
+
+
 
     public function categories()
     {

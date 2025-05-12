@@ -552,6 +552,169 @@ class HomeController extends Controller
     public function home(Request $request, BaseHttpResponse $response)
     {
       
+        $totalPublishedProjects = 0;
+        $sale_projects = array();
+        $saleProjects = array();
+        $rentProjects = array();
+        $offPlanProjects = array();
+        $projectRepository = app(ProjectInterface::class);
+     
+      
+        $filters = [
+            'completion_status' => 'off_plan',
+            'status' => 'selling',
+        ];
+
+        $params = [
+            'paginate' => [
+                'per_page'      => 12,
+                'current_paged' => 1,
+            ],
+            'order_by' => ['re_projects.updated_at' => 'DESC'],
+        ];
+
+
+        $forOffPlanProjects = $projectRepository->getProjects($filters, $params);
+        // $forOffPlanProjects=$forOffPlanProjects['props'];
+        if(!$forOffPlanProjects->isEmpty()){
+            foreach ( $forOffPlanProjects as $key => $value) {
+           
+                if($value->agent){
+                    $valueAgent = $value->agent;
+                    $agentPhone = $valueAgent->phone;
+                    $agentEmail = $valueAgent->email;
+                    $agentWhatsApp = $agentPhone;
+                }
+                else{
+                    $agentPhone = null;
+                    $agentEmail = null;
+                    $agentWhatsApp = null;
+                }
+                if($value->images){
+                    // $projectDefaultImage3 = asset('storage/' . $value->image);
+                    $projectDefaultImage3 = get_image_url($value->image);
+                }
+                else{
+                     $projectDefaultImage3 = null;
+                }
+
+                // $slugData = Slug::where('reference_id',$value->id)->where('prefix',SlugHelper::getPrefix(Property::class))->first();
+                $slugData = Slug::where('reference_id',$value->id)->where('prefix','projects')->first();
+                if($slugData){
+                    $projSlug3 = $slugData->key;
+                }
+                else{
+                    $projSlug3 = null; 
+                }
+
+                if($value->dubai_location){
+                    $getDubaiLocation = $value->dubai_location;
+                    $dubaiLocation3=$getDubaiLocation->city;
+                }
+                else{
+                    $dubaiLocation3= $value->location;
+                }
+                
+
+                $getProjInvestor3 = Investor::where('id',$value->investor_id)->first();
+                if($getProjInvestor3){
+                    $developerLogo3 = $getProjInvestor3->developer_logo;
+                    $DefaultImage3 = asset('storage/' .$developerLogo3);
+                    $logo3 = str_replace(['\\"', '"'], '', $DefaultImage3);
+                    $logo3 = str_replace(['\\"', '\\\\', '\\'], '', $logo3);
+         
+                    // Ensure there's a slash between folder and filename if missing
+                    $logoDev3 = preg_replace('/(developer-logos-\d+)([a-zA-Z0-9\-]+\.(png|jpg|jpeg|gif))/', '$1/$2', $logo3);
+                }
+                else{
+                    $logoDev3 = null;
+                }
+
+
+                $offPlanProjects[] = [
+                    'id' => $value->id,
+                    // 'purpose' => $value->purpose,
+                    'completion_status' => $value->completion_status,
+                    'name' => $value->name,
+                    'developer_logo' => $logoDev3,
+                    'slug' => $projSlug3,
+                    'image' => $projectDefaultImage3,
+                    'price_unit' => $value->price_unit ? $value->price_unit : 'AED',
+                    'price' => $value->price_from ? $value->price_from : 0,
+                    'type' => $value->category ? $value->category->name : '',
+                    'location' => $dubaiLocation3,
+                    'number_bedroom' => $value->number_bedroom,
+                    'number_bathroom' => $value->number_bathroom,
+                    'square' => $value->square ? $value->square .' sq.ft' : 0  .' sq.ft',
+                    'agent_phone' => $agentPhone,
+                    'agent_email' => $agentEmail,
+                    'agent_whatsapp' => $agentWhatsApp,
+                ];   
+            }
+         
+        }
+
+
+        $result_array = array();
+        $sale_projects = [
+            'forSale' => $saleProjects,
+            'forRent' => $rentProjects,
+            'forOffPlan' => $offPlanProjects,
+        ];
+        
+        $logo =get_image_url(setting('admin_logo'));
+        $banner = get_image_url(setting('theme-flex-home-vi-home_banner'));
+  
+      
+        $HomePage = Page::where('name','Home')->first();
+        if($HomePage){
+            $pageBanner = $HomePage->image;
+            $pageBannerImage =  asset('storage/' . $pageBanner);
+           
+          
+            $seoMeta = MetaBox::where('reference_id', $HomePage->id)->where('reference_type','Botble\Page\Models\Page')->first();
+            if($seoMeta){
+                $seoMetaDec = $seoMeta->meta_value;
+                $metaTitle =  $seoMetaDec[0]['seo_title'];
+                $metaDesc =  $seoMetaDec[0]['seo_description'];
+            }
+            else{
+                $metaTitle =  null;
+                $metaDesc =  null;
+            }
+        }
+
+
+        $result_array = [
+            // 'logo_image' => Theme::asset()->url('images/logo.png'),
+            // 'banner_image' => Theme::asset()->url('images/banner.jpg'),
+            // 'logo_image' => $logo,
+            'id' => $HomePage->id,
+            'page_name' => $HomePage->name,
+            'meta_title' => $metaTitle,
+            'meta_description' => $metaDesc,
+            'banner_image' => $pageBannerImage,
+            'page_content' => $HomePage->content,
+            // 'total_published_properties' => $totalPublishedProjects,
+            'sale_projects' => $sale_projects,
+        ];
+   
+
+        return $response
+        ->setData($result_array)
+        // ->setError()
+        // ->setMessage($ex->getMessage())
+          // ->setMessage('Results Retrieved')
+        ->toApiResponse();
+   
+
+    }
+
+
+
+      public function homeBackUp(Request $request, BaseHttpResponse $response)
+    {
+      
         $totalPublishedProperties = 0;
         $sale_properties = array();
         $saleProperties = array();
@@ -872,7 +1035,6 @@ class HomeController extends Controller
    
 
     }
-
 
 
     public function privacy(Request $request, BaseHttpResponse $response)
@@ -1798,7 +1960,10 @@ class HomeController extends Controller
         $investorRepository = app(InvestorInterface::class);
         
         // $forDevelopers = Investor::where('status','published')->get();
-        $forDevelopers = Investor::where('status', 'published')
+        $forDevelopers = Investor::where('status', 'published')->withCount([
+                'projects',
+                'communities'
+            ])
             ->whereHas('slug', function ($query) {
                 $query->where('reference_type', 'Botble\RealEstate\Models\Investor')
                       ->where('prefix', 'investors');
@@ -1811,6 +1976,8 @@ class HomeController extends Controller
 
         if(!$forDevelopers->isEmpty()){
             foreach ($forDevelopers as $key => $forDev) {
+                $defaultBannerImage = get_image_url($forDev->banner_image);
+                $defaultLogoImage = get_image_url($forDev->developer_logo);
                 $DefaultImage = asset('storage/' . $forDev->developer_logo);
                 $logo = str_replace(['\\"', '"'], '', $DefaultImage);
                 $logo = str_replace(['\\"', '\\\\', '\\'], '', $logo);
@@ -1823,7 +1990,11 @@ class HomeController extends Controller
                     'id' => $forDev->id,
                     'name' => $forDev->name,
                     'slug' => $slugDat,
-                    'logo' => $logo,
+                    // 'logo' => $logo,
+                    'logo' => $defaultLogoImage,
+                    'banner_image' => $defaultBannerImage,
+                    'projects' => $forDev->projects_count,
+                    'communities' => $forDev->communities_count,
                 ];
             }
                $result_array = [
@@ -2403,20 +2574,36 @@ public function getCommunities(Request $request, BaseHttpResponse $response)
     $communitiesArray = array();
     $slugDat = null;
     
-    $communities = DubaiLocations::whereNotNull('content')->whereNull('property')->orderBy('id','DESC')->paginate(12);
+    $communities = DubaiLocations::whereNotNull('content')->whereNull('property')
+        ->withCount([
+                'projects',
+                'developers'
+            ])->orderBy('id','DESC')->paginate(12);
+   
+
     if(!$communities->isEmpty()){
         foreach ($communities as $key => $comm) {
         
+            if($comm->banner_image){
+                $CommImage = get_image_url($comm->banner_image);
+            }
+            else{
+                $CommImage = get_image_url('community_image2.jpeg');  
+            }
+           
             $slugDat = optional($comm->slug)->key; // safe access to the key
             $communitiesArray[] = [
                 'id' => $comm->id,
                 'slug' => $slugDat,
-                'image' => asset('storage/community_image2.jpeg'),
+                'image' => $CommImage,
+                // 'image' => get_image_url($comm->banner_image),
                 'community' => $comm->community,
-                'sub_community' => $comm->sub_community,
+                // 'sub_community' => $comm->sub_community,
                 'lat' => $comm->lat,
                 'long' => $comm->long,
                 'location' => $comm->location,
+                'projects' => $comm->projects_count,
+                'developers' => $comm->developers_count,
             ];
         }
          $result_array = [

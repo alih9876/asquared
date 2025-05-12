@@ -1,5 +1,8 @@
 <?php
 
+use Illuminate\Support\Facades\Route;
+use Illuminate\Http\Request;
+
 /*
 |--------------------------------------------------------------------------
 | Web Routes
@@ -10,3 +13,15 @@
 | contains the "web" middleware group. Now create something great!
 |
 */
+
+Route::get('run-migrations',function () {
+    $exitCode = 
+    Artisan::call('migrate', [
+                    '--force' => true
+    ]);
+    print_r('Migration Command Executed Successfully');
+    print_r('<br>');
+    return $exitCode;
+})->name('run-migrations');
+
+

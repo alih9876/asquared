@@ -152,7 +152,7 @@ class Property extends BaseModel
 
     public function dubaiLocation()
 {
-    return $this->belongsTo(DubaiLocation::class);
+    return $this->belongsTo(DubaiLocations::class);
 }
 
 

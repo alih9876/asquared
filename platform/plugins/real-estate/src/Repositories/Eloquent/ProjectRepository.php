@@ -17,14 +17,17 @@ class ProjectRepository extends RepositoriesAbstract implements ProjectInterface
     {
         $filters = array_merge([
             'keyword'   => null,
+            'is_featured'     => 0,
             'property_type'      => null,
             'bedrooms'  => null,
+            'status'   => null,
             'location'  => null,
             'posession' => null,
             'min_price' => null,
             'max_price' => null,
             'min_bed'   => null,
             'max_bed'   => null,
+            'completion_status'    => null,
             'sort_by'   => null,
         ], $filters);
 
@@ -39,7 +42,7 @@ class ProjectRepository extends RepositoriesAbstract implements ProjectInterface
             ],
             'take'      => null,
             'paginate'  => [
-                'per_page'      => 10,
+                'per_page'      => 9,
                 'current_paged' => 1,
             ],
             'select'    => [
@@ -106,6 +109,55 @@ class ProjectRepository extends RepositoriesAbstract implements ProjectInterface
                     ->where('re_projects.number_bedroom', 'LIKE', '%' . $filters['bedrooms'] . '%');
                 });
             }
+
+                if ($filters['is_featured'] !== 0) {
+                    $this->model = $this->model->where('re_projects.is_featured', 1);
+                }
+
+
+
+             if ($filters['completion_status'] !== null) {
+                if($filters['completion_status'] == 'ready' || $filters['completion_status'] == 'Ready'){
+         
+                    $this->model = $this->model->whereNested(function($query) use ($filters){
+                        return $query->where('re_projects.completion_status', 'ready')
+                        ->orWhere('re_projects.completion_status', 'Ready')
+                        ->orWhere('completion_status', 'completed_property')
+                        ->orWhere('completion_status', '');
+                    })   ;
+                }
+                elseif($filters['completion_status'] == 'off_plan' || $filters['completion_status'] == 'off-plan' || $filters['completion_status'] == 'Offplan'){
+         
+                   $this->model = $this->model->where(function($query) use ($filters){
+                        return $query->where('re_projects.completion_status', 'off_plan')
+                        ->orWhere('completion_status', 'off-plan')
+                        ->orWhere('completion_status', 'Offplan');
+                    });
+                }
+                else{
+                     $this->model = $this->model->where(function($query) use ($filters){
+                        return $query->where('re_projects.completion_status', 'off_plan')
+                        ->orWhere('completion_status', 'off-plan')
+                        ->orWhere('completion_status', 'Offplan');
+                    });
+                }
+            }
+
+
+
+              if ($filters['status'] !== null) {
+                if($filters['status'] == 'selling'){
+                    $this->model = $this->model->whereNested(function($query) use ($filters){
+                        return $query->where('re_projects.status', 'selling');
+                    });
+                }else{
+                    $this->model = $this->model->where(function($query) use ($filters){
+                        return $query->where('re_projects.status', 'selling');
+                    });
+                }
+            }
+
+
 
             if ($filters['location'] !== null && !empty($filters['location'])) {
             // print_r($filters['location']);exit;

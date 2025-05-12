@@ -5,6 +5,7 @@ namespace Botble\RealEstate\Models;
 use Botble\Base\Models\BaseModel;
 use Botble\Base\Traits\EnumCastable;
 use Botble\Location\Models\City;
+use Botble\Location\Models\DubaiLocations;
 use Botble\RealEstate\Enums\ProjectStatusEnum;
 use Botble\Slug\Traits\SlugTrait;
 use Carbon\Carbon;
@@ -54,14 +55,17 @@ class Project extends BaseModel
         'brochure',
         'payment_plan',
         'video',
+        'main_image',
         'amenity_text',
         'agent_id',
         'number_bedroom',
+        'number_bathroom',
         'floor_plan',
         'payment_plans',
         'banner_image',
         'completion_status',
         'area_from',
+        'area_to',
         'dubai_location_id',
         'is_dubai',
         'lat',
@@ -93,6 +97,7 @@ class Project extends BaseModel
     } 
     
 
+ 
     /**
      * @return HasMany
      */
@@ -100,6 +105,15 @@ class Project extends BaseModel
     {
         return $this->hasMany(Property::class, 'project_id');
     }
+
+
+        public function dubaiLocation()
+        {
+            return $this->belongsTo(DubaiLocations::class);
+        }
+
+
+
 
     /**
      * @param string $value
@@ -135,6 +149,18 @@ class Project extends BaseModel
             return [];
         }
     }
+
+    //  /**
+    //  * @return string|null
+    //  */
+    // public function getMainImageAttribute(): ?string
+    // {
+    //     if($this->main_image != null && !empty($this->main_image))
+    //         return $this->main_image;
+
+    //     return Arr::first($this->images) ?? null; 
+    // }
+
 
     /**
      * @return string|null

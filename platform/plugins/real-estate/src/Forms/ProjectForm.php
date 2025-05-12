@@ -182,6 +182,16 @@ class ProjectForm extends FormAbstract
                     'placeholder' => 'Area From',
                 ],
             ])
+               ->add('area_to', 'number', [
+                'label'      => 'Area To',
+                'label_attr' => ['class' => 'control-label'],
+                'wrapper'    => [
+                    'class' => 'form-group col-md-4',
+                ],
+                'attr'       => [
+                    'placeholder' => 'Area To',
+                ],
+            ])
             ->add('rowClose1', 'html', [
                 'html' => '</div>',
             ])
@@ -196,6 +206,16 @@ class ProjectForm extends FormAbstract
                 ],
                 'attr'       => [
                     'placeholder' => 'Bedrooms',
+                ],
+            ])
+              ->add('number_bathroom', 'textarea', [
+                'label'      => 'Bathroom Options',
+                'label_attr' => ['class' => 'control-label'],
+                'wrapper'    => [
+                    'class' => 'form-group col-md-12',
+                ],
+                'attr'       => [
+                    'placeholder' => 'Bathrooms',
                 ],
             ])
             ->add('rowClose22', 'html', [
