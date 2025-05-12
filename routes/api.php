@@ -19,7 +19,8 @@ Route::group([
     Route::get('about-us', 'HomeController@about_us');
     Route::get('service', 'HomeController@service');
     Route::get('settings', 'HomeController@settings');
-    Route::get('properties', 'HomeController@getProperties');
+    // Route::get('properties', 'HomeController@getProperties');
+    Route::get('projects', 'HomeController@getProjects');
     Route::get('getTestmonials', 'HomeController@getTestmonials');
     Route::get('getTestmonialsData', 'HomeController@getTestmonialsData');
     Route::get('developers_list', 'HomeController@getDevelopers');
@@ -34,6 +35,7 @@ Route::group([
     Route::get('property_types', 'HomeController@getPropertyTypes');
     Route::get('post_contact_purposes', 'HomeController@getPostContactPurposes');
     Route::get('property_detail/{id}', 'HomeController@getPropertyDetail');
+    Route::get('project_detail/{id}', 'HomeController@getProjectDetail');
     Route::get('developer_detail/{id}', 'HomeController@getDeveloperDetail');
     Route::get('community/{id}', 'HomeController@getCommunityDetail');
     Route::get('update_communities_content', 'HomeController@updateCommunitiesContent');

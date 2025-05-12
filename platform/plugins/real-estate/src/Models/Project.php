@@ -5,7 +5,7 @@ namespace Botble\RealEstate\Models;
 use Botble\Base\Models\BaseModel;
 use Botble\Base\Traits\EnumCastable;
 use Botble\Location\Models\City;
-use Botble\Location\Models\DubaiLocations;
+use Botble\RealEstate\Models\DubaiLocations;
 use Botble\RealEstate\Enums\ProjectStatusEnum;
 use Botble\Slug\Traits\SlugTrait;
 use Carbon\Carbon;
@@ -133,6 +133,19 @@ class Project extends BaseModel
     }
 
 
+      /**
+     * @return MorphTo
+     */
+    public function author(): MorphTo
+    {
+        if (!is_plugin_active('vendor')) {
+            return $this->morphTo(null, User::class)->withDefault();
+        }
+
+        return $this->morphTo()->withDefault();
+    }
+
+    
     /**
      * @param string $value
      * @return array
