@@ -2500,7 +2500,13 @@ class HomeController extends Controller
 
         if(!$forDevelopers->isEmpty()){
             foreach ($forDevelopers as $key => $forDev) {
-                $defaultBannerImage = get_image_url($forDev->banner_image);
+                if($forDev->banner_image){
+                    $defaultBannerImage = get_image_url($forDev->banner_image);
+                }
+                else{
+                    $defaultBannerImage = get_image_url('developer-banners/placecholder.png');
+                }
+             
                 $defaultLogoImage = get_image_url($forDev->developer_logo);
                 $DefaultImage = asset('storage/' . $forDev->developer_logo);
                 $logo = str_replace(['\\"', '"'], '', $DefaultImage);
