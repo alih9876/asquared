@@ -2504,7 +2504,7 @@ class HomeController extends Controller
                     $defaultBannerImage = get_image_url($forDev->banner_image);
                 }
                 else{
-                    $defaultBannerImage = get_image_url('developer-banners/placecholder.png');
+                    $defaultBannerImage = get_image_url('developer-banners/placeholder.png');
                 }
              
                 $defaultLogoImage = get_image_url($forDev->developer_logo);
