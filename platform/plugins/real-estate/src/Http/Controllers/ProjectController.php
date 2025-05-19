@@ -16,6 +16,7 @@ use Botble\RealEstate\Repositories\Interfaces\ProjectInterface;
 use Botble\RealEstate\Tables\ProjectTable;
 use Exception;
 use Illuminate\Http\JsonResponse;
+use Botble\RealEstate\Models\Project;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
 use Throwable;
@@ -85,6 +86,18 @@ class ProjectController extends BaseController
         $project = $this->projectRepository->create($request->input());
 
         if ($project) {
+            $pref = Project::WhereRaw("project_ref_number LIKE 'AS-S-%'")->max('project_ref_number');
+            if(!empty($pref)){
+                $pref = ++$pref;
+            }
+            else
+                $pref = 'AS-S-0001';
+        if($project->status == 'selling' || $project->status == 'Selling'){
+        $project->project_ref_number = $pref;
+        $project->save();
+        }
+    
+
             $project->features()->sync($request->input('features', []));
         }
 
@@ -126,6 +139,10 @@ class ProjectController extends BaseController
         $request->merge(['images' => json_encode($request->input('images', []))]);
 
         $project->fill($request->input());
+
+
+      
+    
 
          $request->merge(['brochure' => json_encode($request->input('brochure', []))]);
         $request->merge(['floor_plan' => json_encode($request->input('floor_plan', []))]);

@@ -64,6 +64,7 @@ class Project extends BaseModel
         'payment_plans',
         'banner_image',
         'completion_status',
+        'project_ref_number',
         'area_from',
         'area_to',
         'dubai_location_id',

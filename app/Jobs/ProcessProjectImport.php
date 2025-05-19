@@ -335,6 +335,9 @@ class ProcessProjectImport implements ShouldQueue
             //     $project->Property_Ref_No = $pref ? ++$pref : 'AS-S-0001';
             // }
 
+            $pref = Project::whereRaw("project_ref_number LIKE 'AS-S-%'")->max('project_ref_number');
+            $project->project_ref_number = $pref ? ++$pref : 'AS-S-0001';
+
             $project->xml_feed = 0;
             $project->generic_feed = 0;
             // $project->living_type = 'residential';
