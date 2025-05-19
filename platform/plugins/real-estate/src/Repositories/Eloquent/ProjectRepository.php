@@ -116,6 +116,13 @@ class ProjectRepository extends RepositoriesAbstract implements ProjectInterface
 
 
 
+                if ($filters['isArea'] !== 0) {
+                    $this->model = $this->model->where('re_projects.area_from','>', 0);
+                    $this->model = $this->model->where('re_projects.content','<>', null);
+                }
+
+
+
              if ($filters['completion_status'] !== null) {
                 if($filters['completion_status'] == 'ready' || $filters['completion_status'] == 'Ready'){
          

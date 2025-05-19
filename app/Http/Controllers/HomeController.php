@@ -565,6 +565,7 @@ class HomeController extends Controller
         $filters = [
             // 'completion_status' => 'off_plan',
             'status' => 'selling',
+            'isArea' => 1,
         ];
 
         $params = [
@@ -647,7 +648,8 @@ class HomeController extends Controller
                     'location' => $dubaiLocation3,
                     'number_bedroom' => $value->number_bedroom,
                     'number_bathroom' => $value->number_bathroom,
-                    'square' => $value->square ? $value->square .' sq.ft' : 0  .' sq.ft',
+                    // 'square' => $value->square ? $value->square .' sq.ft' : 0  .' sq.ft',
+                    'square' => $value->area_from ? $value->area_from .' sq.ft' : 0  .' sq.ft',
                     'agent_phone' => $agentPhone,
                     'agent_email' => $agentEmail,
                     'agent_whatsapp' => $agentWhatsApp,
@@ -1569,6 +1571,7 @@ class HomeController extends Controller
     
          $filters = [
             'status' => 'selling',
+            'isArea' => 1,
         ];
 
         $params = [
@@ -1659,7 +1662,8 @@ class HomeController extends Controller
                     'location' => $dubaiLocation3,
                     'number_bedroom' => $value->number_bedroom,
                     'number_bathroom' => $value->number_bathroom,
-                    'square' => $value->square ? $value->square .' sq.ft' : 0  .' sq.ft',
+                    // 'square' => $value->square ? $value->square .' sq.ft' : 0  .' sq.ft',
+                    'square' => $value->area_from ? $value->area_from .' sq.ft' : 0  .' sq.ft',
                     'agent_phone' => $agentPhone,
                     'agent_email' => $agentEmail,
                     'agent_whatsapp' => $agentWhatsApp,
