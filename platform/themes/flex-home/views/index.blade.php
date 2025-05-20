@@ -1,0 +1,1 @@
+@extends('theme.flex-home::layouts.homepage')

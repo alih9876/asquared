@@ -1,0 +1,6 @@
+@include('core/base::layouts.agent.head')
+@include('core/base::layouts.agent.header')
+@include('core/base::layouts.agent.sidebar')
+@yield('content')
+@yield('jsOutside')
+@include('core/base::layouts.agent.footer')

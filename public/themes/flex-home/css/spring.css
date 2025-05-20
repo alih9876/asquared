@@ -1,0 +1,42 @@
+.top-logo img {
+    margin: 0px !important;
+    width: 140px !important;
+}
+
+.head-main {
+    height: 761px !important;
+}
+
+
+body.bd .nav-button {
+    border: 0px !important;
+    border-width: 0px 1px 1px 0px;
+}
+
+
+.input-group.mb-3 i {
+    color: #72bf44;
+    position: absolute;
+    right: -14%;
+    top: 15px;
+    z-index: 99;
+}
+
+
+select.form-control,
+
+
+#search-list {
+    width: 100%;
+     font-weight: 600;
+    font-size: 14px;
+}
+
+
+.iner-box2.pb-0.pb-md-5.mb-5 , .row.fp-div3{
+
+    width: 70%;
+    margin: 0 auto !important;
+
+}
+
