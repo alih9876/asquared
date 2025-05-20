@@ -1,0 +1,10 @@
+services:
+  app:
+    image: php:7.4-apache
+    container_name: laravel_app
+    ports:
+      - "8000:80"
+    volumes:
+      - C:/wamp64/www/re-crm:/var/www/html
+      - ./apache.conf:/etc/apache2/sites-enabled/000-default.conf
+    working_dir: /var/www/html

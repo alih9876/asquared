@@ -194,6 +194,15 @@ class RealEstateServiceProvider extends ServiceProvider
                     'permissions' => ['agent.index'],
                 ])
                 ->registerItem([
+                    'id'          => 'cms-plugins-dubai-locations',
+                    'priority'    => 990,
+                    'parent_id'   => 'cms-plugins-real-estate',
+                    'name'        => 'Dubai Locations',
+                    'icon'        => null,
+                    'url'         => route('agent.index'),
+                    'permissions' => ['agent.index'],
+                ])
+                ->registerItem([
                     'id'          => 'cms-plugins-real-estate-settings',
                     'priority'    => 999,
                     'parent_id'   => 'cms-plugins-real-estate',
