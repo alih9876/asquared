@@ -275,7 +275,8 @@ class HomeController extends Controller
         $developers = array();
         $communities = array();
 
-        $getTopDevelopers = Investor::where('is_featured',1)->orderBy('id','DESC')->limit(10)->get();
+        // $getTopDevelopers = Investor::where('is_featured',1)->orderBy('id','DESC')->limit(10)->get();
+        $getTopDevelopers = Investor::whereNotNull('banner_image')->whereNotNull('description')->orderBy('id','DESC')->limit(10)->get();
         if(!$getTopDevelopers->isEmpty()){
             foreach ($getTopDevelopers as $key => $top1) {
                 $developerLogo = $top1->developer_logo;
@@ -314,7 +315,7 @@ class HomeController extends Controller
     
         
         // $getTopCommunities = DubaiLocations::where('is_featured',1)->orderBy('id','DESC')->limit(10)->get();
-        $getTopCommunities = DubaiLocations::whereNotNull('content')->orderBy('id','DESC')->limit(10)->get();
+        $getTopCommunities = DubaiLocations::whereNotNull('content')->whereNotNull('banner_image')->orderBy('id','DESC')->limit(10)->get();
      
         if(!$getTopCommunities->isEmpty()){
             foreach ($getTopCommunities as $key => $top2) {
@@ -322,12 +323,19 @@ class HomeController extends Controller
                 if($comSlug == null){
                     continue;
                 }
+                if($top2->banner_image){
+                    $CommImage = get_image_url($top2->banner_image);
+                }
+                else{
+                    $CommImage = get_image_url('community_image2.jpeg');  
+                }
                 $communities[] = [
                     'id' => $top2->id,
                     'slug'=> $comSlug, // safe access to the key
                     'community' => $top2->community,
                     'community_ar' => $top2->community_ar,
-                    'image' => asset('storage/community_image2.jpeg'),
+                    // 'image' => asset('storage/community_image2.jpeg'),
+                    'image' => $CommImage,
                     'subcommunity' => $top2->subcommunity,
                     'subcommunity_ar' => $top2->subcommunity_ar,
                     // 'property' => $top2->property,
@@ -2487,7 +2495,8 @@ class HomeController extends Controller
         
         // $forDevelopers = Investor::where('status','published')->get();
         $forDevelopers = Investor::where('status', 'published')
-         ->whereHas('projects') // Only include investors with at least 1 project
+        //  ->whereHas('projects') // Only include investors with at least 1 project
+         ->whereNotNull('banner_image')->whereNotNull('description')
         ->withCount([
                 'projects',
                 'communities'
@@ -3167,24 +3176,23 @@ public function getCommunities(Request $request, BaseHttpResponse $response)
         DB::raw('(SELECT COUNT(DISTINCT p.id) FROM re_projects as p WHERE p.location LIKE CONCAT("%", dl.community, "%")) as projects_count'),
         DB::raw('(SELECT COUNT(DISTINCT i.id) FROM re_investors as i JOIN re_projects as p ON i.id = p.investor_id WHERE p.location LIKE CONCAT("%", dl.community, "%")) as developers_count')
     )
-    ->whereExists(function ($query) {
-        $query->select(DB::raw(1))
-            ->from('re_projects as p')
-            ->whereRaw('p.location LIKE CONCAT("%", dl.community, "%")');
-    })
+    ->whereNotNull('dl.content')
+    ->whereNotNull('dl.banner_image')
+    // ->whereExists(function ($query) {
+    //     $query->select(DB::raw(1))
+    //         ->from('re_projects as p')
+    //         ->whereRaw('p.location LIKE CONCAT("%", dl.community, "%")');
+    // })
     ->orderBy('dl.id', 'desc')
     ->skip(($page - 1) * $perPage)
     ->take($perPage)
     ->get();
 
     // Get the total count with the same filter
-    $totalCount = DB::table('re_dubai_locations as dl')
-        ->whereExists(function ($query) {
-            $query->select(DB::raw(1))
-                ->from('re_projects as p')
-                ->whereRaw('p.location LIKE CONCAT("%", dl.community, "%")');
-        })
-        ->count();
+   $totalCount = DB::table('re_dubai_locations as dl')
+    ->whereNotNull('dl.content')
+    ->whereNotNull('dl.banner_image')
+    ->count();
     
     // Create pagination
     $communities = new LengthAwarePaginator(
