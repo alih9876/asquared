@@ -4,16 +4,17 @@ namespace Botble\RealEstate\Repositories\Eloquent;
 
 use Botble\RealEstate\Enums\ProjectStatusEnum;
 use Botble\RealEstate\Repositories\Interfaces\ProjectInterface;
+use Botble\RealEstate\Repositories\Interfaces\DubaiLocationInterface;
 use Botble\Support\Repositories\Eloquent\RepositoriesAbstract;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Arr;
 
-class DubaiLocationRepository extends RepositoriesAbstract implements ProjectInterface
+class DubaiLocationRepository extends RepositoriesAbstract implements DubaiLocationInterface
 {
     /**
      * {@inheritdoc}
      */
-    public function getProjects($filters = [], $params = [])
+    public function getDubaiLocations($filters = [], $params = [])
     {
         $filters = array_merge([
             'keyword'   => null,
@@ -253,11 +254,11 @@ class DubaiLocationRepository extends RepositoriesAbstract implements ProjectInt
     /**
      * {@inheritdoc}
      */
-    public function getRelatedProjects(int $projectId, $limit = 4)
+    public function getRelatedDubaiLocations(int $dubaiLocationId, $limit = 4)
     {
         $this->model = $this->originalModel;
         $this->model = $this->model
-        ->where('id', '<>', $projectId);
+        ->where('id', '<>', $dubaiLocationId);
 
         $params = [
             'condition' => [],
@@ -270,7 +271,7 @@ class DubaiLocationRepository extends RepositoriesAbstract implements ProjectInt
                 'current_paged' => 1,
             ],
             'select'    => [
-                're_projects.*',
+                're_dubai_locations.*',
             ],
             'with'      => [],
         ];

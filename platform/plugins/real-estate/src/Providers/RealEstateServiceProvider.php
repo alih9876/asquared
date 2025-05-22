@@ -28,17 +28,21 @@ use Botble\RealEstate\Repositories\Caches\AgentCacheDecorator;
 use Botble\RealEstate\Repositories\Eloquent\AgentRepository;
 use Botble\RealEstate\Repositories\Interfaces\AgentInterface;
 use Botble\RealEstate\Models\Project;
+use Botble\RealEstate\Models\DubaiLocations;
 use Botble\RealEstate\Models\Property;
 use Botble\RealEstate\Models\Feature;
 use Botble\RealEstate\Models\FavouriteProperty;
 use Botble\RealEstate\Repositories\Caches\ProjectCacheDecorator;
+use Botble\RealEstate\Repositories\Caches\DubaiLocationCacheDecorator;
 use Botble\RealEstate\Repositories\Caches\PropertyCacheDecorator;
 use Botble\RealEstate\Repositories\Caches\FeatureCacheDecorator;
 use Botble\RealEstate\Repositories\Eloquent\ProjectRepository;
+use Botble\RealEstate\Repositories\Eloquent\DubaiLocationRepository;
 use Botble\RealEstate\Repositories\Eloquent\FeatureRepository;
 use Botble\RealEstate\Repositories\Eloquent\FavouritePropertyRepository;
 use Botble\RealEstate\Repositories\Eloquent\PropertyRepository;
 use Botble\RealEstate\Repositories\Interfaces\ProjectInterface;
+use Botble\RealEstate\Repositories\Interfaces\DubaiLocationInterface;
 use Botble\RealEstate\Repositories\Interfaces\FeatureInterface;
 use Botble\RealEstate\Repositories\Interfaces\FavouritePropertyInterface;
 use Botble\RealEstate\Repositories\Interfaces\PropertyInterface;
@@ -71,6 +75,13 @@ class RealEstateServiceProvider extends ServiceProvider
                 new ProjectRepository(new Project)
             );
         });
+
+        $this->app->singleton(DubaiLocationInterface::class, function () {
+            return new DubaiLocationCacheDecorator(
+                new DubaiLocationRepository(new DubaiLocations)
+            );
+        });
+
 
         $this->app->singleton(FeatureInterface::class, function () {
             return new FeatureCacheDecorator(
@@ -199,7 +210,7 @@ class RealEstateServiceProvider extends ServiceProvider
                     'parent_id'   => 'cms-plugins-real-estate',
                     'name'        => 'Dubai Locations',
                     'icon'        => null,
-                    'url'         => route('agent.index'),
+                    'url'         => route('dubai_location.index'),
                     'permissions' => ['agent.index'],
                 ])
                 ->registerItem([

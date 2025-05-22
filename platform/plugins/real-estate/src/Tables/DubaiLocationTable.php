@@ -3,8 +3,9 @@
 namespace Botble\RealEstate\Tables;
 
 use Botble\RealEstate\Enums\ProjectStatusEnum;
-use Botble\RealEstate\Models\Project;
-use Botble\RealEstate\Repositories\Interfaces\ProjectInterface;
+// use Botble\RealEstate\Models\Project;
+use Botble\RealEstate\Models\DubaiLocations;
+use Botble\RealEstate\Repositories\Interfaces\DubaiLocationInterface;
 use Botble\Table\Abstracts\TableAbstract;
 use Html;
 use Illuminate\Contracts\Routing\UrlGenerator;
@@ -31,12 +32,13 @@ class DubaiLocationTable extends TableAbstract
      * TagTable constructor.
      * @param DataTables $table
      * @param UrlGenerator $urlGenerator
-     * @param ProjectInterface $projectRepository
+     * @param DubaiLocationInterface $dubaiLocationRepository
      */
-    public function __construct(DataTables $table, UrlGenerator $urlGenerator, ProjectInterface $projectRepository)
+    public function __construct(DataTables $table, UrlGenerator $urlGenerator, DubaiLocationInterface $dubaiLocationRepository)
     {
-        $this->repository = $projectRepository;
-        $this->setOption('id', 'table-plugins-real-estate-projects');
+        $this->repository = $dubaiLocationRepository;
+        // $this->setOption('id', 'table-plugins-real-estate-projects');
+        $this->setOption('id', 'table-plugins-real-estate-dubai-locations');
         parent::__construct($table, $urlGenerator);
     }
 
@@ -50,22 +52,38 @@ class DubaiLocationTable extends TableAbstract
     {
         $data = $this->table
             ->eloquent($this->query())
-            ->editColumn('name', function ($item) {
-                return anchor_link(route('project.edit', $item->id), $item->name);
-            })
-            ->editColumn('image', function ($item) {
-                return Html::image(get_object_image($item->image, 'thumb'), $item->name, ['width' => 50]);
+            // ->editColumn('location', function ($item) {
+            //     return anchor_link(route('dubai_location.edit', $item->id), $item->location);
+            // })
+            ->editColumn('banner_image', function ($item) {
+                return Html::image(get_object_image($item->banner_image, 'thumb'), $item->location, ['width' => 50]);
             })
             ->editColumn('checkbox', function ($item) {
                 return table_checkbox($item->id);
             })
-            ->editColumn('status', function ($item) {
-                return $item->status->toHtml();
+            ->editColumn('city', function ($item) {
+                return anchor_link(route('dubai_location.edit', $item->id), $item->city);
+                // return $item->city;
+            })
+            ->editColumn('community', function ($item) {
+                return $item->community;
+            })
+            ->editColumn('subcommunity', function ($item) {
+                return $item->subcommunity;
+            })
+            ->editColumn('property', function ($item) {
+                return $item->property;
+            })
+            ->editColumn('lat', function ($item) {
+                return $item->lat;
+            })
+            ->editColumn('long', function ($item) {
+                return $item->long;
             });
 
         return apply_filters(BASE_FILTER_GET_LIST_DATA, $data, $this->repository->getModel())
             ->addColumn('operations', function ($item) {
-                return table_actions('project.edit', 'project.destroy', $item);
+                return table_actions('dubai_location.edit', 'dubai_location.destroy', $item);
             })
             ->escapeColumns([])
             ->make(true);
@@ -81,10 +99,15 @@ class DubaiLocationTable extends TableAbstract
     {
         $model = $this->repository->getModel();
         $query = $model->select([
-            're_projects.id',
-            're_projects.name',
-            're_projects.images',
-            're_projects.status',
+            're_dubai_locations.id',
+            're_dubai_locations.banner_image',
+            // 're_dubai_locations.location',
+            're_dubai_locations.city',
+            're_dubai_locations.community',
+            're_dubai_locations.subcommunity',
+            're_dubai_locations.property',
+            're_dubai_locations.lat',
+            're_dubai_locations.long',
         ]);
 
         return $this->applyScopes(apply_filters(BASE_FILTER_TABLE_QUERY, $query, $model));
@@ -98,24 +121,49 @@ class DubaiLocationTable extends TableAbstract
     {
         return [
             'id'     => [
-                'name'  => 're_projects.id',
+                'name'  => 're_dubai_locations.id',
                 'title' => trans('core/base::tables.id'),
                 'width' => '20px',
             ],
-            'image'  => [
-                'name'  => 're_projects.images',
+            'banner_image'  => [
+                'name'  => 're_dubai_locations.banner_image',
                 'title' => trans('core/base::tables.image'),
                 'width' => '60px',
             ],
-            'name'   => [
-                'name'  => 're_projects.name',
-                'title' => trans('core/base::tables.name'),
+            // 'location'   => [
+            //     'name'  => 're_dubai_locations.location',
+            //     'title' => trans('Location'),
+            //     'class' => 'text-left',
+            // ],
+            'city'   => [
+                'name'  => 're_dubai_locations.city',
+                'title' => trans('City'),
                 'class' => 'text-left',
             ],
-            'status' => [
-                'name'  => 're_projects.status',
-                'title' => trans('core/base::tables.status'),
-                'width' => '100px',
+            'community'   => [
+                'name'  => 're_dubai_locations.community',
+                'title' => trans('Community'),
+                'class' => 'text-left',
+            ],
+            'subcommunity'   => [
+                'name'  => 're_dubai_locations.subcommunity',
+                'title' => trans('Sub Community'),
+                'class' => 'text-left',
+            ],
+            'property'   => [
+                'name'  => 're_dubai_locations.property',
+                'title' => trans('Property'),
+                'class' => 'text-left',
+            ],
+            'lat'   => [
+                'name'  => 're_dubai_locations.lat',
+                'title' => trans('Latitude'),
+                'class' => 'text-left',
+            ],
+            'long'   => [
+                'name'  => 're_dubai_locations.long',
+                'title' => trans('Longitude'),
+                'class' => 'text-left',
             ],
         ];
     }
@@ -128,9 +176,9 @@ class DubaiLocationTable extends TableAbstract
      */
     public function buttons()
     {
-        $buttons = $this->addCreateButton(route('project.create'), 'project.create');
+        $buttons = $this->addCreateButton(route('dubai_location.create'), 'dubai_location.create');
 
-        return apply_filters(BASE_FILTER_TABLE_BUTTONS, $buttons, Project::class);
+        return apply_filters(BASE_FILTER_TABLE_BUTTONS, $buttons, DubaiLocations::class);
     }
 
     /**
@@ -139,7 +187,7 @@ class DubaiLocationTable extends TableAbstract
      */
     public function bulkActions(): array
     {
-        return $this->addDeleteAction(route('project.deletes'), 'project.destroy', parent::bulkActions());
+        return $this->addDeleteAction(route('dubai_location.deletes'), 'dubai_location.destroy', parent::bulkActions());
     }
 
     /**
@@ -148,16 +196,35 @@ class DubaiLocationTable extends TableAbstract
     public function getBulkChanges(): array
     {
         return [
-            're_projects.name'   => [
-                'title'    => trans('core/base::tables.name'),
+            're_dubai_locations.city'   => [
+                'title'    => trans('City'),
                 'type'     => 'text',
                 'validate' => 'required|max:120',
             ],
-            're_projects.status' => [
-                'title'    => trans('core/base::tables.status'),
-                'type'     => 'select',
-                'choices'  => ProjectStatusEnum::labels(),
-                'validate' => 'required|' . Rule::in(ProjectStatusEnum::values()),
+            're_dubai_locations.community'   => [
+                'title'    => trans('Community'),
+                'type'     => 'text',
+                'validate' => 'required|max:120',
+            ],
+             're_dubai_locations.subcommunity'   => [
+                'title'    => trans('SubCommunity'),
+                'type'     => 'text',
+                'validate' => 'required|max:120',
+            ],
+             're_dubai_locations.property'   => [
+                'title'    => trans('Property'),
+                'type'     => 'text',
+                'validate' => 'required|max:120',
+            ],
+             're_dubai_locations.lat'   => [
+                'title'    => trans('Latitude'),
+                'type'     => 'text',
+                'validate' => 'required|max:120',
+            ],
+             're_dubai_locations.long'   => [
+                'title'    => trans('Longitude'),
+                'type'     => 'text',
+                'validate' => 'required|max:120',
             ],
         ];
     }

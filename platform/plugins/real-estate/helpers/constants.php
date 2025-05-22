@@ -12,6 +12,11 @@ if (!defined('PROJECT_MODULE_SCREEN_NAME')) {
     define('PROJECT_MODULE_SCREEN_NAME', 'project');
 }
 
+
+if (!defined('DUBAI_LOCATION_MODULE_SCREEN_NAME')) {
+    define('DUBAI_LOCATION_MODULE_SCREEN_NAME', 'dubai_location');
+}
+
 if (!defined('FEATURE_MODULE_SCREEN_NAME')) {
     define('FEATURE_MODULE_SCREEN_NAME', 'property_featured');
 }

@@ -88,6 +88,18 @@ Route::group(['namespace' => 'Botble\RealEstate\Http\Controllers', 'middleware' 
             ]);
         });
 
+
+        Route::group(['prefix' => 'dubai_locations', 'as' => 'dubai_location.'], function () {
+            Route::resource('', 'DubaiLocationController')->parameters(['' => 'dubai_location']);
+
+            Route::delete('items/destroy', [
+                'as'         => 'deletes',
+                'uses'       => 'DubaiLocationController@deletes',
+                'permission' => 'dubai_location.destroy',
+            ]);
+        });
+
+
         Route::group(['prefix' => 'consults', 'as' => 'consult.'], function () {
             Route::resource('', 'ConsultController')->parameters(['' => 'consult'])->except(['create', 'store']);
             Route::delete('items/destroy', [

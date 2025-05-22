@@ -12,12 +12,12 @@ interface DubaiLocationInterface extends RepositoryInterface
      * @param array $params
      * @return array
      */
-    public function getProjects($filters = [], $params = []);
+    public function getDubaiLocations($filters = [], $params = []);
 
     /**
      * @param int $projectId
      * @param int $limit
      * @return Collection
      */
-    public function getRelatedProjects(int $projectId, $limit = 4);
+    public function getRelatedDubaiLocations(int $dubaiLocationId, $limit = 4);
 }

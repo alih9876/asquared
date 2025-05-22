@@ -11,12 +11,17 @@ use Botble\Base\Http\Controllers\BaseController;
 use Botble\Base\Http\Responses\BaseHttpResponse;
 use Botble\RealEstate\Forms\ProjectForm;
 use Botble\RealEstate\Http\Requests\ProjectRequest;
+use Botble\RealEstate\Forms\DubaiLocationForm;
+use Botble\RealEstate\Http\Requests\DubaiLocationRequest;
 use Botble\RealEstate\Repositories\Interfaces\FeatureInterface;
 use Botble\RealEstate\Repositories\Interfaces\ProjectInterface;
-use Botble\RealEstate\Tables\ProjectTable;
+use Botble\RealEstate\Repositories\Interfaces\DubaiLocationInterface;
+// use Botble\RealEstate\Tables\ProjectTable;
+use Botble\RealEstate\Tables\DubaiLocationTable;
 use Exception;
 use Illuminate\Http\JsonResponse;
-use Botble\RealEstate\Models\Project;
+// use Botble\RealEstate\Models\Project;
+use Botble\RealEstate\Models\DubaiLocations;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
 use Throwable;
@@ -24,9 +29,9 @@ use Throwable;
 class DubaiLocationController extends BaseController
 {
     /**
-     * @var ProjectInterface
+     * @var DubaiLocationInterface
      */
-    protected $projectRepository;
+    protected $dubaiLocationRepository;
 
     /**
      * @var FeatureInterface
@@ -35,23 +40,24 @@ class DubaiLocationController extends BaseController
 
     /**
      * ProjectController constructor.
-     * @param ProjectInterface $projectRepository
+     * @param DubaiLocationInterface $projectRepository
      * @param FeatureInterface $featureRepository
      */
-    public function __construct(ProjectInterface $projectRepository, FeatureInterface $featureRepository)
+    public function __construct(DubaiLocationInterface $dubaiLocationRepository, FeatureInterface $featureRepository)
     {
-        $this->projectRepository = $projectRepository;
+        $this->dubaiLocationRepository = $dubaiLocationRepository;
         $this->featureRepository = $featureRepository;
     }
 
     /**
-     * @param ProjectTable $dataTable
+     * @param DubaiLocationTable $dataTable
      * @return JsonResponse|View
      * @throws Throwable
      */
-    public function index(ProjectTable $dataTable)
+    public function index(DubaiLocationTable $dataTable)
     {
-        page_title()->setTitle(trans('plugins/real-estate::project.name'));
+        // page_title()->setTitle(trans('plugins/real-estate::project.name'));
+        page_title()->setTitle(trans('Dubai Locations'));
 
         return $dataTable->renderTable();
     }
@@ -62,50 +68,28 @@ class DubaiLocationController extends BaseController
      */
     public function create(FormBuilder $formBuilder)
     {
-        page_title()->setTitle(trans('plugins/real-estate::project.create'));
+         page_title()->setTitle(trans('New Dubai Location'));
 
-        return $formBuilder->create(ProjectForm::class)->renderForm();
+        return $formBuilder->create(DubaiLocationForm::class)->renderForm();
     }
 
     /**
-     * @param ProjectRequest $request
+     * @param DubaiLocationRequest $request
      * @param BaseHttpResponse $response
      * @return BaseHttpResponse
      */
-    public function store(ProjectRequest $request, BaseHttpResponse $response)
+    public function store(DubaiLocationRequest $request, BaseHttpResponse $response)
     {
-        $request->merge(['images' => json_encode($request->input('images', []))]);
-        // $amenities = $request->input('amenities');
-        // $request->merge(['amenities' => json_encode($amenities)]);
-        $request->merge(['brochure' => json_encode($request->input('brochure', []))]);
-        $request->merge(['floor_plan' => json_encode($request->input('floor_plan', []))]);
-        $request->merge(['payment_plan' => json_encode($request->input('payment_plan', []))]);
-        $request->merge(['payment_plans' => json_encode($request->input('payment_plans', []))]);
-        $request->merge(['banner_image' => json_encode($request->input('banner_image', []))]);
+        $request->merge(['banner_image' => json_encode($request->input('banner_image', null))]);
 
-        $project = $this->projectRepository->create($request->input());
-
-        if ($project) {
-            $pref = Project::WhereRaw("project_ref_number LIKE 'AS-S-%'")->max('project_ref_number');
-            if(!empty($pref)){
-                $pref = ++$pref;
-            }
-            else
-                $pref = 'AS-S-0001';
-        if($project->status == 'selling' || $project->status == 'Selling'){
-        $project->project_ref_number = $pref;
-        $project->save();
-        }
     
+        $dubaiLocation = $this->dubaiLocationRepository->createOrUpdate($request->input());
 
-            $project->features()->sync($request->input('features', []));
-        }
-
-        event(new CreatedContentEvent(PROJECT_MODULE_SCREEN_NAME, $request, $project));
+        event(new CreatedContentEvent(DUBAI_LOCATION_MODULE_SCREEN_NAME, $request, $dubaiLocation));
 
         return $response
-            ->setPreviousUrl(route('project.index'))
-            ->setNextUrl(route('project.edit', $project->id))
+            ->setPreviousUrl(route('dubai_location.index'))
+            ->setNextUrl(route('dubai_location.edit', $dubaiLocation->id))
             ->setMessage(trans('core/base::notices.create_success_message'));
     }
 
@@ -117,48 +101,41 @@ class DubaiLocationController extends BaseController
      */
     public function edit($id, Request $request, FormBuilder $formBuilder)
     {
-        $project = $this->projectRepository->findOrFail($id);
+        $dubaiLocation = $this->dubaiLocationRepository->findOrFail($id);
 
-        page_title()->setTitle(trans('plugins/real-estate::project.edit') . ' "' . $project->name . '"');
+        page_title()->setTitle(trans('Edit Dubai Location') . ' "' . $dubaiLocation->city . '"');
 
-        event(new BeforeEditContentEvent($request, $project));
+        event(new BeforeEditContentEvent($request, $dubaiLocation));
 
-        return $formBuilder->create(ProjectForm::class, ['model' => $project])->renderForm();
+        return $formBuilder->create(DubaiLocationForm::class, ['model' => $dubaiLocation])->renderForm();
     }
 
     /**
-     * @param ProjectRequest $request
+     * @param DubaiLocationRequest $request
      * @param int $id
      * @param BaseHttpResponse $response
      * @return BaseHttpResponse
      */
-    public function update(ProjectRequest $request, $id, BaseHttpResponse $response)
+    public function update(DubaiLocationRequest $request, $id, BaseHttpResponse $response)
     {
-        $project = $this->projectRepository->findOrFail($id);
+        $dubaiLocation = $this->dubaiLocationRepository->findOrFail($id);
 
-        $request->merge(['images' => json_encode($request->input('images', []))]);
+        $dubaiLocation->fill($request->input());
 
-        $project->fill($request->input());
-
-
-      
+        // $request->merge(['banner_image' => json_encode($request->input('banner_image', []))]);
+        if($request->input('banner_image')){
+            $request->merge(['banner_image' => json_encode($request->input('banner_image'))]);
+        }
     
 
-         $request->merge(['brochure' => json_encode($request->input('brochure', []))]);
-        $request->merge(['floor_plan' => json_encode($request->input('floor_plan', []))]);
-        $request->merge(['payment_plan' => json_encode($request->input('payment_plan', []))]);
-        $request->merge(['payment_plans' => json_encode($request->input('payment_plans', []))]);
-        $request->merge(['banner_image' => json_encode($request->input('banner_image', []))]);
+
+        $this->dubaiLocationRepository->createOrUpdate($dubaiLocation);
 
 
-        $this->projectRepository->createOrUpdate($project);
-
-        $project->features()->sync($request->input('features', []));
-
-        event(new UpdatedContentEvent(PROJECT_MODULE_SCREEN_NAME, $request, $project));
+        event(new UpdatedContentEvent(DUBAI_LOCATION_MODULE_SCREEN_NAME, $request, $dubaiLocation));
 
         return $response
-            ->setPreviousUrl(route('project.index'))
+            ->setPreviousUrl(route('dubai_location.index'))
             ->setMessage(trans('core/base::notices.update_success_message'));
     }
 
@@ -171,10 +148,10 @@ class DubaiLocationController extends BaseController
     public function destroy($id, Request $request, BaseHttpResponse $response)
     {
         try {
-            $project = $this->projectRepository->findOrFail($id);
-            $this->projectRepository->delete($project);
+            $dubaiLocation = $this->dubaiLocationRepository->findOrFail($id);
+            $this->dubaiLocationRepository->delete($dubaiLocation);
 
-            event(new DeletedContentEvent(PROJECT_MODULE_SCREEN_NAME, $request, $project));
+            event(new DeletedContentEvent(DUBAI_LOCATION_MODULE_SCREEN_NAME, $request, $dubaiLocation));
 
             return $response->setMessage(trans('core/base::notices.delete_success_message'));
         } catch (Exception $exception) {
@@ -200,10 +177,10 @@ class DubaiLocationController extends BaseController
         }
 
         foreach ($ids as $id) {
-            $project = $this->projectRepository->findOrFail($id);
-            $this->projectRepository->delete($project);
+            $dubaiLocation = $this->dubaiLocationRepository->findOrFail($id);
+            $this->dubaiLocationRepository->delete($dubaiLocation);
 
-            event(new DeletedContentEvent(PROJECT_MODULE_SCREEN_NAME, $request, $project));
+            event(new DeletedContentEvent(DUBAI_LOCATION_MODULE_SCREEN_NAME, $request, $dubaiLocation));
         }
 
         return $response->setMessage(trans('core/base::notices.delete_success_message'));

@@ -3,14 +3,15 @@
 namespace Botble\RealEstate\Repositories\Caches;
 
 use Botble\RealEstate\Repositories\Interfaces\ProjectInterface;
+use Botble\RealEstate\Repositories\Interfaces\DubaiLocationInterface;
 use Botble\Support\Repositories\Caches\CacheAbstractDecorator;
 
-class DubaiLocationCacheDecorator extends CacheAbstractDecorator implements ProjectInterface
+class DubaiLocationCacheDecorator extends CacheAbstractDecorator implements DubaiLocationInterface
 {
     /**
      * {@inheritdoc}
      */
-    public function getProjects($filters = [], $params = [])
+    public function getDubaiLocations($filters = [], $params = [])
     {
         return $this->getDataIfExistCache(__FUNCTION__, func_get_args());
     }
@@ -18,7 +19,7 @@ class DubaiLocationCacheDecorator extends CacheAbstractDecorator implements Proj
     /**
      * {@inheritdoc}
      */
-    public function getRelatedProjects(int $projectId, $limit = 4)
+    public function getRelatedDubaiLocations(int $dubaiLocationId, $limit = 4)
     {
         return $this->getDataIfExistCache(__FUNCTION__, func_get_args());
     }
