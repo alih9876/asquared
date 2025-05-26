@@ -3301,11 +3301,18 @@ public function getCommunityDetail(BaseHttpResponse $response , $community_slug)
   
 
     if($community){
+         if($community->banner_image){
+                $CommunityImage = get_image_url($community->banner_image);
+            }
+            else{
+                $CommunityImage = get_image_url('community_image2.jpeg');  
+            }
+
         $result_array = [
             'id' => $community->id,
             'slug' => $community_slug,
             // 'image' => asset('storage/community_image.png'),
-            'image' => asset('storage/community_image2.jpeg'),
+            'image' => $CommunityImage,
             'community' => $community->community,
             'lat' => $community->lat,
             'long' => $community->long,
