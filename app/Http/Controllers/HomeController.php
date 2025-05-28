@@ -603,8 +603,8 @@ class HomeController extends Controller
                 }
                 if($value->images){
                     // $projectDefaultImage3 = asset('storage/' . $value->image);
-                    // $projectDefaultImage3 = get_image_url($value->image);
-                    $projectDefaultImage3 = get_image_url($value->banner_image_updated);
+                    $projectDefaultImage3 = get_image_url($value->image);
+                    // $projectDefaultImage3 = get_image_url($value->banner_image_updated);
                 }
                 else{
                      $projectDefaultImage3 = null;
@@ -1650,8 +1650,8 @@ class HomeController extends Controller
 
                 if($value->images){
                     // $projectDefaultImage3 = asset('storage/' . $value->default_image);
-                    // $projectDefaultImage3 = get_image_url($value->image);
-                    $projectDefaultImage3 = get_image_url($value->banner_image_updated);
+                    $projectDefaultImage3 = get_image_url($value->image);
+                    // $projectDefaultImage3 = get_image_url($value->banner_image_updated);
                 }
                 else{
                      $projectDefaultImage3 = null;

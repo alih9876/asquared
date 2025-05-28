@@ -110,6 +110,23 @@ class AddUpdatedBannerImage extends Command
 
 
 
+        //  // Projects
+        // $investors = Investor::whereNull('banner_image_updated')->get();
+        // if(!$investors->isEmpty()){
+        //     foreach ($investors as $key => $project) {
+        //         if($project->main_image){
+        //             $originalPath = public_path('storage/' . $project->main_image);
+        //               if (File::exists($originalPath)) {
+        //                 $updatedPath =  DashboardController::generate_banner_image($project->main_image);
+        //                 // Save the new path to DB
+        //                 if ($updatedPath) {
+        //                     $project->banner_image_updated = $updatedPath;
+        //                     $project->save();
+        //                 }
+        //             }
+        //         }  
+        //     }
+        // }
         
         $this->error('Done');
     }
