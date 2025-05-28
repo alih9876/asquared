@@ -63,6 +63,7 @@ class Project extends BaseModel
         'floor_plan',
         'payment_plans',
         'banner_image',
+        'banner_image_updated',
         'completion_status',
         'project_ref_number',
         'area_from',

@@ -10,6 +10,7 @@ use Botble\Base\Events\DeletedContentEvent;
 use Botble\Base\Events\UpdatedContentEvent;
 
 use Botble\ACL\Repositories\Interfaces\UserInterface;
+use Illuminate\Support\Str;
 use Botble\Base\Http\Controllers\BaseController;
 use Botble\Base\Http\Responses\BaseHttpResponse;
 
@@ -17,6 +18,7 @@ use Botble\Dashboard\Repositories\Interfaces\DashboardWidgetInterface;
 use Botble\Dashboard\Repositories\Interfaces\DashboardWidgetSettingInterface;
 use Exception;
 use Illuminate\Contracts\View\Factory;
+use Illuminate\Support\Facades\File;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Http\Request;
 use Illuminate\Support\Collection;
@@ -1152,51 +1154,51 @@ public function custom_logout(Request $request,Guard $guard){
                         $percentage = 20;
                         $width = $img->width();
                         $width20 = ($percentage / 100) * $width;
-        // echo 'he';
-                        $height = $img->height();
-                        $height20 = ($percentage / 100) * $height;
-        // echo 'whhe';
-
-                        $wm_img = Image::make($wtrmk)->encode('png', 75);
-        // resize the image to a width of 300 and constrain aspect ratio (auto height)
-                        $wm_img->resize($width20, null, function ($constraint) {
-                            $constraint->aspectRatio();
-                        });
-        // echo $width = $wm_img->width();
-        // echo 'whhe';
-        // echo $height = $wm_img->height();
-        // exit;
+                        // echo 'he';
+                                        $height = $img->height();
+                                        $height20 = ($percentage / 100) * $height;
+                        // echo 'whhe';
+                                    
+                                        $wm_img = Image::make($wtrmk)->encode('png', 75);
+                        // resize the image to a width of 300 and constrain aspect ratio (auto height)
+                                        $wm_img->resize($width20, null, function ($constraint) {
+                                            $constraint->aspectRatio();
+                                        });
+                        // echo $width = $wm_img->width();
+                        // echo 'whhe';
+                        // echo $height = $wm_img->height();
+                        // exit;
                         $img->insert($wm_img, 'center');
 
                         $path_info = pathinfo($new_image_path);
-        // dd($path_info);
-                        $img->save(public_path($path_info['dirname'].'/'.$path_info['filename']).'.jpg', 80, 'jpg');
-                        $img->resize(250, null, function ($constraint) {
-                            $constraint->aspectRatio();
-                        });
-                        $img->save(public_path($path_info['dirname'].'/'.$path_info['filename']).'-250'.'.jpg', 80, 'jpg');
-                        $img->resize(261, null, function ($constraint) {
-                            $constraint->aspectRatio();
-                        });
-                        $img->save(public_path($path_info['dirname'].'/'.$path_info['filename']).'-261'.'.jpg', 80, 'jpg');
-                        $img->resize(225, null, function ($constraint) {
-                            $constraint->aspectRatio();
-                        });
-                        $img->save(public_path($path_info['dirname'].'/'.$path_info['filename']).'-225'.'.jpg', 80, 'jpg');
-
-                        $img->resize(225, null, function ($constraint) {
-                            $constraint->aspectRatio();
-                        });
-                        $img->save(public_path($path_info['dirname'].'/'.$path_info['filename']).'-225'.'.jpg', 80, 'jpg');
-
-                        $img->resize(150, 150);
-                        $img->save(public_path($path_info['dirname'].'/'.$path_info['filename']).'-150x150'.'.jpg', 80, 'jpg');
-                        $img->resize(180, 180);
-                        $img->save(public_path($path_info['dirname'].'/'.$path_info['filename']).'-180x180'.'.jpg', 80, 'jpg');
-        // exit;
-        // unlink($new_image_path);
-        // exit;
-        // echo $new_image_path
+                        // dd($path_info);
+                                        $img->save(public_path($path_info['dirname'].'/'.$path_info['filename']).'.jpg', 80, 'jpg');
+                                        $img->resize(250, null, function ($constraint) {
+                                            $constraint->aspectRatio();
+                                        });
+                                        $img->save(public_path($path_info['dirname'].'/'.$path_info['filename']).'-250'.'.jpg', 80, 'jpg');
+                                        $img->resize(261, null, function ($constraint) {
+                                            $constraint->aspectRatio();
+                                        });
+                                        $img->save(public_path($path_info['dirname'].'/'.$path_info['filename']).'-261'.'.jpg', 80, 'jpg');
+                                        $img->resize(225, null, function ($constraint) {
+                                            $constraint->aspectRatio();
+                                        });
+                                        $img->save(public_path($path_info['dirname'].'/'.$path_info['filename']).'-225'.'.jpg', 80, 'jpg');
+                                    
+                                        $img->resize(225, null, function ($constraint) {
+                                            $constraint->aspectRatio();
+                                        });
+                                        $img->save(public_path($path_info['dirname'].'/'.$path_info['filename']).'-225'.'.jpg', 80, 'jpg');
+                                    
+                                        $img->resize(150, 150);
+                                        $img->save(public_path($path_info['dirname'].'/'.$path_info['filename']).'-150x150'.'.jpg', 80, 'jpg');
+                                        $img->resize(180, 180);
+                                        $img->save(public_path($path_info['dirname'].'/'.$path_info['filename']).'-180x180'.'.jpg', 80, 'jpg');
+                        // exit;
+                        // unlink($new_image_path);
+                        // exit;
+                        // echo $new_image_path
                     }
 
                     public static function generate_thumbs($uploaded){
@@ -1229,6 +1231,34 @@ public function custom_logout(Request $request,Guard $guard){
                         $img->save(public_path($path_info['dirname'].'/'.$path_info['filename']).'-180x180'.'.jpg', 80, 'jpg');
                         
                     }
+
+
+
+                    public static function generate_banner_image($uploaded){
+                        $uploaded = 'storage/'.$uploaded;
+                        $fullPath = public_path($uploaded);
+                        if (!File::exists($fullPath)) {
+                            return null;
+                        }
+
+                        $path_info = pathinfo($uploaded);
+                        $outputFileName = $path_info['filename'] . '-370x200.jpg';
+                        $outputRelativePath = $path_info['dirname'] . '/' . $outputFileName;
+                        $outputFullPath = public_path($outputRelativePath);
+
+                        // If already exists, skip processing
+                        if (File::exists($outputFullPath)) {
+                            return $outputRelativePath;
+                        }
+
+                         // Resize and save
+                        $img = Image::make($fullPath)->fit(370, 200); // Fit to 370x200
+                        $img->save($outputFullPath, 80, 'jpg');
+
+                        // return $outputRelativePath;
+                        return Str::replaceFirst('storage/', '', $outputRelativePath);
+                    }
+
 
                     public function generateThumbs(){
                         $properties = Property::WhereRaw('images is NOT NULL')->get();

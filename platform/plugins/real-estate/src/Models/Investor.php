@@ -39,6 +39,7 @@ class Investor extends BaseModel
         'is_featured',
         'developer_logo',
         'banner_image',
+        'banner_image_updated',
             ];
 
     /**

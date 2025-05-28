@@ -81,7 +81,9 @@ class ProjectController extends BaseController
         $request->merge(['floor_plan' => json_encode($request->input('floor_plan', []))]);
         $request->merge(['payment_plan' => json_encode($request->input('payment_plan', []))]);
         $request->merge(['payment_plans' => json_encode($request->input('payment_plans', []))]);
-        $request->merge(['banner_image' => json_encode($request->input('banner_image', []))]);
+        // $request->merge(['banner_image' => json_encode($request->input('banner_image', []))]);
+        $request->merge(['banner_image' => json_encode($request->input('banner_image', null))]);
+        $request->merge(['main_image' => json_encode($request->input('banner_image', null))]);
 
         $project = $this->projectRepository->create($request->input());
 
@@ -142,13 +144,21 @@ class ProjectController extends BaseController
 
 
       
+                if($request->input('banner_image')){
+                    $bannerImage = json_encode($request->input('banner_image', null));
+                }
+                else{
+                    $bannerImage = $project->banner_image;
+                }
     
 
          $request->merge(['brochure' => json_encode($request->input('brochure', []))]);
         $request->merge(['floor_plan' => json_encode($request->input('floor_plan', []))]);
         $request->merge(['payment_plan' => json_encode($request->input('payment_plan', []))]);
         $request->merge(['payment_plans' => json_encode($request->input('payment_plans', []))]);
-        $request->merge(['banner_image' => json_encode($request->input('banner_image', []))]);
+        // $request->merge(['banner_image' => json_encode($request->input('banner_image', []))]);
+        $request->merge(['banner_image' => $bannerImage]);
+        $request->merge(['main_image' => $bannerImage]);
 
 
         $this->projectRepository->createOrUpdate($project);
