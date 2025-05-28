@@ -14,6 +14,8 @@ use Illuminate\Support\Collection;
 use Botble\Base\Events\CreatedContentEvent;
 use Botble\Base\Events\DeletedContentEvent;
 use Botble\Base\Events\UpdatedContentEvent;
+use Illuminate\Support\Facades\File;
+use Botble\Dashboard\Http\Controllers\DashboardController;
 
 use EmailHandler;
 // use Maatwebsite\Excel\Excel;
@@ -603,11 +605,17 @@ class HomeController extends Controller
                 }
                 if($value->images){
                     // $projectDefaultImage3 = asset('storage/' . $value->image);
-                    $projectDefaultImage3 = get_image_url($value->image);
-                    // $projectDefaultImage3 = get_image_url($value->banner_image_updated);
+                    $projectDefaultImageNew = get_image_url($value->banner_image_updated);
+                    if($projectDefaultImageNew != null){
+                        $projectDefaultImage3 = $projectDefaultImageNew;
+                    }
+                    else{
+                        $projectDefaultImage3 = get_image_url($value->image);
+                    }
                 }
                 else{
                      $projectDefaultImage3 = null;
+                     $projectDefaultImageNew = null;
                 }
 
                 // $slugData = Slug::where('reference_id',$value->id)->where('prefix',SlugHelper::getPrefix(Property::class))->first();
@@ -651,6 +659,7 @@ class HomeController extends Controller
                     'developer_logo' => $logoDev3,
                     'slug' => $projSlug3,
                     'image' => $projectDefaultImage3,
+                    // 'image_new' => $projectDefaultImageNew,
                     'price_unit' => $value->price_unit ? $value->price_unit : 'AED',
                     'price' => $value->price_from ? $value->price_from : 0,
                     'type' => $value->category ? $value->category->name : '',
@@ -1650,11 +1659,18 @@ class HomeController extends Controller
 
                 if($value->images){
                     // $projectDefaultImage3 = asset('storage/' . $value->default_image);
-                    $projectDefaultImage3 = get_image_url($value->image);
-                    // $projectDefaultImage3 = get_image_url($value->banner_image_updated);
+                 
+                    $projectDefaultImageNew = get_image_url($value->banner_image_updated);
+                    if($projectDefaultImageNew != null){
+                        $projectDefaultImage3 = $projectDefaultImageNew;
+                    }
+                    else{
+                        $projectDefaultImage3 = get_image_url($value->image);
+                    }
                 }
                 else{
                      $projectDefaultImage3 = null;
+                     $projectDefaultImageNew = null;
                 }
 
             
@@ -1666,6 +1682,7 @@ class HomeController extends Controller
                     'name' => $value->name,
                     'slug' => $projSlug3,
                     'image' => $projectDefaultImage3,
+                    // 'image_new' => $projectDefaultImageNew,
                     'price_unit' => $value->price_unit ? $value->price_unit : 'AED',
                     'price' => $value->price_from ? $value->price_from : 0,
                     'type' => $value->category ? $value->category->name : '',
@@ -3460,6 +3477,27 @@ public function deleteCommunitiesSlug(Request $request, BaseHttpResponse $respon
 }
 
 
+
+public function handleTest(){
+        // Projects
+        $projects = Project::whereNull('banner_image_updated')->orderBy('id','DESC')->get();
+        if(!$projects->isEmpty()){
+            foreach ($projects as $key => $project) {
+                if($project->images){
+                    $originalPath = public_path('storage/' . $project->image);
+                    // $originalPath = get_image_url($project->image);
+                      if (File::exists($originalPath)) {
+                        $updatedPath =  DashboardController::generate_banner_image($project->image);
+                        // Save the new path to DB
+                        if ($updatedPath) {
+                            $project->banner_image_updated = $updatedPath;
+                            $project->save();
+                        }
+                    }
+                }  
+            }
+        }
+}
 
 
 }

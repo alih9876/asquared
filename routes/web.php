@@ -14,6 +14,10 @@ use Illuminate\Http\Request;
 |
 */
 
+Route::get('handle_test', 'HomeController@handleTest');
+
+
+
 Route::get('run-migrations',function () {
     $exitCode = 
     Artisan::call('migrate', [

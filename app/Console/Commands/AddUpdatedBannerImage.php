@@ -91,13 +91,14 @@ class AddUpdatedBannerImage extends Command
     public function handle()
     {
         // Projects
-        $projects = Project::whereNull('banner_image_updated')->get();
+        $projects = Project::whereNull('banner_image_updated')->orderBy('id','DESC')->get();
         if(!$projects->isEmpty()){
             foreach ($projects as $key => $project) {
-                if($project->main_image){
-                    $originalPath = public_path('storage/' . $project->main_image);
+                if($project->images){
+                    $originalPath = public_path('storage/' . $project->image);
+                    // $originalPath = get_image_url($project->image);
                       if (File::exists($originalPath)) {
-                        $updatedPath =  DashboardController::generate_banner_image($project->main_image);
+                        $updatedPath =  DashboardController::generate_banner_image($project->image);
                         // Save the new path to DB
                         if ($updatedPath) {
                             $project->banner_image_updated = $updatedPath;
@@ -110,12 +111,12 @@ class AddUpdatedBannerImage extends Command
 
 
 
-        //  // Projects
+        //  // Investors
         // $investors = Investor::whereNull('banner_image_updated')->get();
         // if(!$investors->isEmpty()){
-        //     foreach ($investors as $key => $project) {
-        //         if($project->main_image){
-        //             $originalPath = public_path('storage/' . $project->main_image);
+        //     foreach ($investors as $key => $investor) {
+        //         if($investor->banner_image){
+        //             $originalPath = public_path('storage/' . $investor->banner_image);
         //               if (File::exists($originalPath)) {
         //                 $updatedPath =  DashboardController::generate_banner_image($project->main_image);
         //                 // Save the new path to DB
