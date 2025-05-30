@@ -88,6 +88,7 @@ class HomeController extends Controller
         $sortOrder = 'ASC';
         $completion_status = null;
         $projectRepository = app(ProjectInterface::class);
+        $currentPage = $request->input('page', 1); // default to 1 if not passed
         $category_id = $request->category_id;
         $investor_id = $request->investor_id;
         $location_id = $request->location_id;
@@ -156,7 +157,8 @@ class HomeController extends Controller
         $params = [
             'paginate' => [
                 'per_page'      => 8,
-                'current_paged' => 1,
+                // 'current_paged' => 1,
+                'current_paged' => $currentPage,
             ],
             'order_by' => ['re_projects.price_from' => $sortOrder],
         ];
