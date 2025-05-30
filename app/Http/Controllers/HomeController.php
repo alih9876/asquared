@@ -87,28 +87,19 @@ class HomeController extends Controller
         $sort = 'price-lh';
         $sortOrder = 'ASC';
         $completion_status = null;
-        $propertyRepository = app(PropertyInterface::class);
+        $projectRepository = app(ProjectInterface::class);
         $category_id = $request->category_id;
         $investor_id = $request->investor_id;
+        $location_id = $request->location_id;
         $bedrooms = $request->bedrooms;
         $bathrooms = $request->bathrooms;
         $area = $request->area;
         $price = $request->price;
         $sort_by_price = $request->sort_by_price;
         $new_launch = $request->new_launch;
-        $for_type = $request->for_type;
         $search_text = $request->search_text;
   
-   
-        if($for_type == 'Sale' || $for_type == 'sale'){
-            $purpose = 'Sale';
-        }
-        else if($for_type == 'Rent' || $for_type == 'rent'){
-            $purpose = 'Rent';
-        }
-        else if($for_type == 'off_plan' || $for_type == 'Off_plan' || $for_type == 'OffPlan'){
-            $completion_status = 'off_plan';
-        }
+
 
         if($sort_by_price){
             if($sort_by_price == 1){  // ASCENDING
@@ -133,30 +124,32 @@ class HomeController extends Controller
         }
   
      
-            if($new_launch == 1){  // ASCENDING
-                $sort = 'new_launch';
-                $sortOrder = 'DESC';
-            }
-            else if($new_launch == 0){ // DESCENDING
-            
-                $sort = 'newest';
-                $sortOrder = 'DESC';
-            }
-            else{
-                $sort = 'newest';
-                $sortOrder = 'DESC'; 
-            }
+        if($new_launch == 1){  // ASCENDING
+            $sort = 'new_launch';
+            $sortOrder = 'DESC';
+        }
+        else if($new_launch == 0){ // DESCENDING
+        
+            $sort = 'newest';
+            $sortOrder = 'DESC';
+        }
+        else{
+            $sort = 'newest';
+            $sortOrder = 'DESC'; 
+        }
    
         $filters = [
-            'completion_status' => $completion_status,
-            'purpose' => $purpose,
+            // 'completion_status' => $completion_status,
+            // 'purpose' => $purpose,
+            'isArea' => 1,
             'category_id' => $category_id,
             'investor_id' => $investor_id,
+            'dubai_location_id' => $location_id,
             'bedroom' => $bedrooms,
             'bathroom' => $bathrooms,
             'max_area' => $area,
             'max_price' => $price,
-            'sort' => $sort,
+            'sort_by' => $sort,
             'keyword' => $search_text,
         ];
    
@@ -165,13 +158,12 @@ class HomeController extends Controller
                 'per_page'      => 8,
                 'current_paged' => 1,
             ],
-            'order_by' => ['re_properties.price' => $sortOrder],
+            'order_by' => ['re_projects.price_from' => $sortOrder],
         ];
-        // $properties = $propertyRepository->getProperties($filters, $params);
-        $properties = $propertyRepository->getPropertiesWithContent($filters, $params);
-        $resultProperties=$properties['props'];
-        if(!$resultProperties->isEmpty()){
-            foreach ( $resultProperties as $key => $value) {
+        $projects = $projectRepository->getProjects($filters, $params);
+        // $properties = $propertyRepository->getPropertiesWithContent($filters, $params);
+        if(!$projects->isEmpty()){
+            foreach ( $projects as $key => $value) {
                 if($value->agent){
                     $valueAgent = $value->agent;
                     $agentPhone = $valueAgent->phone;
@@ -184,8 +176,23 @@ class HomeController extends Controller
                     $agentWhatsApp = null;
                 }
 
+                if($value->images){
+                    $projectDefaultImageNew = get_image_url($value->banner_image_updated);
+                    if($projectDefaultImageNew != null){
+                        $projectDefaultImage3 = $projectDefaultImageNew;
+                    }
+                    else{
+                        $projectDefaultImage3 = get_image_url($value->image);
+                    }
+                }
+                else{
+                     $projectDefaultImage3 = null;
+                     $projectDefaultImageNew = null;
+                }
+
+
                 $logoDev = null;
-                $slugData = Slug::where('reference_id',$value->id)->where('prefix',SlugHelper::getPrefix(Property::class))->first();
+                $slugData = Slug::where('reference_id',$value->id)->where('prefix','projects')->first();
                 if($slugData){
                     $propSlug = $slugData->key;
                 }
@@ -214,19 +221,20 @@ class HomeController extends Controller
                 }
                 $result_array[] = [
                     'id' => $value->id,
-                    'purpose' => $value->purpose,
+                    // 'purpose' => $value->purpose,
                     'developer_logo' => $logoDev,
                     'completion_status' => $value->completion_status,
                     'name' => $value->name,
                     'slug' => $propSlug,
-                    'image' => get_image_url($value->default_image),
+                    // 'image' => get_image_url($value->default_image),
+                    'image' => $projectDefaultImage3,
                     'price_unit' => $value->price_unit ? $value->price_unit : 'AED',
-                    'price' => $value->price ? $value->price : 0,
+                    'price' => $value->price_from ? $value->price_from : 0,
                     'type' => $value->category ? $value->category->name : '',
                     'location' => $dubaiLocation,
                     'number_bedroom' => $value->number_bedroom,
                     'number_bathroom' => $value->number_bathroom,
-                    'square' => $value->square ? $value->square .' sq.ft' : 0  .' sq.ft',
+                    'square' => $value->area_from ? $value->area_from .' sq.ft' : 0  .' sq.ft',
                     'agent_phone' => $agentPhone,
                     'agent_email' => $agentEmail,
                     'agent_whatsapp' => $agentWhatsApp,
@@ -237,17 +245,17 @@ class HomeController extends Controller
         $responseData = [
             'data' => $result_array,
             'pagination' => [
-                    'total' => $resultProperties->total(),           // Total number of items
-                    'per_page' => $resultProperties->perPage(),      // Items per page
-                    'current_page' => $resultProperties->currentPage(), // Current page number
-                    'last_page' => $resultProperties->lastPage(),    // Last page number
-                    'from' => $resultProperties->firstItem(),        // Index of the first item on this page
-                    'to' => $resultProperties->lastItem(),           // Index of the last item on this page
+                    'total' => $projects->total(),           // Total number of items
+                    'per_page' => $projects->perPage(),      // Items per page
+                    'current_page' => $projects->currentPage(), // Current page number
+                    'last_page' => $projects->lastPage(),    // Last page number
+                    'from' => $projects->firstItem(),        // Index of the first item on this page
+                    'to' => $projects->lastItem(),           // Index of the last item on this page
                     'links' => [
-                        'first' => $resultProperties->url(1),         // URL for the first page
-                        'last' => $resultProperties->url($resultProperties->lastPage()), // URL for the last page
-                        'prev' => $resultProperties->previousPageUrl(), // URL for the previous page (null if none)
-                        'next' => $resultProperties->nextPageUrl(),     // URL for the next page (null if none)
+                        'first' => $projects->url(1),         // URL for the first page
+                        'last' => $projects->url($projects->lastPage()), // URL for the last page
+                        'prev' => $projects->previousPageUrl(), // URL for the previous page (null if none)
+                        'next' => $projects->nextPageUrl(),     // URL for the next page (null if none)
                     ],
             ],
         ];
@@ -258,7 +266,7 @@ class HomeController extends Controller
           // ->setMessage('Results Retrieved')
         ->toApiResponse();
 
-        dd($properties);
+     
        
     }
     public function settings(Request $request, BaseHttpResponse $response)
@@ -282,8 +290,9 @@ class HomeController extends Controller
         // $getTopDevelopers = Investor::where('is_featured',1)->orderBy('id','DESC')->limit(10)->get();
         $getTopDevelopers = Investor::whereNotNull('banner_image')->whereNotNull('description')
           ->withCount([
-                'projects',
-                'communities'
+            'projects as projects_count' => function ($query) {
+                $query->where('status', 'selling'); // Only count projects with status = 1
+            }
             ])
         ->orderBy('projects_count', 'DESC') // Sort by number of projects
         ->orderBy('id','DESC')
@@ -330,7 +339,9 @@ class HomeController extends Controller
         // $getTopCommunities = DubaiLocations::where('is_featured',1)->orderBy('id','DESC')->limit(10)->get();
         $getTopCommunities = DubaiLocations::whereNotNull('content')->whereNotNull('banner_image')
           ->withCount([
-                'projects',
+            'projects as projects_count' => function ($query) {
+                $query->where('status', 'selling'); // Only count projects with status = 1
+            }
             ])
         ->orderBy('projects_count', 'DESC') // Sort by number of projects
         ->orderBy('id','DESC')
@@ -724,6 +735,115 @@ class HomeController extends Controller
         }
 
 
+        // $getTopDevelopers = Investor::where('is_featured',1)->orderBy('id','DESC')->limit(10)->get();
+        $getTopDevelopers = Investor::whereNotNull('banner_image')->whereNotNull('description')
+          ->withCount([
+            'projects as projects_count' => function ($query) {
+                $query->where('status', 'selling'); // Only count projects with status = 1
+            }
+            ])
+        ->orderBy('projects_count', 'DESC') // Sort by number of projects
+        ->orderBy('id','DESC')
+        ->limit(6)->get();
+        
+        $developers = array();
+        $communities = array();
+        if(!$getTopDevelopers->isEmpty()){
+            foreach ($getTopDevelopers as $key => $top1) {
+                if($top1->banner_image){
+                    $defaultBannerImageNew = get_image_url($top1->banner_image_updated);
+                    if($defaultBannerImageNew != null){
+                        $defaultBannerImage = $defaultBannerImageNew;
+                    }
+                    else{
+                        $defaultBannerImage = get_image_url($top1->banner_image);
+                    }
+                }
+                else{
+                    $defaultBannerImage = get_image_url('developer-banners/placeholder.png');
+                }
+             
+                $defaultLogoImage = get_image_url($top1->developer_logo);
+
+                // $developerLogo = $top1->developer_logo;
+                // $DefaultImage = asset('storage/' .$developerLogo);
+                // $logo = str_replace(['\\"', '"'], '', $DefaultImage);
+                // $logo = str_replace(['\\"', '\\\\', '\\'], '', $logo);
+                // // Ensure there's a slash between folder and filename if missing
+                // $logoDev = preg_replace('/(developer-logos-\d+)([a-zA-Z0-9\-]+\.(png|jpg|jpeg|gif))/', '$1/$2', $logo);
+
+                $checkSlug = Slug::where('reference_id',$top1->id)->where('reference_type','Botble\RealEstate\Models\Investor')->first();
+                if($checkSlug){
+                    $slugDat = $checkSlug->key;
+                }
+                else
+                {
+                    $newSlug = new Slug;
+                    $newSlug->key = Str::slug($top1->name);
+                    $newSlug->reference_id = $top1->id;
+                    $newSlug->reference_type = 'Botble\RealEstate\Models\Investor';
+                    $newSlug->prefix = 'investors';
+                    $newSlug->created_at = Carbon::now();
+                    $newSlug->save();
+                    $slugDat = $newSlug->key;
+                }
+
+
+                $developers[] = [
+                    'id' => $top1->id,
+                    'name' => $top1->name,
+                    'logo' => $defaultLogoImage,
+                    'banner_image' => $defaultBannerImage,
+                    'slug' => $slugDat,
+                    'projects_count' => $top1->projects_count,
+                ];
+            }
+        }
+
+
+
+
+        // $getTopCommunities = DubaiLocations::where('is_featured',1)->orderBy('id','DESC')->limit(10)->get();
+        $getTopCommunities = DubaiLocations::whereNotNull('content')->whereNotNull('banner_image')
+            ->withCount([
+            'projects as projects_count' => function ($query) {
+                $query->where('status', 'selling'); // Only count projects with status = 1
+            }
+            ])
+        ->orderBy('projects_count', 'DESC') // Sort by number of projects
+        ->orderBy('id','DESC')
+        ->limit(6)->get();
+     
+        if(!$getTopCommunities->isEmpty()){
+            foreach ($getTopCommunities as $key => $top2) {
+                $comSlug = optional($top2->slug)->key;
+                if($comSlug == null){
+                    continue;
+                }
+                if($top2->banner_image){
+                 $CommImageNew = get_image_url($top2->banner_image_updated);
+                    if($CommImageNew != null){
+                        $CommImage = $CommImageNew;
+                    }
+                    else{
+                         $CommImage = get_image_url($top2->banner_image);
+                    }
+                }
+                else{
+                    $CommImage = get_image_url('community_image2.jpeg');  
+                }
+                $communities[] = [
+                    'id' => $top2->id,
+                    'slug'=> $comSlug, // safe access to the key
+                    'community' => $top2->community,
+                    'banner_image' => $CommImage,
+                    'projects_count' => $top2->projects_count,
+                ];
+            }
+        }
+
+
+
         $result_array = [
             // 'logo_image' => Theme::asset()->url('images/logo.png'),
             // 'banner_image' => Theme::asset()->url('images/banner.jpg'),
@@ -736,6 +856,8 @@ class HomeController extends Controller
             'page_content' => $HomePage->content,
             // 'total_published_properties' => $totalPublishedProjects,
             'sale_properties' => $sale_projects,
+            'top_developers' => $developers,
+            'top_communities' => $communities,
         ];
    
 
@@ -2532,10 +2654,12 @@ class HomeController extends Controller
         // $forDevelopers = Investor::where('status','published')->get();
         $forDevelopers = Investor::where('status', 'published')
          ->whereNotNull('banner_image')->whereNotNull('description')
-        ->withCount([
-                'projects',
-                'communities'
-            ])
+         ->withCount([
+        'projects as projects_count' => function ($query) {
+            $query->where('status', 'selling'); // Only count projects with status = 1
+        },
+        'communities' // Regular count without filtering
+        ])
             ->whereHas('slug', function ($query) {
                 $query->where('reference_type', 'Botble\RealEstate\Models\Investor')
                       ->where('prefix', 'investors');
@@ -3226,38 +3350,72 @@ public function getCommunities(Request $request, BaseHttpResponse $response)
 //     ->take($perPage)
 //     ->get();
 
+// $subQuery = DB::table('re_dubai_locations as dl')
+//     ->select(
+//         'dl.*',
+//         // Only count projects with status = 1
+//         DB::raw('(
+//             SELECT COUNT(DISTINCT p.id)
+//             FROM re_projects as p
+//             WHERE p.status = "selling"
+//               AND p.location LIKE CONCAT("%", dl.community, "%")
+//         ) as projects_count'),
+//         // Count all distinct developers (no status filter)
+//         DB::raw('(
+//             SELECT COUNT(DISTINCT i.id)
+//             FROM re_investors as i
+//             JOIN re_projects as p ON i.id = p.investor_id
+//             WHERE p.location LIKE CONCAT("%", dl.community, "%")
+//         ) as developers_count')
+//     )
+//     ->whereNotNull('dl.content')
+//     ->whereNotNull('dl.banner_image');
+
+
     $subQuery = DB::table('re_dubai_locations as dl')
-        ->select(
-            'dl.*',
-            DB::raw('(SELECT COUNT(DISTINCT p.id) FROM re_projects as p WHERE p.location LIKE CONCAT("%", dl.community, "%")) as projects_count'),
-            DB::raw('(SELECT COUNT(DISTINCT i.id) FROM re_investors as i JOIN re_projects as p ON i.id = p.investor_id WHERE p.location LIKE CONCAT("%", dl.community, "%")) as developers_count')
-        )
-        ->whereNotNull('dl.content')
-        ->whereNotNull('dl.banner_image');
+    ->select(
+        'dl.*',
+        // Count projects with status = "selling" and matching dubai_location_id
+        DB::raw('(
+            SELECT COUNT(DISTINCT p.id)
+            FROM re_projects as p
+            WHERE p.status = "selling"
+              AND p.dubai_location_id = dl.id
+        ) as projects_count'),
+        
+        // Count all distinct developers (investors) for the location
+        DB::raw('(
+            SELECT COUNT(DISTINCT i.id)
+            FROM re_investors as i
+            JOIN re_projects as p ON i.id = p.investor_id
+            WHERE p.dubai_location_id = dl.id
+        ) as developers_count')
+    )
+    ->whereNotNull('dl.content')
+    ->whereNotNull('dl.banner_image');
 
-    $LocationsRaw = DB::table(DB::raw("({$subQuery->toSql()}) as sub"))
-        ->mergeBindings($subQuery) // bind parameters from the subquery
-        ->orderBy('projects_count', 'desc') // Sort by number of projects
-        ->orderBy('id', 'desc') // Optional fallback sort
-        ->skip(($page - 1) * $perPage)
-        ->take($perPage)
-        ->get();
 
+$LocationsRaw = DB::table(DB::raw("({$subQuery->toSql()}) as sub"))
+    ->mergeBindings($subQuery)
+    ->orderBy('projects_count', 'desc')
+    ->orderBy('id', 'desc')
+    ->skip(($page - 1) * $perPage)
+    ->take($perPage)
+    ->get();
 
-    // Get the total count with the same filter
-   $totalCount = DB::table('re_dubai_locations as dl')
+// Total count of filtered locations
+$totalCount = DB::table('re_dubai_locations as dl')
     ->whereNotNull('dl.content')
     ->whereNotNull('dl.banner_image')
     ->count();
-    
-    // Create pagination
-    $communities = new LengthAwarePaginator(
-        $LocationsRaw, 
-        $totalCount, 
-        $perPage, 
-        $page, 
-        ['path' => request()->url(), 'query' => request()->query()]
-    );
+
+$communities = new LengthAwarePaginator(
+    $LocationsRaw, 
+    $totalCount, 
+    $perPage, 
+    $page, 
+    ['path' => request()->url(), 'query' => request()->query()]
+);
 
  
     if(!$communities->isEmpty()){

@@ -17,16 +17,21 @@ class ProjectRepository extends RepositoriesAbstract implements ProjectInterface
     {
         $filters = array_merge([
             'keyword'   => null,
+            'category_id' => null,
+            'investor_id' => null,
+            'dubai_location_id' => null,
             'is_featured'     => 0,
             'property_type'      => null,
             'bedrooms'  => null,
+            'bedroom'     => null,
+            'bathroom'    => null,
             'status'   => null,
             'location'  => null,
             'posession' => null,
             'min_price' => null,
             'max_price' => null,
-            'min_bed'   => null,
-            'max_bed'   => null,
+            'min_area'  => null,
+            'max_area'  => null,
             'completion_status'    => null,
             'sort_by'   => null,
         ], $filters);
@@ -34,24 +39,8 @@ class ProjectRepository extends RepositoriesAbstract implements ProjectInterface
         // dd($filters);
 
 
-        $params = array_merge([
-            'condition' => [],
-            'order_by'  => [
-                're_projects.created_at' => 'DESC',
-                're_projects.is_featured' => 'DESC',
-            ],
-            'take'      => null,
-            'paginate'  => [
-                'per_page'      => 9,
-                'current_paged' => 1,
-            ],
-            'select'    => [
-                're_projects.*',
-            ],
-            'with'      => [],
-        ], $params);
 
-        if ($filters['sort_by'] !== null) {
+          if ($filters['sort_by'] !== null) {
             // dd($params);
             switch($filters['sort_by']){
                 case "price-lh":
@@ -70,6 +59,74 @@ class ProjectRepository extends RepositoriesAbstract implements ProjectInterface
             
             unset($filters['sort_by']);
         }
+
+
+
+        $sort = array(
+            're_projects.new_launch' => 'DESC',
+            're_projects.created_at' => 'DESC',
+        );
+  
+        if(!empty($filters['sort'])){
+        
+            // echo $filters['sort'];
+            switch ($filters['sort']) {
+                case 'price-lh':
+                $sort = array('price_from' => 'ASC');
+                
+                break;
+                case 'price-hl':
+                $sort = array('price_from' => 'DESC');
+                break;
+                case 'beds-lh':
+                $sort = array('number_bedroom' => 'ASC');
+                break;
+                case 'beds-hl':
+                $sort = array('number_bedroom' => 'DESC');
+                break;
+                case 'newest':
+                $sort = array('created_at' => 'DESC');
+                break;
+                case 'new_launch':
+                $sort = array('new_launch' => 'DESC');
+                break;
+                case 'featured':
+                $sort = array('is_featured' => 'DESC');
+                break;
+                
+                default:
+                $sort = array(
+                    // 're_properties.is_featured' => 'DESC',
+                    // 're_properties.price' => 'ASC',
+                    're_projects.created_at' => 'DESC',
+                    're_projects.new_launch' => 'DESC',
+                );
+                break;
+            }
+          
+        }
+
+
+
+        $params = array_merge([
+            'condition' => [],
+            // 'order_by'  => [
+            //     're_projects.created_at' => 'DESC',
+            //     're_projects.is_featured' => 'DESC',
+            // ],
+            'order_by'  => $sort,
+            'take'      => null,
+            'paginate'  => [
+                'per_page'      => 8,
+                'current_paged' => 1,
+            ],
+            'select'    => [
+                're_projects.*',
+            ],
+            'with'      => [],
+        ], $params);
+
+      
 
 
         $this->model = $this->originalModel;
@@ -110,6 +167,16 @@ class ProjectRepository extends RepositoriesAbstract implements ProjectInterface
                 });
             }
 
+
+            if ($filters['bedroom']) {
+                    $this->model = $this->model->where('re_projects.number_bedroom', '>=', $filters['bedroom']);
+            }
+
+            if ($filters['bathroom']) {
+                    $this->model = $this->model->where('re_projects.number_bathroom', '>=', $filters['bathroom']);
+            }
+
+        
                 if ($filters['is_featured'] !== 0) {
                     $this->model = $this->model->where('re_projects.is_featured', 1);
                 }
@@ -121,6 +188,19 @@ class ProjectRepository extends RepositoriesAbstract implements ProjectInterface
                     $this->model = $this->model->where('re_projects.content','<>', null);
                 }
 
+
+
+            if ($filters['category_id'] !== null) {
+                $this->model = $this->model->where('re_projects.category_id', $filters['category_id']);
+            }
+
+            if ($filters['investor_id'] !== null) {
+                $this->model = $this->model->where('re_projects.investor_id', $filters['investor_id']);
+            }
+
+            if ($filters['dubai_location_id'] !== null) {
+                $this->model = $this->model->where('re_projects.dubai_location_id', $filters['dubai_location_id']);
+            }
 
 
              if ($filters['completion_status'] !== null) {
@@ -219,6 +299,28 @@ class ProjectRepository extends RepositoriesAbstract implements ProjectInterface
                 });
             }*/
 
+
+            if ($filters['min_area'] !== null || $filters['max_area'] !== null) {
+                $this->model = $this->model
+                ->where(function ($query) use ($filters) {
+                    $minSquare = Arr::get($filters, 'min_area');
+                    $maxSquare = Arr::get($filters, 'max_area');
+
+                        /**
+                         * @var \Illuminate\Database\Query\Builder $query
+                         */
+                        if ($minSquare !== null) {
+                            $query = $query->where('re_projects.area_from', '>=', $minSquare);
+                        }
+
+                        if ($maxSquare !== null) {
+                            $query = $query->where('re_projects.area_to', '<=', $maxSquare);
+                        }
+
+                        return $query;
+                    });
+            }
+
             if ($filters['min_price'] !== null || $filters['max_price'] !== null) {
                 $this->model = $this->model
                 ->where(function ($query) use ($filters) {
@@ -229,11 +331,11 @@ class ProjectRepository extends RepositoriesAbstract implements ProjectInterface
                      * @var \Illuminate\Database\Query\Builder $query
                      */
                     if ($minPrice !== null) {
-                        $query = $query->where('re_projects.price_from', '>=', $minPrice);
+                        $query = $query->where('re_projects.price_from', '<=', $minPrice);
                     }
 
                     if ($maxPrice !== null) {
-                        $query = $query->where('re_projects.price_to', '<=', $maxPrice);
+                        $query = $query->where('re_projects.price_from', '>=', $maxPrice);
                     }
 
                     return $query;
