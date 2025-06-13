@@ -298,7 +298,12 @@ class HomeController extends Controller
      
 
         // $getTopDevelopers = Investor::where('is_featured',1)->orderBy('id','DESC')->limit(10)->get();
-        $getTopDevelopers = Investor::whereNotNull('banner_image')->whereNotNull('description')
+        $getTopDevelopers = Investor::whereNotNull('banner_image')->
+        whereNotNull('description')
+         ->whereHas('slug', function ($query) {
+                $query->where('reference_type', 'Botble\RealEstate\Models\Investor')
+                      ->where('prefix', 'investors');
+         })
           ->withCount([
             'projects as projects_count' => function ($query) {
                 $query->where('status', 'selling'); // Only count projects with status = 1
@@ -347,7 +352,12 @@ class HomeController extends Controller
     
         
         // $getTopCommunities = DubaiLocations::where('is_featured',1)->orderBy('id','DESC')->limit(10)->get();
-        $getTopCommunities = DubaiLocations::whereNotNull('content')->whereNotNull('banner_image')
+        $getTopCommunities = DubaiLocations::whereNotNull('content')
+        ->whereNotNull('banner_image')
+        ->whereHas('slug', function ($query) {
+            $query->where('reference_type', 'Botble\RealEstate\Models\DubaiLocations')
+                  ->where('prefix', 'communities');
+        })
           ->withCount([
             'projects as projects_count' => function ($query) {
                 $query->where('status', 'selling'); // Only count projects with status = 1
@@ -786,7 +796,12 @@ class HomeController extends Controller
 
 
         // $getTopDevelopers = Investor::where('is_featured',1)->orderBy('id','DESC')->limit(10)->get();
-        $getTopDevelopers = Investor::whereNotNull('banner_image')->whereNotNull('description')
+        $getTopDevelopers = Investor::whereNotNull('banner_image')
+        ->whereNotNull('description')
+        ->whereHas('slug', function ($query) {
+                $query->where('reference_type', 'Botble\RealEstate\Models\Investor')
+                      ->where('prefix', 'investors');
+        })
           ->withCount([
             'projects as projects_count' => function ($query) {
                 $query->where('status', 'selling'); // Only count projects with status = 1
@@ -855,7 +870,12 @@ class HomeController extends Controller
 
 
         // $getTopCommunities = DubaiLocations::where('is_featured',1)->orderBy('id','DESC')->limit(10)->get();
-        $getTopCommunities = DubaiLocations::whereNotNull('content')->whereNotNull('banner_image')
+        $getTopCommunities = DubaiLocations::whereNotNull('content')
+        ->whereNotNull('banner_image')
+        ->whereHas('slug', function ($query) {
+            $query->where('reference_type', 'Botble\RealEstate\Models\DubaiLocations')
+                  ->where('prefix', 'communities');
+        })
             ->withCount([
             'projects as projects_count' => function ($query) {
                 $query->where('status', 'selling'); // Only count projects with status = 1
@@ -2489,6 +2509,7 @@ class HomeController extends Controller
             }
             
             $investorProj = Investor::where('id',$property->investor_id)
+                ->whereNotNull('banner_image')->whereNotNull('description')
                 ->whereHas('slug', function ($query) {
                     $query->where('reference_type', 'Botble\RealEstate\Models\Investor')
                           ->where('prefix', 'investors');
@@ -2502,7 +2523,9 @@ class HomeController extends Controller
 
 
                $communityProj = DubaiLocations::where('id',$property->dubai_location_id)
-                 ->whereHas('slug', function ($query) {
+                ->whereNotNull('content')
+                ->whereNotNull('banner_image')
+                ->whereHas('slug', function ($query) {
                     $query->where('reference_type', 'Botble\RealEstate\Models\DubaiLocations')
                           ->where('prefix', 'communities');
                 })
@@ -3735,6 +3758,7 @@ public function getCommunityDetail(BaseHttpResponse $response , $community_slug)
             // Paginate developers
             $paginator = $community->developers()
             ->select('re_investors.id', 're_investors.name', 're_investors.developer_logo', 're_investors.banner_image', 're_investors.banner_image_updated')
+            ->whereNotNull('re_investors.banner_image')->whereNotNull('re_investors.description')
             ->whereHas('slug', function ($query) {
                 $query->where('reference_type', 'Botble\RealEstate\Models\Investor')
                       ->where('prefix', 'investors');

@@ -86,7 +86,20 @@ class ProjectForm extends FormAbstract
         ->addScriptsDirectly('vendor/core/plugins/real-estate/js/real-estate.js')
         ->addStylesDirectly('vendor/core/plugins/real-estate/css/real-estate.css');
 
-        $investors = $this->investorRepository->pluck('re_investors.name', 're_investors.id');
+        // $investors = $this->investorRepository->pluck('re_investors.name', 're_investors.id');
+        // $investors = $this->investorRepository
+        // ->whereNotNull('description')
+        // ->pluck('re_investors.name', 're_investors.id');
+
+        $investors = \Botble\RealEstate\Models\Investor::whereNotNull('description')
+        // ->whereNotNull('banner_image')
+        ->whereHas('slug', function ($query) {
+                $query->where('reference_type', 'Botble\RealEstate\Models\Investor')
+                      ->where('prefix', 'investors');
+        })
+        ->pluck('name', 'id')
+        ->toArray();
+
         $agents = $this->agentRepository->pluck('name', 'id');
 
         $currencies = $this->currencyRepository->pluck('currencies.title', 'currencies.id');
@@ -97,6 +110,10 @@ class ProjectForm extends FormAbstract
         ->whereNull('property')
         ->whereNotNull('content')
         // ->whereNotNull('banner_image')
+        ->whereHas('slug', function ($query) {
+                $query->where('reference_type', 'Botble\RealEstate\Models\DubaiLocations')
+                      ->where('prefix', 'communities');
+        })
         ->distinct()
         ->pluck('community', 'id')
         ->toArray();

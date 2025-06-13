@@ -15,8 +15,10 @@ use Botble\RealEstate\Repositories\Interfaces\FeatureInterface;
 use Botble\RealEstate\Repositories\Interfaces\ProjectInterface;
 use Botble\RealEstate\Tables\ProjectTable;
 use Exception;
-use Illuminate\Http\JsonResponse;
+
 use Botble\RealEstate\Models\Project;
+use Illuminate\Http\JsonResponse;
+use Botble\RealEstate\Models\UsersActivityLog;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
 use Throwable;
@@ -104,6 +106,11 @@ class ProjectController extends BaseController
         }
 
         event(new CreatedContentEvent(PROJECT_MODULE_SCREEN_NAME, $request, $project));
+           UsersActivityLog::create([
+            'action'         => 'create_project',
+            'reference_name' => $project->name,
+            'reference_url'  => route('project.create', $project->id),
+        ]);
 
         return $response
             ->setPreviousUrl(route('project.index'))
@@ -167,6 +174,13 @@ class ProjectController extends BaseController
 
         event(new UpdatedContentEvent(PROJECT_MODULE_SCREEN_NAME, $request, $project));
 
+      
+         UsersActivityLog::create([
+            'action'         => 'update_project',
+            'reference_name' => $project->name,
+            'reference_url'  => route('project.edit', $project->id),
+        ]);
+      
         return $response
             ->setPreviousUrl(route('project.index'))
             ->setMessage(trans('core/base::notices.update_success_message'));
