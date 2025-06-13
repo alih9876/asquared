@@ -2488,8 +2488,47 @@ class HomeController extends Controller
                 $brochureLink = $propertyBrochures[0];
             }
             
-            $investorProj = Investor::where('id',$property->investor_id)->first();
+            $investorProj = Investor::where('id',$property->investor_id)
+              ->withCount([
+        'projects as total_projects_count' => function ($query) {
+            $query->where('status', 'selling'); // Only count projects with status = 1
+        }])
+            ->first();
        
+
+
+               $communityProj = DubaiLocations::where('id',$property->dubai_location_id)
+              ->withCount([
+            'projects as total_projects_count' => function ($query) {
+                $query->where('status', 'selling'); // Only count projects with status = 1
+            }])
+            ->first();
+
+
+            if ($communityProj) {
+                $communityName = $communityProj->community;
+                
+                if($communityProj->banner_image){
+                    $CommunityImage = get_image_url($communityProj->banner_image);
+                }
+                else{
+                    $CommunityImage = get_image_url('community_image2.jpeg');  
+                }
+                $communityDetails = [
+                    'id' => $communityProj->id,
+                    'name' =>  $communityName,
+                    'logo' => $CommunityImage,
+                    'total_projects' => $communityProj->total_projects_count,
+                ];
+            }
+            else{
+                $communityDetails = [];
+            }
+
+
+
+
+
             if ($investorProj) {
                 $slugDev = $slugRepository->getFirstBy(['slugs.reference_id' => $property->investor_id, 'prefix' => 'investors']);
                 if($slugDev){
@@ -2512,6 +2551,7 @@ class HomeController extends Controller
                     'logo' => $logoDev4,
                     'is_featured' => $investorProj->is_featured,
                     'status' => $investorProj->status,
+                    'total_projects' => $investorProj->total_projects_count,
                     'description' => $investorProj->description,
                 ];
             }
@@ -2628,6 +2668,7 @@ class HomeController extends Controller
                 'floor_plan_details' => $floorPlanDetails,
                 'broucher_link' => $brochureLink,
                 'developer_detail' => $developerDetails,
+                'community_detail' => $communityDetails,
                 'amenities' => $propertyAmenties,
                 'faqs' => $faqFormatted,
                 'category' => $property->category,
@@ -2892,7 +2933,12 @@ class HomeController extends Controller
             abort(404);
         }
    
-        $investor = Investor::where('id',$slug->reference_id)->first();
+        $investor = Investor::where('id',$slug->reference_id)
+        ->withCount([
+        'projects as total_projects_count' => function ($query) {
+            $query->where('status', 'selling'); // Only count projects with status = 1
+        }])
+        ->first();
     
         if (!$investor) {
 
@@ -3034,6 +3080,7 @@ class HomeController extends Controller
 
                 $totalProjects = DB::table('re_projects')
                 ->where('investor_id', $investorId)
+                ->where('status', 'selling')
                 ->count('id');
 
 
@@ -3046,7 +3093,7 @@ class HomeController extends Controller
                 'banner_image' => $banner_image,
                 'description' => $investor->description,
                 'developer_communities' => $totalDubaiLocations,
-                'total_developer_projects' => $totalProjects,
+                'total_developer_projects' => $investor->total_projects_count,
                 'developer_properties' => $developer_projects,
                 'developer_property_types' => $developer_property_types
             ];
