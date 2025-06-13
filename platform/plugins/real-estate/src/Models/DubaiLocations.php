@@ -25,19 +25,6 @@ class DubaiLocations extends BaseModel
 }
 
 
-    //   // Define hasManyThrough if you want direct access to developers via projects
-    // public function developers()
-    // {
-    //     return $this->hasManyThrough(
-    //         Investor::class,
-    //         Project::class,
-    //         'dubai_location_id',    // Foreign key on the projects table
-    //         'id',             // Foreign key on the communities table
-    //         'id',             // Local key on the investors table
-    //         'investor_id'    // Local key on the projects table
-    //     )->distinct();
-    // }
-
 
 
 

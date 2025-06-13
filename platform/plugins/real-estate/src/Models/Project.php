@@ -109,10 +109,10 @@ class Project extends BaseModel
     }
 
 
-        public function dubaiLocation()
-        {
-            return $this->belongsTo(DubaiLocations::class);
-        }
+    public function dubaiLocation()
+    {
+        return $this->belongsTo(DubaiLocations::class);
+    }
 
 
 

@@ -14,6 +14,7 @@ Route::group([
     Route::get('terms_condition', 'HomeController@terms_condition');
     Route::get('disclaimer', 'HomeController@disclaimer');
     Route::get('contact', 'HomeController@contact');
+    Route::get('blog_page', 'HomeController@blog');
     Route::get('developers', 'HomeController@developers');
     Route::get('communities', 'HomeController@communities');
     Route::get('about-us', 'HomeController@about_us');
@@ -36,8 +37,10 @@ Route::group([
     Route::get('post_contact_purposes', 'HomeController@getPostContactPurposes');
     Route::get('property_detail/{id}', 'HomeController@getPropertyDetail');
     Route::get('project_detail/{id}', 'HomeController@getProjectDetail');
+    Route::get('blogs', 'HomeController@getBlogs');
     Route::get('developer_detail/{id}', 'HomeController@getDeveloperDetail');
     Route::get('community/{id}', 'HomeController@getCommunityDetail');
+    Route::get('blog/{id}', 'HomeController@getBlogDetail');
     Route::get('update_communities_content', 'HomeController@updateCommunitiesContent');
     Route::get('delete_communities_slug', 'HomeController@deleteCommunitiesSlug');
     Route::get('update_community_content', 'HomeController@updateCommunityContent');

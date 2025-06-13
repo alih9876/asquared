@@ -4,16 +4,23 @@ namespace App\Http\Controllers;
 
 use Illuminate\Http\Request;
 use App\Offer;
+use Botble\Base\Enums\BaseStatusEnum;
 use Assets;
 use Illuminate\Support\Str;
+use RvMedia;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Log;
 use Botble\Base\Events\BeforeEditContentEvent;
 use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Collection;
+use Botble\Blog\Http\Resources\ListPostResource;
 use Botble\Base\Events\CreatedContentEvent;
 use Botble\Base\Events\DeletedContentEvent;
 use Botble\Base\Events\UpdatedContentEvent;
+use Botble\Blog\Models\Post;
+use Botble\Blog\Repositories\Interfaces\PostInterface;
+use Botble\Blog\Supports\FilterPost;
+use Botble\Slug\Repositories\Interfaces\SlugInterface;
 use Illuminate\Support\Facades\File;
 use Botble\Dashboard\Http\Controllers\DashboardController;
 
@@ -27,7 +34,6 @@ use Botble\RealEstate\Http\Requests\ConsultRequestApi;
 use Botble\RealEstate\Repositories\Interfaces\ConsultInterface;
 
 use Botble\ACL\Repositories\Interfaces\UserInterface;
-use Botble\Slug\Repositories\Interfaces\SlugInterface;
 use Botble\Base\Http\Controllers\BaseController;
 use Botble\Base\Http\Responses\BaseHttpResponse;
 
@@ -591,6 +597,46 @@ class HomeController extends Controller
     
     }
 
+
+
+       public function blog(Request $request, BaseHttpResponse $response)
+    {
+        $result_array = array();
+    
+        $BlogPage = Page::where('name','Blog')->first();
+        if($BlogPage){
+            $pageBanner = $BlogPage->image;
+            $pageBannerImage =  asset('storage/' . $pageBanner);
+            $seoMeta = MetaBox::where('reference_id', $BlogPage->id)->where('reference_type','Botble\Page\Models\Page')->first();
+            if($seoMeta){
+                $seoMetaDec = $seoMeta->meta_value;
+                $metaTitle =  $seoMetaDec[0]['seo_title'];
+                $metaDesc =  $seoMetaDec[0]['seo_description'];
+            }
+            else{
+                $metaTitle =  null;
+                $metaDesc =  null;
+            }
+        
+            $result_array = [
+                'id' => $BlogPage->id,
+                'page_name' => $BlogPage->name,
+                'meta_title' => $metaTitle,
+                'meta_description' => $metaDesc,
+                'banner_image'=> $pageBannerImage,
+                'page_content' => $BlogPage->content,
+            ];
+        }
+        return $response
+        ->setData($result_array)
+     
+        ->toApiResponse();
+
+    
+    }
+
+
+
     public function home(Request $request, BaseHttpResponse $response)
     {
       
@@ -750,6 +796,7 @@ class HomeController extends Controller
         
         $developers = array();
         $communities = array();
+        $blogs = array();
         if(!$getTopDevelopers->isEmpty()){
             foreach ($getTopDevelopers as $key => $top1) {
                 if($top1->banner_image){
@@ -846,6 +893,25 @@ class HomeController extends Controller
 
 
 
+
+
+
+        $getTopBlogs = Post::where('status','published')
+        ->with(['slugable'])
+        ->orderBy('id','DESC')
+        ->limit(6)->get();
+        if(!$getTopBlogs->isEmpty()){
+            foreach ($getTopBlogs as $key => $blog) {
+                $blogs[] = [
+                        'id' => $blog->id,
+                        'slug' => $blog->slug,
+                        'name' => $blog->name,
+                        'image' => RvMedia::url($blog->image) ?? null,
+                ];
+            }
+        }
+
+
         $result_array = [
             // 'logo_image' => Theme::asset()->url('images/logo.png'),
             // 'banner_image' => Theme::asset()->url('images/banner.jpg'),
@@ -860,6 +926,7 @@ class HomeController extends Controller
             'sale_properties' => $sale_projects,
             'top_developers' => $developers,
             'top_communities' => $communities,
+            'top_blogs' => $blogs,
         ];
    
 
@@ -1793,9 +1860,11 @@ class HomeController extends Controller
                 if($value->dubaiLocation){
                     $getDubaiLocation = $value->dubaiLocation;
                     $dubaiLocation3=$getDubaiLocation->city;
+                    $dubai_location_id = $getDubaiLocation->id;
                 }
                 else{
                     $dubaiLocation3= $value->location;
+                    $dubai_location_id = $value->dubai_location_id;
                 }
 
                 if($value->images){
@@ -1828,6 +1897,7 @@ class HomeController extends Controller
                     'price' => $value->price_from ? $value->price_from : 0,
                     'type' => $value->category ? $value->category->name : '',
                     'location' => $dubaiLocation3,
+                    'location_id'=>$dubai_location_id,
                     'number_bedroom' => $value->number_bedroom,
                     'number_bathroom' => $value->number_bathroom,
                     // 'square' => $value->square ? $value->square .' sq.ft' : 0  .' sq.ft',
@@ -3391,7 +3461,13 @@ public function getCommunities(Request $request, BaseHttpResponse $response)
             FROM re_investors as i
             JOIN re_projects as p ON i.id = p.investor_id
             WHERE p.dubai_location_id = dl.id
-        ) as developers_count')
+        ) as developers_count'),
+        // DB::raw('(
+        //     SELECT COUNT(DISTINCT p.investor_id)
+        //     FROM re_projects as p
+        //     WHERE p.dubai_location_id = dl.id
+        //       AND p.investor_id IS NOT NULL
+        // ) as developers_count')
     )
     ->whereNotNull('dl.content')
     ->whereNotNull('dl.banner_image');
@@ -3529,6 +3605,35 @@ public function getCommunityDetail(BaseHttpResponse $response , $community_slug)
                 $CommunityImage = get_image_url('community_image2.jpeg');  
             }
 
+             // Get list of developers for this community using relationship
+        $developers = $community->developers()
+        ->select('re_investors.id', 're_investors.name', 're_investors.developer_logo') // add fields as needed
+        ->distinct()
+        ->get()
+        ->map(function ($dev) {
+            if($dev->banner_image){
+                $defaultBannerImageNew = get_image_url($dev->banner_image_updated);
+            if($defaultBannerImageNew != null){
+                $defaultBannerImage = $defaultBannerImageNew;
+            }
+            else{
+                $defaultBannerImage = get_image_url($dev->banner_image);
+            }
+            }
+            else{
+                $defaultBannerImage = get_image_url('developer-banners/placeholder.png');
+            }
+
+            return [
+                'id' => $dev->id,
+                'name' => $dev->name,
+                'logo' => $dev->developer_logo ? get_image_url($dev->developer_logo) : null,
+                'banner_image' => $defaultBannerImage,
+            ];
+        });
+
+       
+
         $result_array = [
             'id' => $community->id,
             'slug' => $community_slug,
@@ -3539,6 +3644,7 @@ public function getCommunityDetail(BaseHttpResponse $response , $community_slug)
             'long' => $community->long,
             'location' => $community->location,
             'content' => $community->content,
+            'developers' => $developers,
         ];
        
         return $response
@@ -3558,6 +3664,81 @@ public function getCommunityDetail(BaseHttpResponse $response , $community_slug)
     }
 
 }
+
+
+
+
+
+
+
+public function getBlogDetail(BaseHttpResponse $response , $blog_id)
+{
+
+    $result_array = array();
+ 
+    $blog =  Post::where('id',$blog_id)
+      ->with(['slugable'])
+      ->first();
+    if (!$blog) {
+         return $response
+        ->setError()
+        ->setMessage('Given Blog ID Does Not Exists In Records!!!')
+        ->toApiResponse();
+    }
+  
+    if($blog){
+        $blogTags = array();
+        $blogCategories = array();
+         if($blog->image){
+                $BlogImage = RvMedia::url($blog->image);
+            }
+            else{
+                $BlogImage = null;  
+            }
+
+            if(!$blog->tags->isEmpty()){
+                foreach ($blog->tags as $key => $tag) {
+                   $blogTags[] = $tag->name;
+                }
+            }
+            if(!$blog->categories->isEmpty()){
+                foreach ($blog->categories as $key => $category) {
+                   $blogCategories[] = $category->name;
+                }
+            }
+        $result_array = [
+            'id' => $blog->id,
+            'slug' => $blog->slug,
+            // 'image' => asset('storage/community_image.png'),
+            'image' => $BlogImage,
+            'name' => $blog->name,
+            'description' => $blog->description,
+            'content' => $blog->content,
+            'tags' => $blogTags,
+            'categories' => $blogCategories,
+            'total_views' => $blog->views,
+            'format_type' => $blog->format_type,
+            'created_at' => $blog->created_at,
+        ];
+       
+        return $response
+        ->setData($result_array)
+        // ->setError()
+        // ->setMessage($ex->getMessage())
+          ->setMessage('Results Retrieved')
+        ->toApiResponse();
+    }
+    else{
+        return $response
+        // ->setData($result_array)
+        ->setError()
+        // ->setMessage($ex->getMessage())
+        ->setMessage('Invalid Blog ID. Does not exist')
+        ->toApiResponse();
+    }
+
+}
+
 
 
 
@@ -3700,6 +3881,70 @@ public function handleTest(){
             }
         }
 }
+
+
+
+
+  public function getBlogs(Request $request, BaseHttpResponse $response)
+    {
+        $result_array = array();
+        $postRepository = app(PostInterface::class);
+        $data = $postRepository
+            ->getModel()
+            ->where(['status' => BaseStatusEnum::PUBLISHED])
+            ->with(['tags', 'categories', 'author', 'slugable'])
+            ->select([
+                'posts.id',
+                'posts.name',
+                'posts.description',
+                'posts.content',
+                'posts.image',
+                'posts.created_at',
+                'posts.status',
+                'posts.updated_at',
+                'posts.author_id',
+                'posts.author_type',
+            ])
+            ->paginate($request->input('page', 12));
+
+            $getAllPosts = Post::where('status',BaseStatusEnum::PUBLISHED)
+             ->with(['slugable'])
+             ->paginate(12);
+            if(!$getAllPosts->isEmpty()){
+                $post_array = array();
+                foreach ($getAllPosts as $key => $post) {
+                   $post_array[] = [
+                        'id' => $post->id,
+                        'slug' => $post->slug,
+                        'name' => $post->name,
+                        'image' => RvMedia::url($post->image) ?? null,
+                   ];
+                }
+                $result_array = [
+                'posts' => $post_array,
+                'pagination' => [
+                    'total' => $getAllPosts->total(),
+                    'per_page' => $getAllPosts->perPage(),
+                    'current_page' => $getAllPosts->currentPage(),
+                    'last_page' => $getAllPosts->lastPage(),
+                    'from' => $getAllPosts->firstItem(),
+                    'to' => $getAllPosts->lastItem(),
+                    'links' => [
+                        'first' => $getAllPosts->url(1),
+                        'last' => $getAllPosts->url($getAllPosts->lastPage()),
+                        'prev' => $getAllPosts->previousPageUrl(),
+                        'next' => $getAllPosts->nextPageUrl(),
+                    ],
+                ],
+            ];
+            }
+        return $response
+            ->setData($result_array)
+            ->toApiResponse();
+    }
+
+
+
 
 
 }
