@@ -95,6 +95,8 @@ class ProjectForm extends FormAbstract
 
         $communities = \Botble\RealEstate\Models\DubaiLocations::whereNull('subcommunity')
         ->whereNull('property')
+        ->whereNotNull('content')
+        ->whereNotNull('banner_image')
         ->distinct()
         ->pluck('community', 'id')
         ->toArray();
