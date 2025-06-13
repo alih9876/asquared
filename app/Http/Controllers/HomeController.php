@@ -8,6 +8,8 @@ use Botble\Base\Enums\BaseStatusEnum;
 use Assets;
 use Illuminate\Support\Str;
 use RvMedia;
+use DOMDocument;
+use DOMXPath;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Log;
 use Botble\Base\Events\BeforeEditContentEvent;
@@ -2769,6 +2771,19 @@ class HomeController extends Controller
             
                 $slugDat = optional($forDev->slug)->key; // safe access to the 
                
+                if($forDev->description){
+                    // $shortDescription = $this->limitWordsWithTags($forDev->description, 50);
+                    $descriptionWords = str_word_count(strip_tags($forDev->description), 1);
+                    $shortDescription = implode(' ', array_slice($descriptionWords, 0, 500));
+                    if (count($descriptionWords) > 500) {
+                        $shortDescription .= '...';
+                    }
+                }
+                else{
+                    $shortDescription = null;
+                }
+              
+            
                 $investors[] = [
                     'id' => $forDev->id,
                     'name' => $forDev->name,
@@ -2778,6 +2793,7 @@ class HomeController extends Controller
                     'banner_image' => $defaultBannerImage,
                     'projects' => $forDev->projects_count,
                     'communities' => $forDev->communities_count,
+                    'description' => $shortDescription,
                 ];
             }
                $result_array = [
@@ -2815,6 +2831,51 @@ class HomeController extends Controller
 
     }
 
+
+
+
+  public function limitWordsWithTags($string, $wordLimit = 50)
+{
+    // Load the string into DOMDocument
+    $doc = new DOMDocument();
+    @$doc->loadHTML('<?xml encoding="utf-8" ?>' . $string); // @ to suppress warnings
+
+    // Get all text nodes
+    $xpath = new DOMXPath($doc);
+    $textNodes = $xpath->query('//text()[not(ancestor::script)][not(ancestor::style)]');
+
+    $wordCount = 0;
+    $nodesToRemove = [];
+
+    foreach ($textNodes as $node) {
+        $words = preg_split('/\s+/', trim($node->nodeValue), -1, PREG_SPLIT_NO_EMPTY);
+        $wordCount += count($words);
+
+        if ($wordCount > $wordLimit) {
+            $wordsToKeep = array_slice($words, 0, $wordLimit - ($wordCount - count($words)));
+            $node->nodeValue = implode(' ', $wordsToKeep) . '...';
+            $nodesToRemove[] = $node;
+        }
+    }
+
+    // Remove excess text nodes
+    foreach ($nodesToRemove as $node) {
+        $next = $node->nextSibling;
+        while ($next) {
+            $next->parentNode->removeChild($next);
+            $next = $node->nextSibling;
+        }
+    }
+
+    // Extract the HTML, removing DOCTYPE and html/body tags
+    $body = $doc->getElementsByTagName('body')->item(0);
+    $result = '';
+    foreach ($body->childNodes as $child) {
+        $result .= $doc->saveHTML($child);
+    }
+
+    return $result;
+}
 
 
 
@@ -3571,6 +3632,9 @@ $communities = new LengthAwarePaginator(
 public function getCommunityDetail(BaseHttpResponse $response , $community_slug)
 {
 
+    // Get pagination parameters
+    $perPage = request()->get('per_page', 12);
+    $page = request()->get('page', 1);
     $result_array = array();
  
     // $property = $propertyRepository->getProperty($property_id);
@@ -3605,34 +3669,45 @@ public function getCommunityDetail(BaseHttpResponse $response , $community_slug)
                 $CommunityImage = get_image_url('community_image2.jpeg');  
             }
 
+            // Paginate developers
+            $paginator = $community->developers()
+            ->select('re_investors.id', 're_investors.name', 're_investors.developer_logo', 're_investors.banner_image', 're_investors.banner_image_updated')
+            ->distinct()
+            ->paginate($perPage, ['*'], 'page', $page);
+
              // Get list of developers for this community using relationship
-        $developers = $community->developers()
-        ->select('re_investors.id', 're_investors.name', 're_investors.developer_logo') // add fields as needed
-        ->distinct()
-        ->get()
-        ->map(function ($dev) {
-            if($dev->banner_image){
-                $defaultBannerImageNew = get_image_url($dev->banner_image_updated);
-            if($defaultBannerImageNew != null){
-                $defaultBannerImage = $defaultBannerImageNew;
-            }
-            else{
-                $defaultBannerImage = get_image_url($dev->banner_image);
-            }
-            }
-            else{
-                $defaultBannerImage = get_image_url('developer-banners/placeholder.png');
-            }
+            // Map developers
+            $developers = $paginator->getCollection()->map(function ($dev) {
+                if ($dev->banner_image) {
+                    $defaultBannerImageNew = get_image_url($dev->banner_image_updated);
+                    $defaultBannerImage = $defaultBannerImageNew ?: get_image_url($dev->banner_image);
+                } else {
+                    $defaultBannerImage = get_image_url('developer-banners/placeholder.png');
+                }
+            
+                return [
+                    'id' => $dev->id,
+                    'name' => $dev->name,
+                    'logo' => $dev->developer_logo ? get_image_url($dev->developer_logo) : null,
+                    'banner_image' => $defaultBannerImage,
+                ];
+            });
 
-            return [
-                'id' => $dev->id,
-                'name' => $dev->name,
-                'logo' => $dev->developer_logo ? get_image_url($dev->developer_logo) : null,
-                'banner_image' => $defaultBannerImage,
+            $paginator->setCollection($developers);
+            $pagination = [
+                'total' => $paginator->total(),
+                'per_page' => $paginator->perPage(),
+                'current_page' => $paginator->currentPage(),
+                'last_page' => $paginator->lastPage(),
+                'from' => $paginator->firstItem(),
+                'to' => $paginator->lastItem(),
+                'links' => [
+                    'first' => $paginator->url(1),
+                    'last' => $paginator->url($paginator->lastPage()),
+                    'prev' => $paginator->previousPageUrl(),
+                    'next' => $paginator->nextPageUrl(),
+                ],
             ];
-        });
-
-       
 
         $result_array = [
             'id' => $community->id,
@@ -3645,6 +3720,7 @@ public function getCommunityDetail(BaseHttpResponse $response , $community_slug)
             'location' => $community->location,
             'content' => $community->content,
             'developers' => $developers,
+            'developers_pagination' => $pagination,
         ];
        
         return $response

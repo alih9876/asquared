@@ -12,6 +12,7 @@ use Botble\RealEstate\Repositories\Interfaces\AgentInterface;
 use Botble\RealEstate\Enums\ProjectStatusEnum;
 use Botble\RealEstate\Forms\Fields\LocationField;
 use Botble\RealEstate\Http\Requests\ProjectRequest;
+
 use Botble\RealEstate\Models\Project;
 use Botble\RealEstate\Repositories\Interfaces\CategoryInterface;
 use Throwable;
@@ -92,6 +93,13 @@ class ProjectForm extends FormAbstract
         $cities = $this->cityRepository->pluck('cities.name', 'cities.id');
         $categories = $this->categoryRepository->pluck('re_categories.name', 're_categories.id');
 
+        $communities = \Botble\RealEstate\Models\DubaiLocations::whereNull('subcommunity')
+        ->whereNull('property')
+        ->distinct()
+        ->pluck('community', 'id')
+        ->toArray();
+
+     
         $selectedFeatures = [];
         if ($this->getModel()) {
             $selectedFeatures = $this->getModel()->features()->pluck('id')->all();
@@ -465,6 +473,14 @@ class ProjectForm extends FormAbstract
                 'label'      => 'New Launch',
                 'label_attr' => ['class' => 'control-label'],
                 'choices'    => array(0 => 'No', 1 => 'Yes'),
+            ])
+            ->add('dubai_location_id', 'customSelect', [
+                'label'      => 'Community',
+                'label_attr' => ['class' => 'control-label'],
+                'attr'       => [
+                    'class' => 'form-control select-search-full',
+                ],
+                'choices'    => $communities,
             ])
             /*->add('date_sell', 'text', [
                 'label'      => trans('plugins/real-estate::project.form.date_sell'),
