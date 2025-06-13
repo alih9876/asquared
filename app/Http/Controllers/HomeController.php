@@ -2489,15 +2489,23 @@ class HomeController extends Controller
             }
             
             $investorProj = Investor::where('id',$property->investor_id)
-              ->withCount([
-        'projects as total_projects_count' => function ($query) {
-            $query->where('status', 'selling'); // Only count projects with status = 1
-        }])
+                ->whereHas('slug', function ($query) {
+                    $query->where('reference_type', 'Botble\RealEstate\Models\Investor')
+                          ->where('prefix', 'investors');
+                })
+                ->withCount([
+                'projects as total_projects_count' => function ($query) {
+                    $query->where('status', 'selling'); // Only count projects with status = 1
+                }])
             ->first();
        
 
 
                $communityProj = DubaiLocations::where('id',$property->dubai_location_id)
+                 ->whereHas('slug', function ($query) {
+                    $query->where('reference_type', 'Botble\RealEstate\Models\DubaiLocations')
+                          ->where('prefix', 'communities');
+                })
               ->withCount([
             'projects as total_projects_count' => function ($query) {
                 $query->where('status', 'selling'); // Only count projects with status = 1
@@ -2506,6 +2514,13 @@ class HomeController extends Controller
 
 
             if ($communityProj) {
+                $slugDev = $slugRepository->getFirstBy(['slugs.reference_id' => $property->dubai_location_id, 'prefix' => 'communities']);
+                if($slugDev){
+                    $devSlug2 = $slugDev->key;
+                }
+                else{
+                    $devSlug2 = null;
+                }
                 $communityName = $communityProj->community;
                 
                 if($communityProj->banner_image){
@@ -2518,6 +2533,7 @@ class HomeController extends Controller
                     'id' => $communityProj->id,
                     'name' =>  $communityName,
                     'logo' => $CommunityImage,
+                    'slug' => $devSlug2,
                     'total_projects' => $communityProj->total_projects_count,
                 ];
             }
@@ -3719,6 +3735,14 @@ public function getCommunityDetail(BaseHttpResponse $response , $community_slug)
             // Paginate developers
             $paginator = $community->developers()
             ->select('re_investors.id', 're_investors.name', 're_investors.developer_logo', 're_investors.banner_image', 're_investors.banner_image_updated')
+            ->whereHas('slug', function ($query) {
+                $query->where('reference_type', 'Botble\RealEstate\Models\Investor')
+                      ->where('prefix', 'investors');
+            })
+            ->with(['slug' => function ($query) {
+                $query->where('reference_type', 'Botble\RealEstate\Models\Investor')
+                      ->where('prefix', 'investors');
+            }])
             ->distinct()
             ->paginate($perPage, ['*'], 'page', $page);
 
@@ -3731,10 +3755,17 @@ public function getCommunityDetail(BaseHttpResponse $response , $community_slug)
                 } else {
                     $defaultBannerImage = get_image_url('developer-banners/placeholder.png');
                 }
-            
+                $devSlug = $dev->slug;
+                if($devSlug){
+                    $Slug = $devSlug->key;
+                }
+                else{
+                    $Slug = null;
+                }
                 return [
                     'id' => $dev->id,
                     'name' => $dev->name,
+                    'slug' => $Slug,
                     'logo' => $dev->developer_logo ? get_image_url($dev->developer_logo) : null,
                     'banner_image' => $defaultBannerImage,
                 ];
