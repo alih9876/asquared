@@ -9,6 +9,7 @@ use Botble\Base\Events\UpdatedContentEvent;
 use Botble\Base\Forms\FormBuilder;
 use Botble\Base\Http\Controllers\BaseController;
 use Botble\Base\Http\Responses\BaseHttpResponse;
+use Botble\RealEstate\Models\UsersActivityLog;
 use Botble\RealEstate\Forms\PropertyForm;
 use Botble\RealEstate\Http\Requests\PropertyRequest;
 use Botble\RealEstate\Http\Requests\FeatureRequest;
@@ -318,6 +319,12 @@ class PropertyController extends BaseController
 
         event(new CreatedContentEvent(PROPERTY_MODULE_SCREEN_NAME, $request, $property));
 
+        // UsersActivityLog::create([
+        //     'action'         => 'create_property',
+        //     'reference_name' => $property->name,
+        //     'reference_url'  => route('property.create', $property->id),
+        // ]);
+
         if ($property) {
             $property->features()->sync($request->input('features', []));
         }
@@ -398,6 +405,12 @@ class PropertyController extends BaseController
     $this->propertyRepository->createOrUpdate($property);
 
     event(new UpdatedContentEvent(PROPERTY_MODULE_SCREEN_NAME, $request, $property));
+
+    //   UsersActivityLog::create([
+    //         'action'         => 'update_property',
+    //         'reference_name' => $property->name,
+    //         'reference_url'  => route('property.edit', $property->id),
+    // ]);
 
     $property->features()->sync($request->input('features', []));
 

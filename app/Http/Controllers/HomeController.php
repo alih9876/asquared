@@ -3767,6 +3767,10 @@ public function getCommunityDetail(BaseHttpResponse $response , $community_slug)
                 $query->where('reference_type', 'Botble\RealEstate\Models\Investor')
                       ->where('prefix', 'investors');
             }])
+               ->withCount([
+                'projects as projects_count' => function ($query) {
+                    $query->where('status', 'selling'); // Only count projects with status = 1
+                }])
             ->distinct()
             ->paginate($perPage, ['*'], 'page', $page);
 
@@ -3786,12 +3790,29 @@ public function getCommunityDetail(BaseHttpResponse $response , $community_slug)
                 else{
                     $Slug = null;
                 }
+
+
+                if($dev->description){
+                    // $shortDescription = $this->limitWordsWithTags($forDev->description, 50);
+                    $descriptionWords = str_word_count(strip_tags($dev->description), 1);
+                    $shortDescription = implode(' ', array_slice($descriptionWords, 0, 500));
+                    if (count($descriptionWords) > 500) {
+                        $shortDescription .= '...';
+                    }
+                }
+                else{
+                    $shortDescription = null;
+                }
+              
+
                 return [
                     'id' => $dev->id,
                     'name' => $dev->name,
                     'slug' => $Slug,
                     'logo' => $dev->developer_logo ? get_image_url($dev->developer_logo) : null,
                     'banner_image' => $defaultBannerImage,
+                    'projects' => $dev->projects_count,
+                    'description' => $shortDescription
                 ];
             });
 

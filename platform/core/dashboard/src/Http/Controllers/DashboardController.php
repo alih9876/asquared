@@ -90,8 +90,10 @@ class DashboardController extends BaseController
 
         if(Auth::user()->roles[0]->slug=='crm-manager'){
 
+            //   return redirect()->route('admin/dashboard');
 
-        }elseif(Auth::user()->roles[0]->slug=='admin'){
+        }
+        elseif(Auth::user()->roles[0]->slug=='admin'){
 
             return redirect()->route('admin/dashboard');
 
@@ -100,6 +102,7 @@ class DashboardController extends BaseController
             return redirect()->route('admin/dashboard');
 
         }
+   
         page_title()->setTitle(trans('core/dashboard::dashboard.title'));
 
         Assets::addScripts(['blockui', 'sortable', 'equal-height', 'counterup'])
@@ -135,13 +138,9 @@ class DashboardController extends BaseController
 
 
         return view('core/dashboard::list', compact('widgets', 'userWidgets'));
-        /*if(Auth::user()->roles[0]->name=='admin'){
-        return view('core/dashboard::list_admin', compact('widgets', 'userWidgets'));
-        }else{
-        return view('core/dashboard::list', compact('widgets', 'userWidgets'));
-    }*/
-
-}
+         
+    
+    }
 
 
 public function admin_dashboard(){

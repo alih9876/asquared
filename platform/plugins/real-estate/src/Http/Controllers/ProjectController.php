@@ -106,11 +106,11 @@ class ProjectController extends BaseController
         }
 
         event(new CreatedContentEvent(PROJECT_MODULE_SCREEN_NAME, $request, $project));
-           UsersActivityLog::create([
-            'action'         => 'create_project',
-            'reference_name' => $project->name,
-            'reference_url'  => route('project.create', $project->id),
-        ]);
+        // UsersActivityLog::create([
+        //     'action'         => 'create_project',
+        //     'reference_name' => $project->name,
+        //     'reference_url'  => route('project.create'),
+        // ]);
 
         return $response
             ->setPreviousUrl(route('project.index'))
@@ -175,11 +175,11 @@ class ProjectController extends BaseController
         event(new UpdatedContentEvent(PROJECT_MODULE_SCREEN_NAME, $request, $project));
 
       
-         UsersActivityLog::create([
-            'action'         => 'update_project',
-            'reference_name' => $project->name,
-            'reference_url'  => route('project.edit', $project->id),
-        ]);
+        //  UsersActivityLog::create([
+        //     'action'         => 'update_project',
+        //     'reference_name' => $project->name,
+        //     'reference_url'  => route('project.edit', $project->id),
+        // ]);
       
         return $response
             ->setPreviousUrl(route('project.index'))
