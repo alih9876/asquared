@@ -9,15 +9,15 @@
     </div>
     <div class="clearfix"></div>
     <div id="list_widgets" class="row">
-        <!-- @foreach ($userWidgets as $widget)
+        @foreach ($userWidgets as $widget)
             {!! $widget !!}
-        @endforeach -->
+        @endforeach 
         <div class="clearfix"></div>
     </div>
 
-    <!-- @if (count($userWidgets) > 0)
+    @if (count($userWidgets) > 0)
         <a href="#" class="manage-widget"><i class="fa fa-plus"></i> {{ trans('core/dashboard::dashboard.manage_widgets') }}</a>
         @include('core/dashboard::partials.modals', compact('widgets'))
-    @endif -->
+    @endif 
 
 @stop

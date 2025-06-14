@@ -33,12 +33,29 @@ class AuditLogController extends BaseController
         $this->auditLogRepository = $auditLogRepository;
     }
 
+
+    public function getWidgetActivities(BaseHttpResponse $response)
+{
+    $limit = request()->input('paginate', 10);
+    $histories = $this->auditLogRepository
+        ->getModel()
+        ->with('user')
+        ->orderBy('created_at', 'desc')
+        ->limit(50) // Restrict to top 50 records
+        ->paginate($limit); // Paginate with 10 records per page
+
+        dd($histories);
+    return $response
+        ->setData(view('plugins/audit-log::widgets.activities', compact('histories', 'limit'))->render());
+}
+
+
     /**
      * @param BaseHttpResponse $response
      * @return BaseHttpResponse
      * @throws Throwable
      */
-    public function getWidgetActivities(BaseHttpResponse $response)
+    public function getWidgetActivities2(BaseHttpResponse $response)
     {
         $limit = request()->input('paginate', 10);
         $histories = $this->auditLogRepository

@@ -83,6 +83,8 @@ class Project extends BaseModel
         'installments',
         'installment_details',
         'xml_feed',
+        'bayut_feed',
+        'dubizzle_feed',
         'generic_feed'
     ];
 

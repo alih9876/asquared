@@ -8,7 +8,7 @@ use Botble\Base\Events\BeforeEditContentEvent;
 use Botble\Base\Events\CreatedContentEvent;
 use Botble\Base\Events\DeletedContentEvent;
 use Botble\Base\Events\UpdatedContentEvent;
-
+use Carbon\Carbon;
 use Botble\ACL\Repositories\Interfaces\UserInterface;
 use Illuminate\Support\Str;
 use Botble\Base\Http\Controllers\BaseController;
@@ -127,15 +127,187 @@ class DashboardController extends BaseController
 
         $widgetData = apply_filters(DASHBOARD_FILTER_ADMIN_LIST, [], $widgets);
         ksort($widgetData);
+            // dd($widgetData);
+        $widgetData = array();
+
+           // Fetch data for new cards
+        $userCount = \App\User::count();
+         // Fetch role-wise user counts
+        $roleUserCounts = \App\User::join('role_users', 'users.id', '=', 'role_users.user_id')
+            ->join('roles', 'role_users.role_id', '=', 'roles.id')
+            ->select('roles.name as role_name', \DB::raw('COUNT(users.id) as user_count'))
+            ->groupBy('roles.id', 'roles.name')
+            ->get();
+
+   
+        // $recentAuditLogs = \Botble\AuditLog\Models\AuditHistory::orderBy('created_at', 'desc')->take(50)->get();
+        $recentAuditLogs = \Botble\AuditLog\Models\AuditHistory::with('user')
+        ->orderBy('created_at', 'desc')
+        ->take(50) // Restrict to top 50 records
+        ->get(); // Paginate with 10 records per page
+
+        $totalProjects = \Botble\RealEstate\Models\Project::count();
+        $activeProjects = \Botble\RealEstate\Models\Project::where('status', 'selling')->orWhere('status','Selling')->count();
+        $inactiveProjects = \Botble\RealEstate\Models\Project::where('status', 'not_available')->orWhere('status','Not_Available')->count();
+        $totalProperties = \Botble\RealEstate\Models\Property::count();
+        $activeProperties = \Botble\RealEstate\Models\Property::where('moderation_status', 'approved')->orWhere('moderation_status','Approved')->count();
+        $inactiveProperties = \Botble\RealEstate\Models\Property::where('moderation_status', 'pending')->orWhere('moderation_status','rejected')->count();
+        $totalLeads = \Botble\RealEstate\Models\Consult::count();
+        $todayDateLeads = \Botble\RealEstate\Models\Consult::whereDate('created_at', Carbon::today())->count();
+
+         $thisMonthLeads = \Botble\RealEstate\Models\Consult::whereMonth('created_at', Carbon::now()->month)
+            ->whereYear('created_at', Carbon::now()->year)->count();
+
+     
+        $propertiesOnBayut = \Botble\RealEstate\Models\Property::where('status', 'selling')
+            ->where('bayut_feed', 1)->count();
+        $propertiesOnDubizzle = \Botble\RealEstate\Models\Property::where('status', 'selling')
+           ->where('dubizzle_feed', 1)->count();
+        $propertiesOnPropertyfinder = \Botble\RealEstate\Models\Property::where('status', 'selling')
+           ->where('xml_feed', 1)->count();
+
+
+
+        $projectsOnBayut = \Botble\RealEstate\Models\Project::where('status', 'selling')
+            ->where('bayut_feed', 1)->count();
+        $projectsOnDubizzle = \Botble\RealEstate\Models\Project::where('status', 'selling')
+           ->where('dubizzle_feed', 1)->count();
+        $projectsOnPropertyfinder = \Botble\RealEstate\Models\Project::where('status', 'selling')
+           ->where('xml_feed', 1)->count();
+        // $projectsOnBayut = 0;
+        // $projectsOnDubizzle = 0;
+
+    
+
+
+         $popularProjects = \DB::table('re_projects')
+            ->select('re_projects.id', 're_projects.name', 're_projects.created_at', 're_projects.updated_at', \DB::raw('COUNT(consults.project_id) as consult_count'))
+            ->leftJoin('consults', 're_projects.id', '=', 'consults.project_id')
+            ->groupBy('re_projects.id', 're_projects.name', 're_projects.created_at', 're_projects.updated_at')
+            ->having('consult_count', '>', 0)
+            ->orderByDesc('consult_count')
+            ->orderByDesc('re_projects.created_at')
+            ->limit(10)
+            ->get();
+
+
+        $popularProperties = \DB::table('re_properties')
+            ->select('re_properties.id', 're_properties.name', 're_properties.created_at', 're_properties.updated_at', \DB::raw('COUNT(consults.property_id) as consult_count'))
+            ->leftJoin('consults', 're_properties.id', '=', 'consults.property_id')
+            ->groupBy('re_properties.id', 're_properties.name', 're_properties.created_at', 're_properties.updated_at')
+            ->having('consult_count', '>', 0)
+            ->orderByDesc('consult_count')
+            ->orderByDesc('re_properties.created_at')
+            ->limit(10)
+            ->get();
+
+        // dd($popularProperties);
+
+                 // Share data with views
+        view()->share([
+            'userCount' => $userCount,
+            'roleUserCounts' => $roleUserCounts,
+            'totalProjects' => $totalProjects,
+            'activeProjects' => $activeProjects,
+            'inactiveProjects' => $inactiveProjects,
+            'totalProperties' => $totalProperties,
+            'activeProperties' => $activeProperties,
+            'inactiveProperties' => $inactiveProperties,
+            'totalLeads' => $totalLeads,
+            'popularProjects' => $popularProjects,
+            'popularProperties' => $popularProperties,
+            'todayDateLeads' => $todayDateLeads,
+            'thisMonthLeads' => $thisMonthLeads,
+            'propertiesOnBayut' => $propertiesOnBayut,
+            'propertiesOnDubizzle' => $propertiesOnDubizzle,
+            'propertiesOnPropertyfinder' => $propertiesOnPropertyfinder,
+            'projectsOnBayut' => $projectsOnBayut,
+            'projectsOnDubizzle' => $projectsOnDubizzle,
+            'projectsOnPropertyfinder' => $projectsOnPropertyfinder,
+            'recentLogs' => $recentAuditLogs,
+            // 'popularProjects' => $popularProjects,
+            // 'popularProperties' => $popularProperties,
+         
+       
+        ]);
+
+        // Append new card views to $widgetData
+     
+
+        $widgetData[] = [
+            'id' => 'projects_card',
+            'view' => view('core/dashboard::cards.total_projects')->render(),
+        ];
+
+
+         $widgetData[] = [
+            'id' => 'properties_card',
+            'view' => view('core/dashboard::cards.total_properties')->render(),
+        ];
+
+
+
+        $widgetData[] = [
+            'id' => 'leads_card',
+            'view' => view('core/dashboard::cards.leads')->render(),
+        ];
+
+
+
+        $widgetData[] = [
+            'id' => 'property_finder',
+            'view' => view('core/dashboard::cards.prop_finder')->render(),
+        ];
+
+
+
+        $widgetData[] = [
+            'id' => 'bayut',
+            'view' => view('core/dashboard::cards.bayut')->render(),
+        ];
+
+
+
+        $widgetData[] = [
+            'id' => 'dubizzle',
+            'view' => view('core/dashboard::cards.dubizzle')->render(),
+        ];
+
+        $widgetData[] = [
+            'id' => 'popular_projects_card',
+            'view' => view('core/dashboard::cards.popular_projects')->render(),
+        ];
+
+
+
+        $widgetData[] = [
+            'id' => 'popular_properties_card',
+            'view' => view('core/dashboard::cards.popular_properties')->render(),
+        ];
+
+
+        $widgetData[] = [
+            'id' => 'user_count_card',
+            'view' => view('core/dashboard::cards.user_count')->render(),
+        ];
+
+       
+    
+        $widgetData[] = [
+            'id' => 'logs_table_card',
+            'view' => view('core/dashboard::cards.logs_table')->render(),
+        ];
 
         $availableWidgetIds = collect($widgetData)->pluck('id')->all();
 
+      
         $widgets = $widgets->reject(function ($item) use ($availableWidgetIds) {
             return !in_array($item->id, $availableWidgetIds);
         });
 
-        $userWidgets = collect($widgetData)->pluck('view')->all();
 
+        $userWidgets = collect($widgetData)->pluck('view')->all();
+       
 
         return view('core/dashboard::list', compact('widgets', 'userWidgets'));
          
