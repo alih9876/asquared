@@ -2805,26 +2805,48 @@ class HomeController extends Controller
         $slugDat = null;
         $investorRepository = app(InvestorInterface::class);
         
-        // $forDevelopers = Investor::where('status','published')->get();
-        $forDevelopers = Investor::where('status', 'published')
-         ->whereNotNull('banner_image')->whereNotNull('description')
+        $search_text = $request->search_text;
+        $filter_by = $request->filter_by;
+
+
+        $query = Investor::where('status', 'published')
+         ->whereNotNull('banner_image')
+         ->whereNotNull('description')
          ->withCount([
         'projects as projects_count' => function ($query) {
-            $query->where('status', 'selling'); // Only count projects with status = 1
+            $query->where('status', 'selling'); 
         },
-        'communities' // Regular count without filtering
+        'communities' 
         ])
-            ->whereHas('slug', function ($query) {
-                $query->where('reference_type', 'Botble\RealEstate\Models\Investor')
-                      ->where('prefix', 'investors');
-            })
-            ->with(['slug' => function ($query) {
-                $query->where('reference_type', 'Botble\RealEstate\Models\Investor')
-                      ->where('prefix', 'investors');
-            }])
-        ->orderBy('projects_count', 'DESC') // Sort by number of projects
-        ->orderBy('id','DESC')
+        ->whereHas('slug', function ($query) {
+            $query->where('reference_type', 'Botble\RealEstate\Models\Investor')
+                  ->where('prefix', 'investors');
+        })
+        ->with(['slug' => function ($query) {
+            $query->where('reference_type', 'Botble\RealEstate\Models\Investor')
+                  ->where('prefix', 'investors');
+        }]);
+
+         // Apply search filter on developer name
+        if (!empty($search_text)) {
+            $query->where('name', 'LIKE', '%' . $search_text . '%');
+        }
+     
+
+        // Apply community filter by checking if developer has projects in that community
+        if (!empty($filter_by)) {
+            $query->whereHas('projects', function ($projectQuery) use ($filter_by) {
+                $projectQuery->where('dubai_location_id', $filter_by);
+            });
+        }
+
+
+        $forDevelopers = $query
+        ->orderBy('projects_count', 'DESC')
+        ->orderBy('id', 'DESC')
         ->paginate(12);
+
+      
 
         if(!$forDevelopers->isEmpty()){
             foreach ($forDevelopers as $key => $forDev) {
@@ -3713,6 +3735,161 @@ $communities = new LengthAwarePaginator(
 
 }
 
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+public function getCommunitiesList(Request $request, BaseHttpResponse $response)
+{
+
+    $result_array = array();
+    $communitiesArray = array();
+    $slugDat = null;
+ 
+
+
+    $subQuery = DB::table('re_dubai_locations as dl')
+    ->select(
+        'dl.*',
+        // Count projects with status = "selling" and matching dubai_location_id
+        DB::raw('(
+            SELECT COUNT(DISTINCT p.id)
+            FROM re_projects as p
+            WHERE p.status = "selling"
+              AND p.dubai_location_id = dl.id
+        ) as projects_count'),
+        
+        // Count all distinct developers (investors) for the location
+        DB::raw('(
+            SELECT COUNT(DISTINCT i.id)
+            FROM re_investors as i
+            JOIN re_projects as p ON i.id = p.investor_id
+            WHERE p.dubai_location_id = dl.id
+        ) as developers_count'),
+        // DB::raw('(
+        //     SELECT COUNT(DISTINCT p.investor_id)
+        //     FROM re_projects as p
+        //     WHERE p.dubai_location_id = dl.id
+        //       AND p.investor_id IS NOT NULL
+        // ) as developers_count')
+    )
+    ->whereNotNull('dl.content')
+    ->whereNotNull('dl.banner_image');
+
+
+$communities = DB::table(DB::raw("({$subQuery->toSql()}) as sub"))
+    ->mergeBindings($subQuery)
+    ->orderBy('projects_count', 'desc')
+    ->orderBy('id', 'desc')
+    ->get();
+
+
+  
+
+ 
+    if(!$communities->isEmpty()){
+        foreach ($communities as $key => $comm) {
+            if($comm->banner_image){
+                 $CommImageNew = get_image_url($comm->banner_image_updated);
+                    if($CommImageNew != null){
+                        $CommImage = $CommImageNew;
+                    }
+                    else{
+                         $CommImage = get_image_url($comm->banner_image);
+                    }
+            }
+            else{
+                $CommImage = get_image_url('community_image2.jpeg');  
+            }
+           
+            $checkSlug = Slug::where('reference_id',$comm->id)->where('prefix','communities')->first();
+            if($checkSlug){
+                $slugDat= $checkSlug->key;
+            }
+            else{
+                continue;
+            }
+
+         
+            // $slugDat = optional($comm->slug)->key; // safe access to the key
+            $communitiesArray[] = [
+                'id' => $comm->id,
+                'community' => $comm->community,
+            ];
+        }
+    
+
+    }
+
+
+    return $response
+    ->setData($communitiesArray)
+    // ->setError()
+    // ->setMessage($ex->getMessage())
+      // ->setMessage('Results Retrieved')
+    ->toApiResponse();
+
+
+}
 
 
 public function getCommunityDetail(BaseHttpResponse $response , $community_slug)

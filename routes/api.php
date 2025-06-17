@@ -26,6 +26,7 @@ Route::group([
     Route::get('getTestmonialsData', 'HomeController@getTestmonialsData');
     Route::get('developers_list', 'HomeController@getDevelopers');
     Route::get('communities_list', 'HomeController@getCommunities');
+    Route::get('communities_list_api', 'HomeController@getCommunitiesList');
     Route::post('search', 'HomeController@search');
     Route::post('import-investors/status', 'HomeController@checkInvestorImportStatus');
     Route::post('import_investors', 'HomeController@importInvestors');
