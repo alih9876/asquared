@@ -873,8 +873,9 @@ class FlexHomeController extends PublicController
             // $Listing->addChild('title', $property->title);
 
             // $Listing->addChild('reference_number', $property->id);
-
-            if ($property->living_type == 'residential' && $property->purpose ==  'Rent')
+            $Listing->addChild('reference_number', $property->Property_Ref_No);
+            $Listing->addChild('permit_number', $property->permit_number);
+             if ($property->living_type == 'residential' && $property->purpose ==  'Rent')
                 $offering_type = 'RR';
             else if ($property->living_type == 'commercial' && $property->purpose ==  'Rent')
                 $offering_type = 'CR';
@@ -888,6 +889,8 @@ class FlexHomeController extends PublicController
             if (empty($offering_type))
                 continue;
             $Listing->addChild('offering_type', $offering_type);
+
+
             $Listing->addChild('property_type', $property->category->short_code);
             /*$Listing->addChild('Unit_Model', $property->Unit_Model);
             $Listing->addChild('Primary_View', $property->Primary_View);*/
@@ -968,7 +971,7 @@ class FlexHomeController extends PublicController
         }
         $Listing->addChild('price', $property->price);
             // $Listing->addChild('Frequency', $property->Frequency);
-        $Listing->addChild('reference_number', $property->Property_Ref_No);
+    
         /*$Listing->addChild('No_of_Rooms', $property->No_of_Rooms);*/
         $Listing->addChild('geopoints', $property->long . ',' . $property->lat);
             /*$Listing->addChild('unit_measure', 'Sq.Ft.');
@@ -1002,7 +1005,7 @@ class FlexHomeController extends PublicController
             else if ($property->price_on_application == 0 || empty($property->price_on_application))
                 $Listing->addChild('price_on_application', 'no');
             /*$Listing->addChild('off_plan', $property->off_plan);*/
-            $Listing->addChild('permit_number', $property->permit_number);
+       
             $Listing->addChild('floor', $property->number_floor);
             if (empty($property->completion_status))
                 $Listing->addChild('completion_status', 'completed');
@@ -1678,6 +1681,428 @@ class FlexHomeController extends PublicController
         $categoriess = DB::table('re_categories')->get();
 
         return Theme::scope('properties', compact('properties', 'categories', 'categoriess', 'features', 'result_cats', 'master_locations', 'master_projects'))->render();
+    }
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+     public function getProjectsFeed(
+        Request $request,
+        ProjectInterface $projectRepository,
+        CategoryInterface $categoryRepository,
+        BaseHttpResponse $response
+    ) {
+        SeoHelper::setTitle(__('Projects'));
+        
+        // $filters = [
+        //     'keyword'     => $request->input('k'),
+        //     'type'     => $request->input('type'),
+        //     'purpose'     => $request->input('purpose'),
+        //     'property_type'     => $request->input('property_type'),
+        //     'rent_cycle'     => $request->input('rent_cycle'),
+        //     'rent_cycle'     => $request->input('rent_cycle'),
+        //     'bedroom'     => $request->input('bedroom'),
+        //     'bathroom'    => $request->input('bathroom'),
+        //     'floor'       => $request->input('floor'),
+        //     'min_price'   => $request->input('min_price'),
+        //     'max_price'   => $request->input('max_price'),
+        //     'min_area'   => $request->input('min_area'),
+        //     'max_area'   => $request->input('max_area'),
+        //     'min_bed'   => $request->input('min_bed'),
+        //     'max_bed'   => $request->input('max_bed'),
+        //     'project'     => $request->input('project'),
+        //     'sort'     => $request->input('sort'),
+        //     'category_id' => $request->input('category_id'),
+        //     'city'        => $request->input('city'),
+        // ];
+
+        $params = [
+            'paginate' => [
+                /*'per_page'      => theme_option('number_of_properties_per_page', 12),*/
+                'current_paged' => $request->input('page', 1),
+            ],
+            'order_by' => ['re_projects.price_from' => 'ASC'],
+        ];
+
+        /*$properties = $propertyRepository->getProperties($filters, $params, false);
+        $result_cats = $properties['cats'];
+        $properties = $properties['props'];*/
+        $properties = Project::where('xml_feed', 1)
+        ->where('status', 'selling')->get();
+        
+        $dt = Carbon::now();
+        // Property Finder XML Generate
+        $xmlns = "<?xml version=\"1.0\" encoding=\"UTF-8\"?>";
+        // $xml = new \SimpleXMLElement($xmlns."\n".);
+        $xml = new \SimpleXMLElement('<?xml version="1.0" encoding="UTF-8"?>'
+            . '<list last_update="' . $dt->toDateTimeString() . '" listing_count="' . $properties->count() . '"></list>');
+        $Listings = array();
+        foreach ($properties as $property) {
+            // if($property->moderation_status == 'pending')
+            // continue;
+            $Listing = $xml->addChild('property');
+
+            $Listing->addAttribute('last_update', Carbon::parse($property->updated_at)->toDateTimeString());
+            if (empty($property->project_ref_number))
+                continue;
+            $Listing->addChild('reference_number', $property->project_ref_number);
+            if (empty($property->permit_number))
+                continue;
+            $Listing->addChild('permit_number', $property->permit_number);
+
+            $offering_type = 'RS';
+            // if ($property->living_type == 'residential' && $property->purpose ==  'Rent')
+            //     $offering_type = 'RR';
+            // else if ($property->living_type == 'commercial' && $property->purpose ==  'Rent')
+            //     $offering_type = 'CR';
+            // elseif ($property->living_type == 'residential' && $property->purpose ==  'Sale')
+            //     $offering_type = 'RS';
+            // else if ($property->living_type == 'commercial' && $property->purpose ==  'Sale')
+            //     $offering_type = 'CS';
+            /*if($property->category->name == 'Land' && $property->purpose == 'Sale'){
+                $offering_type = 'LS';
+            }*/
+            if (empty($offering_type))
+                continue;
+            $Listing->addChild('offering_type', $offering_type);
+
+            if (empty($property->category))
+                continue;
+            $Listing->addChild('property_type', $property->category->short_code);
+            if ($property->price_on_application == 1)
+                $Listing->addChild('price_on_application', 'yes');
+            else if ($property->price_on_application == 0 || empty($property->price_on_application))
+                $Listing->addChild('price_on_application', 'no');
+
+            $Listing->addChild('price', $property->price_from);
+            if ($property->service_charges == 1){
+               $Listing->addChild('service_charge', $property->service_charges);
+            }
+            if ($property->Cheques){
+                $Listing->addChild('cheques', $property->Cheques);
+            }
+            if ($property->dubaiLocation){
+                $Listing->addChild('city', $property->dubaiLocation->city);
+            }
+            else{
+                $Listing->addChild('city', $property->city->name);
+            }
+
+            if ($property->dubaiLocation){
+                $Listing->addChild('community', $property->dubaiLocation->community);
+            }
+            else{
+                $Listing->addChild('community', $property->Community);
+            }
+           
+
+            try{
+                if ($property->dubaiLocation){
+                    $Listing->addChild('sub_community', htmlspecialchars($property->dubaiLocation->subcommunity));
+                }
+                else{
+                    $Listing->addChild('sub_community', htmlspecialchars($property->subcommunity));
+                }
+            
+            }catch(Exception $e){
+                echo 'experience';exit;
+            }
+            $Listing->addChild('property_name', htmlspecialchars($property->name));
+            $Listing->addChild('project_name', htmlspecialchars($property->name));
+            $Listing->addChild('title_en', htmlspecialchars($property->name));
+            if(empty($property->content)){
+                continue;
+            }
+            $content = $Listing->addChild('description_en');
+            if ($content !== NULL) {
+                $child_node = dom_import_simplexml($content);
+                $child_owner = $child_node->ownerDocument;
+                $description = str_replace("<br />
+                    &bull;", "&bull;", $property->content);
+                // $description = str_replace("<br />", "", $property->description);
+                $dess = $child_owner->createCDATASection($description);
+                // dd($dess);
+                $child_node->appendChild($dess);
+            }
+
+            $amenities = array();
+            foreach ($property->features as $feature) {
+                if (!empty($feature->short_code))
+                    $amenities[] = $feature->short_code;
+            }
+            if (!empty($amenities)) {
+                $amenities = implode(",", $amenities);
+                $Listing->addChild('private_amenities', $amenities);
+            }
+            // $Listing->addChild('plot_size', $property->square);
+            if(empty($property->area_from)){
+                continue;
+            }
+            $Listing->addChild('size', $property->area_from);
+
+            if(empty($property->number_bedroom)){
+                continue;
+            }
+            if ($property->number_bedroom == 'ST' || $property->number_bedroom == '0')
+                $Listing->addChild('bedroom', 'studio');
+            else
+                $Listing->addChild('bedroom', $property->number_bedroom);
+
+            $Listing->addChild('bathroom', $property->number_bathroom);
+
+                $agent = $Listing->addChild('agent');
+                if (!empty($property->agent->abdullah_team) && $property->agent->abdullah_team == 1) {
+                    $agent_profile = Agent::where('id', 10)->first();
+                    if (!empty($agent_profile)) {
+                        $agent->addChild('id', $agent_profile->id);
+                        $agent->addChild('name', $agent_profile->name);
+                        $agent->addChild('phone', $agent_profile->phone);
+                        $agent->addChild('email', $agent_profile->email);
+                        $agent->addChild('license_no', $agent_profile->rera_permit);
+                        $agent->addChild('info', $property->agent->title);
+                        $agent->addChild('photo', get_object_image($agent_profile->profile_image));
+                    }
+                } else if (!empty($property->agent->rera_permit)) {
+                    $agent->addChild('id', $property->agent->id);
+                    $agent->addChild('name', $property->agent->name);
+                    $agent->addChild('phone', $property->agent->phone);
+                    $agent->addChild('email', $property->agent->email);
+                    $agent->addChild('license_no', $agent->rera_permit);
+                    $agent->addChild('info', $property->agent->title);
+                    $agent->addChild('photo', get_object_image($property->agent->profile_image));
+                } else {
+                    $agent_profile = Agent::where('id', 3)->first();
+                    if (!empty($agent_profile)) {
+                        $agent->addChild('id', $agent_profile->id);
+                        $agent->addChild('name', $agent_profile->name);
+                        $agent->addChild('phone', $agent_profile->phone);
+                        $agent->addChild('email', $agent_profile->email);
+                        $agent->addChild('license_no', $agent_profile->rera_permit);
+                        $agent->addChild('info', $property->agent->title);
+                        $agent->addChild('photo', get_object_image($agent_profile->profile_image));
+                    }
+                }
+
+                $Listing->addChild('floor', $property->number_floor);
+                // $Listing->addChild('parking', $property->Parking);
+
+                $images = $Listing->addChild('photo');
+                if (!empty($property->images)) {
+                    foreach ($property->images as $image) {
+                        $img = $images->addChild('url', get_object_image($image));
+                        $img->addAttribute("last_updated", Carbon::parse($property->updated_at)->toDateTimeString());
+                        // $img->addAttribute('watermark', 'yes');
+                    }
+                }
+                $Listing->addChild('geopoints', $property->long . ',' . $property->lat);
+       
+
+         
+       
+            if ($property->investor){
+                $Listing->addChild('developer', $property->investor->name);
+            }
+          
+    
+            $Listing->addChild('completion_status', 'off_plan');
+            // if (empty($property->completion_status))
+            //     $Listing->addChild('completion_status', 'completed');
+            // else if ($property->completion_status == 'completed_property')
+            //     $Listing->addChild('completion_status', 'completed');
+            // else if ($property->completion_status == 'off_plan' || $property->completion_status == 'offPlan')
+            //     $Listing->addChild('completion_status', 'off_plan');
+
+
+        }
+        // $xml->asXML('php://output');
+
+        $dom = dom_import_simplexml($xml)->ownerDocument;
+        $dom->formatOutput = true;
+        $dom->save('feed/project_pf_feed.xml');
+        echo "Property Finder XML Generated Successfully For Projects\n";
+        // exit;
+
+        $properties = Project::where('bayut_feed', 1)->where('status', 'selling')->get();
+        $xml = new \SimpleXMLElement('<Properties />');
+        $Listings = array();
+    foreach ($properties as $property) {
+            // if($property->moderation_status == 'pending')
+            // continue;
+            $Listing = $xml->addChild('Property');
+            if (empty($property->project_ref_number))
+                continue;
+            $Listing->addChild('Property_Ref_No', $property->project_ref_number);
+            if (empty($property->permit_number))
+                continue;
+            $Listing->addChild('Permit_Number', $property->permit_number);
+
+            // $offering_type = null;
+            // // if ($property->living_type == 'residential' && $property->purpose ==  'Rent')
+            // //     $offering_type = 'RR';
+            // // else if ($property->living_type == 'commercial' && $property->purpose ==  'Rent')
+            // //     $offering_type = 'CR';
+            // // elseif ($property->living_type == 'residential' && $property->purpose ==  'Sale')
+            // //     $offering_type = 'RS';
+            // // else if ($property->living_type == 'commercial' && $property->purpose ==  'Sale')
+            // //     $offering_type = 'CS';
+            // /*if($property->category->name == 'Land' && $property->purpose == 'Sale'){
+            //     $offering_type = 'LS';
+            // }*/
+            // if (empty($offering_type))
+            //     continue;
+            // $Listing->addChild('offering_type', $offering_type);
+
+            if (empty($property->category))
+                continue;
+            $Listing->addChild('Property_Type', $property->category->short_code);
+         
+
+            if($property->is_deleted){
+                $Listing->addChild('Property_Status', 'deleted');
+            }
+            else{
+                $Listing->addChild('Property_Status', 'live');
+            }
+            $Listing->addChild('Property_purpose', 'Buy');
+            $Listing->addChild('Price', $property->price_from);
+    
+            if ($property->dubaiLocation){
+                $Listing->addChild('City', $property->dubaiLocation->city);
+            }
+            else{
+                $Listing->addChild('City', $property->city->name);
+            }
+
+            if ($property->dubaiLocation){
+                $Listing->addChild('Locality', $property->dubaiLocation->community);
+            }
+            else{
+                $Listing->addChild('Locality', $property->Community);
+            }
+           
+
+            try{
+                if ($property->dubaiLocation){
+                    $Listing->addChild('Sub_Locality', htmlspecialchars($property->dubaiLocation->subcommunity));
+                }
+                else{
+                    $Listing->addChild('Sub_Locality', htmlspecialchars($property->subcommunity));
+                }
+            
+            }catch(Exception $e){
+                echo 'experience';exit;
+            }
+         
+            $Listing->addChild('Property_Title', htmlspecialchars($property->name));
+            if(empty($property->content)){
+                continue;
+            }
+            $content = $Listing->addChild('Property_Description');
+            if ($content !== NULL) {
+                $child_node = dom_import_simplexml($content);
+                $child_owner = $child_node->ownerDocument;
+                $description = str_replace("<br />
+                    &bull;", "&bull;", $property->content);
+                // $description = str_replace("<br />", "", $property->description);
+                $dess = $child_owner->createCDATASection($description);
+                // dd($dess);
+                $child_node->appendChild($dess);
+            }
+
+            $amenities = array();
+            $feature = $Listing->addChild('Features');
+            foreach ($property->features as $feature) {
+                if (!empty($feature->short_code))
+                    $feature->addChild('Feature', $feature->name);
+            }
+         
+            if($property->completion_status == 'off_plan' || $property->completion_status == 'Offplan'){
+                $Listing->addChild('Off_plan', 'yes');
+                $Listing->addChild('offplanDetails_saleType', 'New');  //New     OR   // Resale
+                $Listing->addChild('offplanDetails_dldWaiver', $property->dld_waiver);
+                // $Listing->addChild('offplanDetails_originalPrice', $property->price_from);  //Only For Resale
+                // $Listing->addChild('offplanDetails_amountPaid', $property->price_from);  //Only For Resale
+            }
+            else{
+                $Listing->addChild('Off_plan', 'no');
+            }
+
+            $portal = $Listing->addChild('Portals');
+            $portal->addChild('Portal', 'Bayut');
+            $portal->addChild('Portal', 'Dubizzle');
+
+            $Listing->addChild('Last_Updated', Carbon::parse($property->updated_at)->toDateTimeString());
+
+            if(empty($property->area_from)){
+                continue;
+            }
+            $Listing->addChild('Property_Size', $property->area_from);
+            $Listing->addChild('Property_Size_Unit', 'SQFT');
+            $Listing->addChild('plotArea', $property->area_from);
+            $Listing->addChild('Furnished', 'No');
+
+            if(empty($property->number_bedroom)){
+                continue;
+            }
+            if ($property->number_bedroom == 'ST' || $property->number_bedroom == '0')
+                $Listing->addChild('Bedrooms', 'studio');
+            else
+                $Listing->addChild('Bedrooms', $property->number_bedroom);
+
+            $Listing->addChild('Bathrooms', $property->number_bathroom);
+
+                if (!empty($property->agent->abdullah_team) && $property->agent->abdullah_team == 1) {
+                    $agent_profile = Agent::where('id', 10)->first();
+                    if (!empty($agent_profile)) {
+                        $Listing->addChild('Listing_Agent', $agent_profile->name);
+                        $Listing->addChild('Listing_Agent_Phone', $agent_profile->phone);
+                        $Listing->addChild('Listing_Agent_Email', $agent_profile->email);
+                    }
+                } 
+                else if (!empty($property->agent->rera_permit)) {
+                        $Listing->addChild('Listing_Agent', $property->agent->name);
+                        $Listing->addChild('Listing_Agent_Phone', $property->agent->phone);
+                        $Listing->addChild('Listing_Agent_Email', $property->agent->email);
+                } else {
+                    $agent_profile = Agent::where('id', 3)->first();
+                    if (!empty($agent_profile)) {
+                        $Listing->addChild('Listing_Agent', $agent_profile->name);
+                        $Listing->addChild('Listing_Agent_Phone', $agent_profile->phone);
+                        $Listing->addChild('Listing_Agent_Email', $agent_profile->email);
+                    }
+                }
+
+
+                $images = $Listing->addChild('Images');
+                if (!empty($property->images)) {
+                    foreach ($property->images as $image) {
+                        $img = $images->addChild('Image', get_object_image($image));
+                    }
+                }
+           
+
+        }
+        // $xml->asXML('php://output');
+
+        $dom = dom_import_simplexml($xml)->ownerDocument;
+        $dom->formatOutput = true;
+        $dom->save('feed/project_bayut_feed.xml');
+        echo "Byut XML Generated Successfully\n";
+
+
+
+
+
     }
 
     /**

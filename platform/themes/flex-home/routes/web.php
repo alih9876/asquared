@@ -46,6 +46,7 @@ Route::group(['namespace' => 'Theme\FlexHome\Http\Controllers', 'middleware' => 
         Route::get('properties', 'FlexHomeController@getProperties')->name('public.properties');
 
         Route::get('properties/feed', 'FlexHomeController@getPropertiesFeed')->name('public.properties_feed');
+        Route::get('projects/feeds', 'FlexHomeController@getProjectsFeed')->name('public.projects_feed');
         Route::get('properties/{slug}', 'FlexHomeController@getProperty')->name('public.property');
         Route::get('contact', 'FlexHomeController@contact')->name('public.contact');
         Route::get('careers', 'FlexHomeController@careers')->name('public.careers');
