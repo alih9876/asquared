@@ -100,6 +100,20 @@ Route::group(['namespace' => 'Botble\RealEstate\Http\Controllers', 'middleware' 
         });
 
 
+
+
+        Route::group(['prefix' => 'project_sites', 'as' => 'project_site.'], function () {
+            Route::resource('', 'ProjectSiteController')->parameters(['' => 'project_site']);
+
+            Route::delete('items/destroy', [
+                'as'         => 'deletes',
+                'uses'       => 'ProjectSiteController@deletes',
+                'permission' => 'project_site.destroy',
+            ]);
+        });
+
+
+
         Route::group(['prefix' => 'consults', 'as' => 'consult.'], function () {
             Route::resource('', 'ConsultController')->parameters(['' => 'consult'])->except(['create', 'store']);
             Route::delete('items/destroy', [

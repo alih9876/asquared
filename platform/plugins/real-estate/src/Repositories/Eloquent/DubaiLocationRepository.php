@@ -15,7 +15,7 @@ class DubaiLocationRepository extends RepositoriesAbstract implements DubaiLocat
      * {@inheritdoc}
      */
     public function getDubaiLocations($filters = [], $params = [])
-    {
+{
         $filters = array_merge([
             'keyword'   => null,
             'is_featured'     => 0,
@@ -249,7 +249,7 @@ class DubaiLocationRepository extends RepositoriesAbstract implements DubaiLocat
         // dd($this->model);
 
             return $this->advancedGet($params);
-        }
+}
 
     /**
      * {@inheritdoc}

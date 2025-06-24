@@ -116,6 +116,12 @@ class Project extends BaseModel
     }
 
 
+     public function projectSites(): HasMany
+    {
+        return $this->hasMany(ProjectSite::class, 'project_id');
+    }
+
+    
     public function dubaiLocation()
     {
         return $this->belongsTo(DubaiLocations::class);
