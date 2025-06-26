@@ -54,6 +54,7 @@ use Botble\RealEstate\Models\Property;
 use Botble\RealEstate\Models\Project;
 use Botble\RealEstate\Models\Testimonial;
 use Botble\RealEstate\Models\Investor;
+use Botble\RealEstate\Models\Template;
 use Botble\Page\Models\Page;
 use Botble\Slug\Models\Slug;
 use Botble\Base\Models\MetaBox;
@@ -63,6 +64,7 @@ use Botble\RealEstate\Models\DubaiLocations;
 use Botble\RealEstate\Models\Category;
 use Botble\RealEstate\Models\Agent;
 use Botble\RealEstate\Models\Feature;
+use Botble\RealEstate\Models\ProjectSite;
 use Session;
 use Theme;
 use Botble\RealEstate\Repositories\Interfaces\CategoryInterface;
@@ -1803,6 +1805,52 @@ class HomeController extends Controller
 
 
 
+         public function getTemplates(Request $request, BaseHttpResponse $response)
+    {
+        $result_array = array();
+        $getAllTemplates = Template::orderBy('id','DESC')->get();
+        if(!$getAllTemplates->isEmpty()){
+            foreach ($getAllTemplates as $key => $template) {
+                $result_array[] = [
+                    'id' => $template->id,
+                    'name' => $template->name,
+                ];
+            }
+        }
+          return $response
+        ->setData($result_array)
+        // ->setError()
+        // ->setMessage($ex->getMessage())
+          // ->setMessage('Results Retrieved')
+        ->toApiResponse();
+    }
+
+
+
+
+          public function getProjectSites(Request $request, BaseHttpResponse $response)
+    {
+        $result_array = array();
+        $getAllProjectSites = ProjectSite::orderBy('id','DESC')->get();
+        if(!$getAllProjectSites->isEmpty()){
+            foreach ($getAllProjectSites as $key => $site) {
+                $result_array[] = [
+                    'id' => $site->id,
+                    'project_id' => $site->project_id,
+                    'template_id' => $site->template_id,
+                    'site_url' => $site->site_url,
+                ];
+            }
+        }
+          return $response
+        ->setData($result_array)
+        // ->setError()
+        // ->setMessage($ex->getMessage())
+          // ->setMessage('Results Retrieved')
+        ->toApiResponse();
+    }
+
+
 
        public function getProjects(Request $request, BaseHttpResponse $response)
     {
@@ -2346,8 +2394,7 @@ class HomeController extends Controller
 
 
 
-
-      public function getProjectDetail(BaseHttpResponse $response , $project_slug)
+         public function getProjectDetail(BaseHttpResponse $response , $project_slug)
     {
    
      
@@ -2718,6 +2765,403 @@ class HomeController extends Controller
             // ->setError()
             // ->setMessage($ex->getMessage())
               ->setMessage('Results Retrieved')
+            ->toApiResponse();
+        }
+        else{
+            return $response
+            // ->setData($result_array)
+            ->setError()
+            // ->setMessage($ex->getMessage())
+            ->setMessage('Invalid Property ID. Does not exists')
+            ->toApiResponse();
+        }
+    
+    }
+
+
+
+
+
+      public function getProjectSiteDetail(BaseHttpResponse $response , $project_slug)
+    {
+   
+     
+        $result_array = array();
+        $projectRepository = app(ProjectInterface::class);
+     
+
+        // $property = $propertyRepository->getProperty($property_id);
+        $slugRepository = app(SlugInterface::class);
+        $slug = $slugRepository->getFirstBy(['slugs.key' => $project_slug, 'prefix' => SlugHelper::getPrefix(Project::class)]);
+        if (!$slug) {
+            abort(404);
+        }
+   
+    
+        // $project = $projectRepository->getProject($slug->reference_id, ['features', 'project', 'currency', 'author', 'category']);
+        $property = Project::with(['features', 'property', 'currency', 'category'])
+        ->findOrFail($slug->reference_id);
+        if (!$property) {
+            abort(404);
+        }
+      
+        if($property){
+            $multiImages = array();
+            $propertyFloorPlans = array();
+            $propertyBrochures = array();
+            $propImages = $property->images;
+            $propFloorPlans = $property->floor_plan;
+            $propBrouchers = $property->brochure;
+            if(!empty($propImages)){
+                // Map relative paths to asset URLs
+                $multiImages = array_map(function ($relativePath) {
+                    // return asset('storage/' . $relativePath);
+                    return get_image_url($relativePath);
+                }, $propImages);
+            }
+            if(!empty($propFloorPlans)){
+                // Map relative paths to asset URLs
+                $propertyFloorPlans = array_map(function ($relativePath2) {
+                    // return asset('storage/' . $relativePath2);
+                    return get_image_url($relativePath2);
+                }, $propFloorPlans);
+            }
+            if(!empty($propBrouchers)){
+                // Map relative paths to asset URLs
+                $propertyBrochures = array_map(function ($relativePath3) {
+                    // return asset('storage/' . $relativePath3);
+                     return get_image_url($relativePath3);
+                }, $propBrouchers);
+            }
+           if($property->category){
+             $projectCategory= $property->category;
+             $projectType = $projectCategory->name;
+           }
+           else{
+            $projectType = null;
+           }
+
+           if($property->images){
+                // $projectDefaultImage = asset('storage/' . $property->default_image);
+                $projectDefaultImage = get_image_url($property->image);
+           }
+           else{
+                $projectDefaultImage = null;
+           }
+
+
+            if($property->qr_code){
+            // $propertyQRCode = asset('storage/' . $property->qr_code);
+               $propertyQRCode = get_image_url($property->qr_code);
+            }
+            else{
+                 $propertyQRCode = null;
+            }
+
+            if($property->agent){
+                $propertyAgent = $property->agent;
+                $agentName = $propertyAgent->name;
+                $agentImage = get_image_url($propertyAgent->profile_image);
+                $agentPhone = $propertyAgent->phone;
+                $agentEmail = $propertyAgent->email;
+                $agentWhatsApp = $agentPhone;
+            }
+            else{
+                $agentPhone = null;
+                $agentName = null;
+                $agentImage = null;
+                $agentEmail = null;
+                $agentWhatsApp = null;
+            }
+
+            $propertyFeatureIds =  array();
+            $propertyAmenties =  array();
+            // $propertyFeatures = DB::table('re_property_features')
+            // ->where('property_id', $property->id)
+            // ->get();
+               $propertyFeatures = DB::table('re_project_features')
+            ->where('project_id', $property->id)
+            ->get();
+            if(!$propertyFeatures->isEmpty()){
+                foreach ($propertyFeatures as $key => $propFeature) {
+                    $propertyFeatureIds[] = $propFeature->feature_id;
+                }
+            }
+            $getPropFeatures = Feature::whereIn('id',$propertyFeatureIds)->where('status','published')->get();
+            if(!$getPropFeatures->isEmpty()){
+                foreach ($getPropFeatures as $key => $valueProp) {
+                    $propertyAmenties[] = [
+                        'name' => $valueProp->name,
+                        'icon' => get_object_image(json_decode($valueProp->icon)),
+                        // 'icon' =>  Theme::asset()->url('images/'.str_replace("\"","", $valueProp->icon)),
+                       
+                    ];
+                }
+            }
+            $faqRaw = $property->faqs;
+            $faqFormatted = [];
+             // Parse the FAQ JSON
+             if ($faqRaw) {
+                $pairs = explode('$', $faqRaw);
+                foreach ($pairs as $pair) {
+                    [$question, $answer] = explode(':', $pair, 2); // limit to 2 in case answer has ":"
+                    $faqFormatted[] = [
+                        'question' => trim($question),
+                        'answer' => trim($answer),
+                    ];
+                }
+            }
+        
+
+             // Parse Floor Plan Details
+            $floorPlanDetails = [];
+            if ($property->floor_plan_details) {
+                $floorPlanDetails = json_decode($property->floor_plan_details, true); // convert to array
+            }
+
+
+
+
+            if($property->dubaiLocation){
+                $getDubaiLocation = $property->dubaiLocation;
+                $dubaiLocation=$getDubaiLocation->city;
+            }
+            else{
+                $dubaiLocation= $property->location;
+            }
+
+            $brochureLink = null;
+            $propBrouchers = $property->brochure;
+            if(!empty($propBrouchers)){
+                // Map relative paths to asset URLs
+                $propertyBrochures = array_map(function ($relativePath3) {
+                    // return asset('storage/' . $relativePath3);
+                     return get_image_url($relativePath3);
+                }, $propBrouchers);
+            }
+            if(isset($propertyBrochures[0])){
+                $brochureLink = $propertyBrochures[0];
+            }
+            
+            $investorProj = Investor::where('id',$property->investor_id)
+                ->whereNotNull('banner_image')->whereNotNull('description')
+                ->whereHas('slug', function ($query) {
+                    $query->where('reference_type', 'Botble\RealEstate\Models\Investor')
+                          ->where('prefix', 'investors');
+                })
+                ->withCount([
+                'projects as total_projects_count' => function ($query) {
+                    $query->where('status', 'selling'); // Only count projects with status = 1
+                }])
+            ->first();
+       
+
+
+               $communityProj = DubaiLocations::where('id',$property->dubai_location_id)
+                ->whereNotNull('content')
+                ->whereNotNull('banner_image')
+                ->whereHas('slug', function ($query) {
+                    $query->where('reference_type', 'Botble\RealEstate\Models\DubaiLocations')
+                          ->where('prefix', 'communities');
+                })
+              ->withCount([
+            'projects as total_projects_count' => function ($query) {
+                $query->where('status', 'selling'); // Only count projects with status = 1
+            }])
+            ->first();
+
+
+            if ($communityProj) {
+                $slugDev = $slugRepository->getFirstBy(['slugs.reference_id' => $property->dubai_location_id, 'prefix' => 'communities']);
+                if($slugDev){
+                    $devSlug2 = $slugDev->key;
+                }
+                else{
+                    $devSlug2 = null;
+                }
+                $communityName = $communityProj->community;
+                
+                if($communityProj->banner_image){
+                    $CommunityImage = get_image_url($communityProj->banner_image);
+                }
+                else{
+                    $CommunityImage = get_image_url('community_image2.jpeg');  
+                }
+                $communityDetails = [
+                    'id' => $communityProj->id,
+                    'name' =>  $communityName,
+                    'logo' => $CommunityImage,
+                    'slug' => $devSlug2,
+                    'total_projects' => $communityProj->total_projects_count,
+                ];
+            }
+            else{
+                $communityDetails = [];
+            }
+
+
+
+
+
+            if ($investorProj) {
+                $slugDev = $slugRepository->getFirstBy(['slugs.reference_id' => $property->investor_id, 'prefix' => 'investors']);
+                if($slugDev){
+                    $devSlug = $slugDev->key;
+                }
+                else{
+                    $devSlug = null;
+                }
+                $developerName = $investorProj->name;
+                $devLogo4 = $investorProj->developer_logo;
+                $DefaultImage4 = asset('storage/' .$devLogo4);
+                $logo4 = str_replace(['\\"', '"'], '', $DefaultImage4);
+                $logo4 = str_replace(['\\"', '\\\\', '\\'], '', $logo4);
+                $logoDev4 = preg_replace('/(developer-logos-\d+)([a-zA-Z0-9\-]+\.(png|jpg|jpeg|gif))/', '$1/$2', $logo4);
+    
+                $developerDetails = [
+                    'id' => $investorProj->id,
+                    'name' => $developerName,
+                    'slug' => $devSlug,
+                    'logo' => $logoDev4,
+                    'is_featured' => $investorProj->is_featured,
+                    'status' => $investorProj->status,
+                    'total_projects' => $investorProj->total_projects_count,
+                    'description' => $investorProj->description,
+                ];
+            }
+            else{
+                $developerName = '';
+                $developerDetails = [];
+            }
+          
+
+            $metaTitle = $property->name. ' By ' .$developerName. ' at ' .$dubaiLocation;
+          
+            
+            $result_array = [
+                'meta_title' => $metaTitle,
+                'id' => $property->id,
+                'name' => $property->name,
+                'location' => $dubaiLocation,
+                'images' => $multiImages,
+                // 'project_id' => $property->project_id,
+                'number_bedroom' => $property->number_bedroom,
+                'number_bathroom' => $property->number_bathroom,
+                'number_floor' => $property->number_floor,
+                'bedroom_option' => $property->bedroom_option,
+                // 'square' => $property->square,
+                'area_from' => $property->area_from,
+                'area_to' => $property->area_to,
+                'price_from' => $property->price_from,
+                'price_to' => $property->price_to,
+                // 'price_unit' => $property->price_unit,
+                'is_featured' => $property->is_featured,
+                'status' => $property->status,
+                'created_at' => $property->created_at,
+                'updated_at' => $property->updated_at,
+                // 'type' => $property->type,
+                'description' => $property->content,
+                'currency_id' => $property->currency_id,
+                'city_id' => $property->city_id,
+                // 'period' => $property->period,
+                'author_id' => $property->author_id,
+                'author_type' => $property->author_type,
+                'category_id' => $property->category_id,
+                'property_type' => $projectType,
+                // 'moderation_status' => $property->moderation_status,
+                // 'expire_date' => $property->expire_date,
+                // 'auto_renew' => $property->auto_renew,
+                // 'never_expired' => $property->never_expired,
+                'agent_id' => $property->agent_id,
+                // 'ad_type' => $property->ad_type,
+                // 'Unit_Type' => $property->Unit_Type,
+                // 'Unit_Model' => $property->Unit_Model,
+                // 'Primary_View' => $property->Primary_View,
+                // 'Unit_Builtup_Area' => $property->Unit_Builtup_Area,
+                // 'Community' => $property->community,
+                // 'Exclusive' => $property->Exclusive,
+                // 'Cheques' => $property->Cheques,
+                // 'Property_Name' => $property->Property_Name,
+                // 'Property_Ref_No' => $property->Property_Ref_No,
+                // 'Unit_Ref_No' => $property->Unit_Ref_No,
+                // 'No_of_Rooms' => $property->No_of_Rooms,
+                'long' => $property->long,
+                'lat' => $property->lat,
+                // 'title' => $property->title,
+                // 'purpose' => $property->purpose,
+                'completion_status' => $property->completion_status,
+                // 'viewings' => $property->viewings,
+                // 'rent_cycle' => $property->rent_cycle,
+                // 'developer_logo' => $property->developer_logo,
+                // 'company' => $property->company,
+                // 'Parking' => $property->Parking,
+                // 'price_on_application' => $property->price_on_application,
+                // 'permit_number' => $property->permit_number,
+                'xml_feed' => $property->xml_feed,
+                // 'subcommunity' => $property->subcommunity,
+                // 'location_id' => $property->location_id,
+                'dubai_location_id' => $property->dubai_location_id,
+                // 'living_type' => $property->living_type,
+                // 'dewa_number' => $property->dewa_number,
+                // 'furnish_type' => $property->furnish_type,
+                'service_charges' => $property->service_charges,
+                'default_image' => $projectDefaultImage,
+                // 'unit_number' => $property->unit_number,
+                // 'notes' => $property->notes,
+                'generic_feed' => $property->generic_feed,
+                // 'bayut_feed' => $property->bayut_feed,
+                // 'dubizzle_feed' => $property->dubizzle_feed,
+                'content_bayut' => $property->content_bayut,
+                'content_dubizzle' => $property->content_dubizzle,
+                // 'show_home' => $property->show_home,
+                'video' => $property->video,
+            
+                // 'milestone_payments' => $property->milestone_payments,
+                // 'milestones_due' => $property->milestones_due,
+                // 'milestones' => $property->milestones,
+                'installment_details' => $property->installment_details,
+                'installments' => $property->installments,
+                // 'dld_waiver' => $property->dld_waiver,
+              
+                // 'per_sqft' => $property->per_sqft,
+                // 'service_fee_waiver' => $property->service_fee_waiver,
+                'completion_date' => $property->date_finish,
+                'payment_plans' => $property->payment_plan,
+              
+                // 'starting_price' => $property->starting_price,
+             
+                // 'availability' => $property->availability,
+                // 'is_deleted' => $property->is_deleted,
+                'is_dubai' => $property->is_dubai,
+                'qr_code' => $propertyQRCode,
+                'agent_name' => $agentName,
+                'agent_image' => $agentImage,
+                'agent_phone' => $agentPhone,
+                'agent_email' => $agentEmail,
+                'agent_whatsapp' => $agentWhatsApp,
+                'floor_plans' => $propertyFloorPlans,
+                'floor_plan_details' => $floorPlanDetails,
+                'broucher_link' => $brochureLink,
+                'developer_detail' => $developerDetails,
+                'community_detail' => $communityDetails,
+                'amenities' => $propertyAmenties,
+                'faqs' => $faqFormatted,
+                'category' => $property->category,
+            ];
+           
+            $headerSection = array();
+            $headerSection = [
+                'img' => $projectDefaultImage,
+            ];
+            $result_array = [
+                'header_section' => $headerSection,
+            ];
+
+            return $response
+            ->setData($result_array)
+            // ->setError()
+            // ->setMessage($ex->getMessage())
+              ->setMessage('Result Retrieved')
             ->toApiResponse();
         }
         else{

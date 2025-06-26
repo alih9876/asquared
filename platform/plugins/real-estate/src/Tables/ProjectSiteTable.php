@@ -62,6 +62,10 @@ class ProjectSiteTable extends TableAbstract
                 // return $item->city;
             })
           
+            ->editColumn('checkbox', function ($item) {
+                return table_checkbox($item->id);
+            })
+
             ->editColumn('site_url', function ($item) {
                 return $item->site_url;
             })

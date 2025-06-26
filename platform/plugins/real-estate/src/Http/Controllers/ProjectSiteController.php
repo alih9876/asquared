@@ -10,12 +10,16 @@ use Botble\Base\Forms\FormBuilder;
 use Botble\Base\Http\Controllers\BaseController;
 use Botble\Base\Http\Responses\BaseHttpResponse;
 use Botble\RealEstate\Forms\ProjectForm;
+use Illuminate\Support\Str;
 use Botble\RealEstate\Http\Requests\ProjectRequest;
 use Botble\RealEstate\Forms\DubaiLocationForm;
 use Botble\RealEstate\Http\Requests\DubaiLocationRequest;
 use Botble\RealEstate\Forms\ProjectSiteForm;
 use Botble\RealEstate\Http\Requests\ProjectSiteRequest;
 use Botble\RealEstate\Repositories\Interfaces\FeatureInterface;
+use Botble\Slug\Models\Slug;
+use Illuminate\Support\Facades\File;
+use Illuminate\Support\Facades\Log;
 use Botble\RealEstate\Repositories\Interfaces\ProjectInterface;
 use Botble\RealEstate\Repositories\Interfaces\DubaiLocationInterface;
 use Botble\RealEstate\Repositories\Interfaces\ProjectSiteInterface;
@@ -23,9 +27,12 @@ use Botble\RealEstate\Repositories\Interfaces\ProjectSiteInterface;
 use Botble\RealEstate\Tables\DubaiLocationTable;
 use Botble\RealEstate\Tables\ProjectSiteTable;
 use Exception;
+use Symfony\Component\Process\Exception\ProcessFailedException;
+use Symfony\Component\Process\Process;
 use Illuminate\Http\JsonResponse;
-// use Botble\RealEstate\Models\Project;
+use Botble\RealEstate\Models\Project;
 use Botble\RealEstate\Models\ProjectSite;
+use Botble\RealEstate\Models\Template;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
 use Throwable;
@@ -77,23 +84,107 @@ class ProjectSiteController extends BaseController
         return $formBuilder->create(ProjectSiteForm::class)->renderForm();
     }
 
-    /**
+    /**   
      * @param DubaiLocationRequest $request
      * @param BaseHttpResponse $response
      * @return BaseHttpResponse
      */
-    public function store(DubaiLocationRequest $request, BaseHttpResponse $response)
+    public function store(ProjectSiteRequest $request, BaseHttpResponse $response)
     {
-        $request->merge(['banner_image' => json_encode($request->input('banner_image', null))]);
-
+      
+        $checkCase = ProjectSite::where('project_id',$request->input('project_id'))->where('template_id',$request->input('template_id'))->first();
     
-        $dubaiLocation = $this->dubaiLocationRepository->createOrUpdate($request->input());
+        if($checkCase){
+            return $response
+             ->setError()
+            ->setPreviousUrl(route('project_site.create'))
+            ->setNextUrl(route('project_site.create'))
+            ->setMessage(trans('Given Project Already Added For Current Template'));
+        }
+        //  1) Persist the DB record first so we have an ID
+        $site = ProjectSite::create([
+            'project_id'  => $request->input('project_id'),
+            'template_id' => $request->input('template_id'),
+            'site_url'    => $request->input('site_url'),      // e.g. "codirotech.com"
+            'launch_date' => $request->input('launch_date'),
+            'heading' => $request->input('heading'),
+            'sub_title' => $request->input('sub_title'),
+            'end_date'    => $request->input('end_date'),
+        ]);
+        // $site = ProjectSite::where('id',1)->first();
+    
+        $template = Template::findOrFail($site->template_id);
 
-        event(new CreatedContentEvent(DUBAI_LOCATION_MODULE_SCREEN_NAME, $request, $dubaiLocation));
+        // Compute the full path to the template’s root
+        $templateRoot = base_path("public/{$template->directory}");
+        $envFile = $templateRoot . '/.env';
 
+        // Get project
+        $project = Project::findOrFail($site->project_id);
+
+        // Get the project slug
+        $slug = Slug::where('reference_id',$project->id)->where('reference_type', 'Botble\RealEstate\Models\Project')->where('prefix','projects')->value('key');
+            
+        // Fallback to project ID if no slug found (optional)
+        $slug = $slug ?? $project->id;
+
+        $baseUrl = config('app.url') . '/api/project_site/'.$site->template_id.'/'. $slug;
+        $line    = "BASE_URL={$baseUrl}";
+
+        if (! File::exists($envFile)) {
+            File::put($envFile, $line . PHP_EOL);
+        } else {
+            $contents = File::get($envFile);
+            if (Str::contains($contents, 'BASE_URL=')) {
+                // replace existing
+                $contents = preg_replace(
+                    '/^BASE_URL=.*$/m',
+                    $line,
+                    $contents
+                );
+            } else {
+                 $contents .= PHP_EOL . $line . PHP_EOL;
+            }
+            File::put($envFile, $contents);
+        }
+
+        // 3) Run `npm run build` inside that folder
+         
+            try {
+            $process = Process::fromShellCommandline('npm run build', $templateRoot);
+            $process->setTimeout(300);
+            $process->run();
+
+            if (! $process->isSuccessful()) {
+                throw new ProcessFailedException($process);
+            }
+        } catch (\Throwable $e) {
+            Log::error("Template build failed: " . $e->getMessage());
+            return back()->withErrors([
+                'build' => 'Could not build template assets. Check logs.'
+            ]);
+        }
+
+
+        // 4) Copy the newly-built folder to the domain’s public_html
+        $buildDirName = $template->build_directory_name; // e.g. ".next" or "build" or "dist"
+        $source        = "{$templateRoot}/{$buildDirName}";
+        $destination   = public_path("domains/{$site->site_url}/public_html");
+
+
+        // ensure target exists (or clean old)
+        if (File::exists($destination)) {
+            File::deleteDirectory($destination);
+        }
+        // copy everything from source → destination
+        File::copyDirectory($source, $destination);
+
+
+     
+   
         return $response
-            ->setPreviousUrl(route('dubai_location.index'))
-            ->setNextUrl(route('dubai_location.edit', $dubaiLocation->id))
+            ->setPreviousUrl(route('project-site.index'))
+            ->setNextUrl(route('project-site.edit', $site->id))
             ->setMessage(trans('core/base::notices.create_success_message'));
     }
 

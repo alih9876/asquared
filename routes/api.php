@@ -45,6 +45,12 @@ Route::group([
     Route::get('update_communities_content', 'HomeController@updateCommunitiesContent');
     Route::get('delete_communities_slug', 'HomeController@deleteCommunitiesSlug');
     Route::get('update_community_content', 'HomeController@updateCommunityContent');
+
+    Route::get('project_site/{project_slug}', 'HomeController@getProjectSiteDetail');
+    Route::get('project_site/{project_slug}', 'HomeController@getProjectSiteDetail');
+    Route::get('get_templates', 'HomeController@getTemplates');
+    Route::get('get_project_sites', 'HomeController@getProjectSites');
+
 });
 
 

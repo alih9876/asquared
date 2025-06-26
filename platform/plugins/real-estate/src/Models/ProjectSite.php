@@ -26,6 +26,8 @@ class ProjectSite extends BaseModel
         'site_url',
         'launch_date',
         'end_date',
+        'heading',
+        'sub_title',
         'created_at',
         'updated_at',
     ];

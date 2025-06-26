@@ -20,6 +20,8 @@ class ProjectSiteRequest extends Request
             'project_id'         => 'required',
             'template_id'         => 'required',
             'site_url'         => 'required',
+            'heading'         => 'required',
+            'sub_title'         => 'required',
             'launch_date'         => 'required',
         ];
     }
