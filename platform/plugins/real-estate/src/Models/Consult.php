@@ -29,6 +29,8 @@ class Consult extends BaseModel
         'content',
         'project_id',
         'property_id',
+        'template_id',
+        'project_site_id',
         'status',
         'source',
         'lead_number',

@@ -1,9 +1,61 @@
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 <style type="text/css">
-.custom-icon-input {
+.custom-icon-input-secondary {
     position: relative;
     overflow: hidden;
 }
-.custom-icon-input input[type=file] {
+.custom-icon-input-secondary input[type=file] {
     opacity: 0;
     width: 100%;
     height: 100%;
@@ -12,7 +64,7 @@
     top: 0;
     cursor: pointer;
 }
-.custom-icon-preview {
+.custom-icon-preview-secondary {
     width: 40px;
     height: 40px;
     border: 1px solid #ccc;
@@ -27,13 +79,13 @@
     @php
         $bullets = old('secondary_bullets', isset($object) ? $object->secondary_bullets : null);
     @endphp
-    <div id="bullets-container">
+    <div id="secondary-bullets-container">
         @if(is_array($bullets['title'] ?? null) && count($bullets['title']) > 0)
             @foreach($bullets['title'] as $index => $title)
-                <div class="form-row bullet-row" id="bullet-row-{{ $index+1 }}">
-                    <div class="col-md-2 custom-icon-input">
-                        <img src="{{ asset('storage/' . ($bullets['icon'][$index] ?? 'placeholder-icon.jpg')) }}" class="custom-icon-preview" id="icon-preview-{{ $index+1 }}">
-                        <input type="file" name="secondary_bullets[icon][]" onchange="previewIcon(this, {{ $index+1 }})">
+                <div class="form-row secondary-row" id="secondary-row-{{ $index+1 }}">
+                    <div class="col-md-2 custom-icon-input-secondary">
+                        <img src="{{ asset('storage/' . ($bullets['icon'][$index] ?? 'placeholder-icon.jpg')) }}" class="custom-icon-preview-secondary" id="icon-preview-secondary-{{ $index+1 }}">
+                        <input type="file" name="secondary_bullets[icon][]" onchange="previewIconSecondary(this, {{ $index+1 }})">
                     </div>
                     <div class="col-md-4">
                         <input type="text" class="form-control" name="secondary_bullets[title][]" placeholder="Title" value="{{ $title }}">
@@ -43,18 +95,18 @@
                     </div>
                     <div class="col-md-2 text-right">
                         @if($index == 0)
-                            <button type="button" class="btn btn-sm btn-primary add-bullet" data-row="1">+</button>
+                            <button type="button" class="btn btn-sm btn-primary add-secondary" data-row="1">+</button>
                         @else
-                            <button type="button" class="btn btn-sm btn-danger remove-bullet" data-row="{{ $index+1 }}">-</button>
+                            <button type="button" class="btn btn-sm btn-danger remove-secondary" data-row="{{ $index+1 }}">-</button>
                         @endif
                     </div>
                 </div>
             @endforeach
         @else
-            <div class="form-row bullet-row" id="bullet-row-1">
-                <div class="col-md-2 custom-icon-input">
-                    <img src="{{ asset('images/placeholder-icon.jpg') }}" class="custom-icon-preview" id="icon-preview-1">
-                    <input type="file" name="secondary_bullets[icon][]" onchange="previewIcon(this, 1)">
+            <div class="form-row secondary-row" id="secondary-row-1">
+                <div class="col-md-2 custom-icon-input-secondary">
+                    <img src="{{ asset('images/placeholder-icon.jpg') }}" class="custom-icon-preview-secondary" id="icon-preview-secondary-1">
+                    <input type="file" name="secondary_bullets[icon][]" onchange="previewIconSecondary(this, 1)">
                 </div>
                 <div class="col-md-4">
                     <input type="text" class="form-control" name="secondary_bullets[title][]" placeholder="Title">
@@ -63,7 +115,7 @@
                     <input type="text" class="form-control" name="secondary_bullets[subtitle][]" placeholder="Sub-Title">
                 </div>
                 <div class="col-md-2 text-right">
-                    <button type="button" class="btn btn-sm btn-primary add-bullet" data-row="1">+</button>
+                    <button type="button" class="btn btn-sm btn-primary add-secondary" data-row="1">+</button>
                 </div>
             </div>
         @endif
@@ -71,25 +123,25 @@
 </div>
 
 <script>
-    function previewIcon(input, index) {
+    function previewIconSecondary(input, index) {
         var file = input.files[0];
         if (file) {
             var reader = new FileReader();
             reader.onload = function(e) {
-                document.getElementById('icon-preview-' + index).src = e.target.result;
+                document.getElementById('icon-preview-secondary-' + index).src = e.target.result;
             }
             reader.readAsDataURL(file);
         }
     }
 
     $(document).ready(function() {
-        $(document).on('click', '.add-bullet', function() {
-            var rows = $('.bullet-row').length;
+        $(document).on('click', '.add-secondary', function() {
+            var rows = $('.secondary-row').length;
             var next = rows + 1;
-            var html = '<div class="form-row bullet-row" id="bullet-row-' + next + '">';
-            html += '<div class="col-md-2 custom-icon-input">';
-            html += '<img src="{{ asset('images/placeholder-icon.jpg') }}" class="custom-icon-preview" id="icon-preview-' + next + '">';
-            html += '<input type="file" name="secondary_bullets[icon][]" onchange="previewIcon(this,' + next + ')">';
+            var html = '<div class="form-row secondary-row" id="secondary-row-' + next + '">';
+            html += '<div class="col-md-2 custom-icon-input-secondary">';
+            html += '<img src="{{ asset('images/placeholder-icon.jpg') }}" class="custom-icon-preview-secondary" id="icon-preview-secondary-' + next + '">';
+            html += '<input type="file" name="secondary_bullets[icon][]" onchange="previewIconSecondary(this,' + next + ')">';
             html += '</div>';
             html += '<div class="col-md-4">';
             html += '<input type="text" class="form-control" name="secondary_bullets[title][]" placeholder="Title">';
@@ -98,15 +150,16 @@
             html += '<input type="text" class="form-control" name="secondary_bullets[subtitle][]" placeholder="Sub-Title">';
             html += '</div>';
             html += '<div class="col-md-2 text-right">';
-            html += '<button type="button" class="btn btn-sm btn-danger remove-bullet" data-row="' + next + '">-</button>';
+            html += '<button type="button" class="btn btn-sm btn-danger remove-secondary" data-row="' + next + '">-</button>';
             html += '</div>';
             html += '</div>';
-            $('#bullets-container').append(html);
+            $('#secondary-bullets-container').append(html);
         });
 
-        $(document).on('click', '.remove-bullet', function() {
+        $(document).on('click', '.remove-secondary', function() {
             var row = $(this).data('row');
-            $('#bullet-row-' + row).remove();
+            $('#secondary-row-' + row).remove();
         });
     });
 </script>
+

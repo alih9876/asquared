@@ -17,6 +17,7 @@ use Botble\RealEstate\Http\Requests\ProjectSiteRequest;
 use Botble\RealEstate\Models\Project;
 use Botble\RealEstate\Models\DubaiLocations;
 use Botble\RealEstate\Models\ProjectSite;
+use Botble\RealEstate\Models\Feature;
 use Botble\RealEstate\Repositories\Interfaces\CategoryInterface;
 use Throwable;
 
@@ -102,6 +103,7 @@ class ProjectSiteForm extends FormAbstract
         ->setupModel(new ProjectSite)
         ->setValidatorClass(ProjectSiteRequest::class)
         ->withCustomFields()
+        ->setFormOption('enctype', 'multipart/form-data')
       
      
         ->add('rowOpen1', 'html', [
@@ -220,6 +222,10 @@ class ProjectSiteForm extends FormAbstract
         ->add('rowOpen4', 'html', [
                 'html' => '<div class="row">',
         ])
+
+
+      
+
 
 
         ->add('email', 'text', [
@@ -364,6 +370,52 @@ class ProjectSiteForm extends FormAbstract
         ])
 
 
+        ->addMetaBoxes([
+            'secondary_image_one'    => [
+                'title'    => 'Secondary Image One',
+                'content'  => view('plugins/real-estate::partials.form-project-site-secondary-image-one',
+                    ['object' => $this->getModel()])->render(),
+                'priority' => 1,
+                
+            ],
+        ])  
+        
+        ->addMetaBoxes([
+            'secondary_image_two'    => [
+                'title'    => 'Secondary Image Two',
+                'content'  => view('plugins/real-estate::partials.form-project-site-secondary-image-two',
+                    ['object' => $this->getModel()])->render(),
+                'priority' => 1,
+                
+            ],
+        ])  
+
+
+
+        ->addMetaBoxes([
+            'secondary_image_three'    => [
+                'title'    => 'Secondary Image Three',
+                'content'  => view('plugins/real-estate::partials.form-project-site-secondary-image-three',
+                    ['object' => $this->getModel()])->render(),
+                'priority' => 1,
+                
+            ],
+        ])  
+
+
+
+
+        ->addMetaBoxes([
+            'secondary_image_four'    => [
+                'title'    => 'Secondary Image Four',
+                'content'  => view('plugins/real-estate::partials.form-project-site-secondary-image-four',
+                    ['object' => $this->getModel()])->render(),
+                'priority' => 1,
+                
+            ],
+        ])  
+
+
 
         ->addMetaBoxes([
             'secondary_bullet_points'    => [
@@ -382,7 +434,42 @@ class ProjectSiteForm extends FormAbstract
 
 
 
-        ->add('features_title', 'text', [
+        ->add('amenities_title', 'text', [
+            'label'      => 'Amenities Title',
+            'label_attr' => ['class' => 'control-label'],
+            'attr'       => [
+                'placeholder'  => 'Amenities Title',
+                'data-counter' => 120,
+            ],
+             
+        ])
+
+
+
+        ->add('amenities_description', 'editor', [
+                'label'      => trans('Amenities Description'),
+                'label_attr' => ['class' => 'control-label'],
+                'attr'       => [
+                    'rows' => 4,
+                ],
+        ])
+
+
+
+
+
+        ->addMetaBoxes([
+            'amenities'    => [
+                'title'    => 'Amenities',
+                'content'  => view('plugins/real-estate::partials.project-site-amenities',
+                    ['object' => $this->getModel()])->render(),
+                'priority' => 0,
+            ]
+        ])
+
+
+
+           ->add('community_features_title', 'text', [
             'label'      => 'Community Features Title',
             'label_attr' => ['class' => 'control-label'],
             'attr'       => [
@@ -394,12 +481,48 @@ class ProjectSiteForm extends FormAbstract
 
 
 
+        ->add('community_features_description', 'editor', [
+                'label'      => trans('Community Features Description'),
+                'label_attr' => ['class' => 'control-label'],
+                'attr'       => [
+                    'rows' => 4,
+                ],
+        ])
 
-          ->add('features_sub_title', 'text', [
-            'label'      => 'Community Features Sub Title',
+
+
+        ->addMetaBoxes([
+            'community_features'    => [
+                'title'    => 'Community Features',
+                'content'  => view('plugins/real-estate::partials.project-site-community-features',
+                    ['object' => $this->getModel()])->render(),
+                'priority' => 0,
+            ]
+        ])
+
+
+
+        ->addMetaBoxes([
+            'community_feature_banner_image'    => [
+                'title'    => 'Community Feature Banner Image',
+                'content'  => view('plugins/real-estate::partials.form-project-site-community-feature-banner-image',
+                    ['object' => $this->getModel()])->render(),
+                'priority' => 1,
+                
+            ],
+        ])   
+
+
+
+
+
+
+
+        ->add('tertiary_title', 'text', [
+            'label'      => 'Tertiary Title',
             'label_attr' => ['class' => 'control-label'],
             'attr'       => [
-                'placeholder'  => 'Community Features Sub Title',
+                'placeholder'  => 'Tertiary Title',
                 'data-counter' => 120,
             ],
              
@@ -407,7 +530,255 @@ class ProjectSiteForm extends FormAbstract
 
 
 
+        ->add('tertiary_description', 'editor', [
+                'label'      => trans('Tertiary Description'),
+                'label_attr' => ['class' => 'control-label'],
+                'attr'       => [
+                    'rows' => 4,
+                ],
+        ])
 
+
+
+        ->addMetaBoxes([
+            'tertiary_bullet_points'    => [
+                'title'    => 'Tertiary Bullet Points',
+                'content'  => view('plugins/real-estate::partials.project-site-tertiary-bullet-points',
+                    ['object' => $this->getModel()])->render(),
+                'priority' => 0,
+            ]
+        ])
+
+
+
+
+        ->addMetaBoxes([
+            'tertiary_banner_image'    => [
+                'title'    => 'Tertiary Banner Image',
+                'content'  => view('plugins/real-estate::partials.form-project-site-tertiary-banner-image',
+                    ['object' => $this->getModel()])->render(),
+                'priority' => 1,
+                
+            ],
+        ])   
+
+
+
+
+
+
+
+
+
+
+        
+        ->add('quaternary_title', 'text', [
+            'label'      => 'Quarternary Title',
+            'label_attr' => ['class' => 'control-label'],
+            'attr'       => [
+                'placeholder'  => 'Quarternary Title',
+                'data-counter' => 120,
+            ],
+             
+        ])
+
+
+
+        ->add('quaternary_description', 'editor', [
+                'label'      => trans('Quarternary Description'),
+                'label_attr' => ['class' => 'control-label'],
+                'attr'       => [
+                    'rows' => 4,
+                ],
+        ])
+
+
+
+        ->addMetaBoxes([
+            'quaternary_bullet_points'    => [
+                'title'    => 'Quarternary Bullet Points',
+                'content'  => view('plugins/real-estate::partials.project-site-quarternary-bullet-points',
+                    ['object' => $this->getModel()])->render(),
+                'priority' => 0,
+            ]
+        ])
+
+
+
+
+        ->addMetaBoxes([
+            'quarternary_banner_image'    => [
+                'title'    => 'Quarternary Banner Image',
+                'content'  => view('plugins/real-estate::partials.form-project-site-quarternary-banner-image',
+                    ['object' => $this->getModel()])->render(),
+                'priority' => 1,
+                
+            ],
+        ])  
+
+
+
+
+
+        ->addMetaBoxes([
+                'images'    => [
+                    'title'    => trans('Slider Images'),
+                    'content'  => view('plugins/real-estate::partials.form-project-site-slider-images',
+                        ['object' => $this->getModel()])->render(),
+                    'priority' => 0,
+                ],
+        ])
+
+
+
+        ->addMetaBoxes([
+            'faqs'    => [
+                'title'    => 'FAQs',
+                'content'  => view('plugins/real-estate::partials.project-site-faqs',
+                    ['object' => $this->getModel()])->render(),
+                'priority' => 0,
+            ]
+        ])
+
+
+
+
+
+        ->add('footer_description', 'editor', [
+                'label'      => trans('Footer Description'),
+                'label_attr' => ['class' => 'control-label'],
+                'attr'       => [
+                    'rows' => 4,
+                ],
+        ])
+
+
+
+
+        ->add('facebook', 'text', [
+                'label'      => trans('Facebook'),
+                'label_attr' => ['class' => 'control-label'],
+                'attr'       => [
+                    'rows' => 4,
+                ],
+        ])
+
+
+
+        ->add('twitter', 'text', [
+                'label'      => trans('Twitter'),
+                'label_attr' => ['class' => 'control-label'],
+                'attr'       => [
+                    'rows' => 4,
+                ],
+        ])
+
+
+
+
+        ->add('instagram', 'text', [
+                'label'      => trans('Instagram'),
+                'label_attr' => ['class' => 'control-label'],
+                'attr'       => [
+                    'rows' => 4,
+                ],
+        ])
+
+
+
+
+        ->add('address', 'text', [
+             'label'      => trans('Address'),
+             'label_attr' => ['class' => 'control-label'],
+             'attr'       => [
+                 'placeholder'  => trans('Address'),
+                 'data-counter' => 120,
+             ],
+            
+         ])
+
+
+
+        ->add('linkedin', 'text', [
+                'label'      => trans('LinkedIn'),
+                'label_attr' => ['class' => 'control-label'],
+                'attr'       => [
+                    'rows' => 4,
+                ],
+        ])
+
+
+
+
+        ->add('footer_line', 'text', [
+                'label'      => trans('Footer Line'),
+                'label_attr' => ['class' => 'control-label'],
+                'attr'       => [
+                    'rows' => 4,
+                ],
+        ])
+
+
+
+
+
+
+        ->addMetaBoxes([
+            'header_banner_image'    => [
+                'title'    => 'Header Banner Image',
+                'content'  => view('plugins/real-estate::partials.form-project-site-header-banner-image',
+                    ['object' => $this->getModel()])->render(),
+                'priority' => 1,
+                
+            ],
+        ])   
+
+
+
+
+
+
+        ->add('video', 'url', [
+                'label'      => 'Video Link',
+                'label_attr' => ['class' => 'control-label'],
+              
+                'attr'       => [
+                    'placeholder' => 'Paste Youtube Playable URL',
+                ],
+        ])
+
+            
+
+
+
+
+        ->add('property_section_title', 'text', [
+            'label'      => 'Properties Section Title',
+            'label_attr' => ['class' => 'control-label'],
+            'attr'       => [
+                'placeholder'  => 'Properties Section Title',
+                'data-counter' => 120,
+            ],
+             
+        ])
+
+
+
+        ->add('property_section_description', 'textarea', [
+            'label'      => 'Properties Section Description',
+            'label_attr' => ['class' => 'control-label'],
+            'attr'       => [
+                'rows'        => 4,
+                'placeholder' => 'Enter your properties section description here',
+                'class'       => 'form-control',
+                'data-counter'=> 600,
+            ],
+          
+         
+        ])
+
+
+      
 
 
             ->setBreakFieldPoint('status');

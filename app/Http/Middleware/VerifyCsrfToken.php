@@ -13,5 +13,7 @@ class VerifyCsrfToken extends Middleware
      */
    protected $except = [
     'projects', // specific route
+    'receive-bayut-leads', // Match your route URI
+    'receive-property-finder-leads',
   ];
 }

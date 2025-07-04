@@ -4,6 +4,7 @@ namespace App\Console\Commands;
 
 use Illuminate\Console\Command;
 use App\Services\LeadSyncService;
+use Illuminate\Support\Facades\Log;
 
 
 class SyncLeadsFromPortals extends Command
@@ -29,6 +30,7 @@ class SyncLeadsFromPortals extends Command
     public function handle()
     {
         $this->error('Starting lead sync...');
+        Log::info("Starting lead sync...");
         $service = new LeadSyncService();
 
         $service->syncFromPortal([
@@ -44,6 +46,7 @@ class SyncLeadsFromPortals extends Command
         ]);
 
         $this->error('Lead sync complete.');
+            Log::info("Lead sync complete.");
 
     }
 }

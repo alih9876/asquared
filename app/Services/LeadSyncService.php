@@ -15,8 +15,9 @@ class LeadSyncService
     public function syncFromPortal(array $config)
     {
      
+            Log::info("Started Sync Service For Portal: ".$config['portal']);
         $timestamp = $this->getLastTimestamp($config['portal']);
-   
+           Log::info($config['portal']. "Portal Last Synced At: ".$timestamp);
         // $timestamp = '2024-12-01 00:00:00'; // pick a date you know had leads
         $response = Http::withHeaders([
             'Authorization' => 'Bearer ' . $config['api_key'],
@@ -38,13 +39,38 @@ class LeadSyncService
             return;
         }
       
+        Log::error($leads);
         foreach ($leads as $lead) {
-            $localLead = $this->storeLocally($lead, $config['portal']);
-        
-            $mapped = $this->mapLead($lead,$config['portal']);
-            $mapped['COMMENTS'] .= "\n\nInternal Lead ID: " . $localLead->id;
-        
-            $this->pushToBitrix($mapped);
+               // 1) look for an existing lead by portal + external lead_id
+            $existing = Consult::where('source', $config['portal'])
+            ->where('lead_number', $lead['lead_id'])
+            ->first();
+             if ($existing) {
+            // 2) update the existing record and skip Bitrix
+                $existing->update([
+                    'name'              => $lead['client_name'] ?? $existing->name,
+                    'email'             => $lead['client_email'] ?? $existing->email,
+                    'phone'             => $lead['client_phone'] ?? $existing->phone,
+                    'project_id'        => $lead['project_id'] ?? $existing->project_id,
+                    'property_id'       => $lead['property_id'] ?? $existing->property_id,
+                    'property_ref_no'   => $lead['property_reference'] ?? $existing->property_ref_no,
+                    'property_type_id'  => $this->resolvePropertyType($lead['current_type']),
+                    'content'           => $lead['message'] ?? $existing->content,
+                    'lead_date'         => $lead['date_time'] ?? $existing->lead_date,
+                    'updated_at'      => Carbon::now(),
+                ]);
+
+            Log::info("Updated existing lead {$lead['lead_id']} from {$config['portal']}");
+            } 
+            else {
+                $local = $this->storeLocally($lead, $config['portal']);
+                Log::info("Inserted Lead For Portal: ".$config['portal']." (ID {$local->id})");
+
+                $mapped = $this->mapLead($lead, $config['portal']);
+                $mapped['COMMENTS'] .= "\n\nInternal Lead ID: " . $local->id;
+
+                $this->pushToBitrix($mapped);
+            }
         }
 
         if (count($leads)) {
@@ -83,7 +109,7 @@ class LeadSyncService
                 ['VALUE' => $lead['client_email'] ?? '', 'VALUE_TYPE' => 'WORK']
             ],
             'COMMENTS' => $comments,
-            // 'SOURCE_ID' => 'WEB',
+            'ASSIGNED_BY_ID' => 1,
             'SOURCE_ID' => strtoupper($source),
         ];
     }
@@ -95,6 +121,9 @@ class LeadSyncService
         ]);
         if (!$response->successful()) {
             Log::error('Failed to push lead to Bitrix: ' . $response->body());
+        }
+        else{
+            Log::info("Pushed Lead");
         }
     }
 

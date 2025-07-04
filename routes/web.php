@@ -2,6 +2,8 @@
 
 use Illuminate\Support\Facades\Route;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Artisan;
+
 
 /*
 |--------------------------------------------------------------------------
@@ -15,6 +17,23 @@ use Illuminate\Http\Request;
 */
 
 Route::get('handle_test', 'HomeController@handleTest');
+
+
+Route::post('/receive-bayut-leads', 'HomeController@receiveBayutLeads');
+Route::post('/receive-property-finder-leads', 'HomeController@receivePropertyFinderLeads');
+
+
+
+Route::get('/run_test_lead_sync', function () {
+    // Run the command and capture output
+    Artisan::call('leads:sync');
+
+    // Optional: get output
+    $output = Artisan::output();
+
+    return "Command executed successfully: <pre>$output</pre>";
+});
+
 
 
 
