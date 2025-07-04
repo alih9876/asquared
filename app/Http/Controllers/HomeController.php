@@ -9,6 +9,10 @@ use Assets;
 use Illuminate\Support\Str;
 use RvMedia;
 use DOMDocument;
+
+use App\PushLead;
+
+
 use DOMXPath;
 use App\Services\LeadPushService;
 use Illuminate\Support\Facades\Http;
@@ -5009,6 +5013,14 @@ public function handleTest(){
         // 4. Compute expected signature
         $expectedSignature = md5($secret_key . $body,false);
     
+        $pushInfo = new PushLead;
+        $pushInfo->portal = 'bayut';
+        $pushInfo->header_signature = $signature;
+        $pushInfo->expected_signature = $expectedSignature;
+        $pushInfo->payload = $body;
+        $pushInfo->created_at = Carbon::now();
+        $pushInfo->save();
+    
          // 5. Validate signature
         if (!$signature || $signature !== $expectedSignature) {
             Log::error('Bayut webhook signature validation failed.');
@@ -5041,13 +5053,27 @@ public function handleTest(){
         $apiKey = env('PROPERTYFINDER_API_KEY');
      
 
+        $expectedSignature = md5($apiKey . $body);
+
+
+        $pushInfo = new PushLead;
+        $pushInfo->portal = 'property_finder';
+        $pushInfo->header_signature = $signature;
+        $pushInfo->expected_signature = $expectedSignature;
+        $pushInfo->payload = $body;
+        $pushInfo->created_at = Carbon::now();
+        $pushInfo->save();
+
+
+       
+
          // 4. Validate signature
         if (!$signature || empty($body)) {
             Log::error('Missing signature or body');
             return response('Invalid request', 400);
         }
 
-        $expectedSignature = md5($apiKey . $body);
+       
         
         if ($signature !== $expectedSignature) {
             Log::error('Signature mismatch');
