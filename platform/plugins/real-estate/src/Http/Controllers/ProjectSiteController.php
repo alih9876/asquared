@@ -79,6 +79,7 @@ class ProjectSiteController extends BaseController
      */
     public function create(FormBuilder $formBuilder)
     {
+       
          page_title()->setTitle(trans('New Project Site'));
 
         return $formBuilder->create(ProjectSiteForm::class)->renderForm();
@@ -94,6 +95,7 @@ class ProjectSiteController extends BaseController
       
         $checkCase = ProjectSite::where('project_id',$request->input('project_id'))->where('template_id',$request->input('template_id'))->first();
     
+        dd($request->all());
         if($checkCase){
             return $response
              ->setError()
@@ -280,7 +282,24 @@ class ProjectSiteController extends BaseController
 
 
 
+        $location_section_bullets  = $request->input('location_section_bullets');
+    
+        // Prepare arrays to match target format
+        $finalLocationBullets = [
+            'title' => [],
+            'subtitle'   => [],
+          
+        ];
+        foreach ($location_section_bullets['title'] as $index => $title) {
+            $subtitleLocationBullets = $location_section_bullets['subtitle'][$index] ?? null;
+          
+        
 
+            $finalLocationBullets['title'][] = $title;
+            $finalLocationBullets['subtitle'][]   = $subtitleLocationBullets;
+         
+        }
+        $finalLocationBulletsJSON=json_encode($finalLocationBullets);
 
 
 
@@ -325,53 +344,7 @@ class ProjectSiteController extends BaseController
         $finalCommunityFeaturesJSON=json_encode($finalCommunityFeatures);
 
    
-        // $Array = [
-        //        'project_id'  => $request->input('project_id'),
-        //     'template_id' => $request->input('template_id'),
-        //     'site_url'    => $request->input('site_url'),      // e.g. "codirotech.com"
-        //     'launch_date' => $request->input('launch_date'),
-        //     'heading' => $request->input('heading'),
-        //     'sub_title' => $request->input('sub_title'),
-        //     'end_date'    => $request->input('end_date'),
-        //     'whatsapp_number'    => $request->input('whatsapp_number'),
-        //      'email'    => $request->input('email'),
-        //     'phone_number'    => $request->input('phone_number'),
-        //      'logo_type'    => $request->input('logo_type'),
-        //      'logo_text'    => $logoText,
-        //      'logo_image'    => $logoImage,
-        //     'secondary_title'    => $request->input('secondary_title'),
-        //     'secondary_description'    => $request->input('secondary_description'),
-        //     'amenities_title'    => $request->input('amenities_title'),
-        //     'amenities_description'    => $request->input('amenities_description'),
-        //     'community_features_title'    => $request->input('community_features_title'),
-        //     'community_features_description'    => $request->input('community_features_description'),
-        //     'tertiary_title'    => $request->input('tertiary_title'),
-        //     'tertiary_description'    => $request->input('tertiary_description'),
-        //     'quarternary_title'    => $request->input('quarternary_title'),
-        //     'quarternary_description'    => $request->input('quarternary_description'),
-        //     'footer_description'    => $request->input('footer_description'),
-        //     'footer_line'    => $request->input('footer_line'),
-        //     'facebook'    => $request->input('facebook'),
-        //     'twitter'    => $request->input('twitter'),
-        //     'instagram'    => $request->input('instagram'),
-        //     'linkedin'    => $request->input('linkedin'),
-        //     'address'    => $request->input('address'),
-        //     'video'    => $request->input('video'),
-        //     'secondary_image_one'    => $request->input('secondary_image_one'),
-        //     'secondary_image_two'    => $request->input('secondary_image_two'),
-        //     'secondary_image_three'    => $request->input('secondary_image_three'),
-        //     'secondary_image_four'    => $request->input('secondary_image_four'),
-        //     'tertiary_banner_image'    => $request->input('tertiary_banner_image'),
-        //     'header_banner_image'    => $request->input('header_banner_image'),
-        //     'amenities'              =>$finalAmenitiesJSON,
-        //     'secondary_bullets'              =>$finalSecBulletsJSON,
-        //      'community_features'              =>$finalCommunityFeaturesJSON,
-        //       'tertiary_bullets'              =>$finalTerBulletsJSON,
-        //        'quarternary_bullets'              =>$finalQuarBulletsJSON,
-        //         'images'              =>json_encode($request->input('images', [])),
-        //          'faqs'              =>json_encode($request->input('faqs', [])),
-        // ];
-      
+   
      
         $site = ProjectSite::create([
             'project_id'  => $request->input('project_id'),
@@ -415,11 +388,14 @@ class ProjectSiteController extends BaseController
             'community_feature_banner_image'    => $request->input('community_feature_banner_image'),
             'property_section_title'    => $request->input('property_section_title'),
             'property_section_description'    => $request->input('property_section_description'),
+             'location_section_title'    => $request->input('location_section_title'),
+            'location_section_description'    => $request->input('location_section_description'),
             'amenities'              =>$finalAmenitiesJSON,
             'secondary_bullet_points'              =>$finalSecBulletsJSON,
              'community_features'              =>$finalCommunityFeaturesJSON,
               'tertiary_bullet_points'              =>$finalTerBulletsJSON,
                'quarternary_bullet_points'              =>$finalQuarBulletsJSON,
+                  'location_section_bullets'              =>$finalLocationBulletsJSON,
                 'images'              =>json_encode($request->input('images', [])),
                  'faqs'              =>json_encode($request->input('faqs', [])),
         ]);
@@ -474,14 +450,14 @@ class ProjectSiteController extends BaseController
         } catch (\Throwable $e) {
             Log::error("Template build failed: " . $e->getMessage());
             return back()->withErrors([
-                'build' => 'Could not build template assets. Check logs.'
+                'build' => 'Could not build template assets from npm run build command. Check logs.'
             ]);
         }
 
-           dd("Done");
+        
 
         // 4) Copy the newly-built folder to the domain’s public_html
-        $buildDirName = $template->build_directory_name; // e.g. ".next" or "build" or "dist"
+        $buildDirName = $template->build_directory; // e.g. ".next" or "build" or "dist"
         $source        = "{$templateRoot}/{$buildDirName}";
         $destination   = public_path("domains/{$site->site_url}/public_html");
 
@@ -502,6 +478,24 @@ class ProjectSiteController extends BaseController
             ->setMessage(trans('core/base::notices.create_success_message'));
     }
 
+
+      public function destroy($id, Request $request, BaseHttpResponse $response)
+    {
+        try {
+            $projectSite = $this->projectSiteRepository->findOrFail($id);
+            $this->projectSiteRepository->delete($projectSite);
+
+            event(new DeletedContentEvent(PROJECT_SITE_MODULE_SCREEN_NAME, $request, $projectSite));
+
+            return $response->setMessage(trans('core/base::notices.delete_success_message'));
+        } catch (Exception $exception) {
+            return $response
+                ->setError()
+                ->setMessage(trans('core/base::notices.cannot_delete'));
+        }
+    }
+
+
     /**
      * @param $id
      * @param Request $request
@@ -510,13 +504,13 @@ class ProjectSiteController extends BaseController
      */
     public function edit($id, Request $request, FormBuilder $formBuilder)
     {
-        $dubaiLocation = $this->dubaiLocationRepository->findOrFail($id);
+        $projectSite = $this->projectSiteRepository->findOrFail($id);
 
-        page_title()->setTitle(trans('Edit Dubai Location') . ' "' . $dubaiLocation->city . '"');
+        page_title()->setTitle(trans('Edit Project Site') . ' "' . $projectSite->id . '"');
 
-        event(new BeforeEditContentEvent($request, $dubaiLocation));
+        event(new BeforeEditContentEvent($request, $projectSite));
 
-        return $formBuilder->create(DubaiLocationForm::class, ['model' => $dubaiLocation])->renderForm();
+        return $formBuilder->create(ProjectSiteForm::class, ['model' => $projectSite])->renderForm();
     }
 
     /**
@@ -554,21 +548,7 @@ class ProjectSiteController extends BaseController
      * @param BaseHttpResponse $response
      * @return BaseHttpResponse
      */
-    public function destroy($id, Request $request, BaseHttpResponse $response)
-    {
-        try {
-            $dubaiLocation = $this->dubaiLocationRepository->findOrFail($id);
-            $this->dubaiLocationRepository->delete($dubaiLocation);
-
-            event(new DeletedContentEvent(DUBAI_LOCATION_MODULE_SCREEN_NAME, $request, $dubaiLocation));
-
-            return $response->setMessage(trans('core/base::notices.delete_success_message'));
-        } catch (Exception $exception) {
-            return $response
-                ->setError()
-                ->setMessage(trans('core/base::notices.cannot_delete'));
-        }
-    }
+  
 
     /**
      * @param Request $request

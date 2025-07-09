@@ -328,6 +328,7 @@ class ProjectSiteForm extends FormAbstract
                'wrapper'    => [
                 'class' => 'form-group col-md-6',
                 ],
+            'default_value' => \Carbon\Carbon::today()->format('Y-m-d'), // ✅ Set today's date
         ])
 
         ->add('end_date', 'date', [
@@ -779,6 +780,42 @@ class ProjectSiteForm extends FormAbstract
 
 
       
+
+        ->add('location_section_title', 'text', [
+            'label'      => 'Location Section Title',
+            'label_attr' => ['class' => 'control-label'],
+            'attr'       => [
+                'placeholder'  => 'Location Section Title',
+                'data-counter' => 120,
+            ],
+             
+        ])
+
+
+
+        ->add('location_section_description', 'textarea', [
+            'label'      => 'Location Section Description',
+            'label_attr' => ['class' => 'control-label'],
+            'attr'       => [
+                'rows'        => 4,
+                'placeholder' => 'Enter your location section description here',
+                'class'       => 'form-control',
+                'data-counter'=> 600,
+            ],     
+        ])
+
+
+
+
+        ->addMetaBoxes([
+            'location_section_bullet_points'    => [
+                'title'    => 'Location Section Bullet Points',
+                'content'  => view('plugins/real-estate::partials.project-site-location-section-bullet-points',
+                    ['object' => $this->getModel()])->render(),
+                'priority' => 0,
+            ]
+        ])
+
 
 
             ->setBreakFieldPoint('status');

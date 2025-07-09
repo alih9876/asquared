@@ -16,4 +16,97 @@ $(document).ready(function(){
 		$("#rent_cycle").closest(".form-group").removeClass("hidden").fadeIn();
 		$("#Cheques").closest(".form-group").removeClass("hidden").fadeIn();
 	}
+
+	 function toggleLogoFields() {
+	
+        const selectedType = $('#logo_type').val();
+        const $logoText = $('#logo_text');
+        const $logoImageContainer = $('#logo_image_container');
+
+        if (selectedType == 1) {
+            // Show Text, Hide Image
+            $logoText.closest('.form-group').show();
+            $logoText.prop('required', true);
+
+            $logoImageContainer.closest('.form-group').hide();
+            $logoImageContainer.find('input[name="logo_image"]').prop('required', false);
+        } else if (selectedType == 2) {
+            // Show Image, Hide Text
+            $logoText.closest('.form-group').hide();
+            $logoText.prop('required', false);
+
+            $logoImageContainer.closest('.form-group').show();
+            $logoImageContainer.find('input[name="logo_image"]').prop('required', true);
+        }
+    }
+
+	// Initial load
+    toggleLogoFields();
+
+	 // On change
+    $('#logo_type').on('change', toggleLogoFields);
+
+
+	 $('#project_id').on('change', function () {
+        const projectId = $(this).val();
+		const templateId = $('#template_id').val();
+        if (!projectId) return;
+
+        $.ajax({
+            url: '/api/fetch_projects_data/' + projectId + '/' + templateId,
+            method: 'GET',
+            success: function (response) {
+                if (response) {
+                    $('#heading').val(response.name);
+                    $('#sub_title').val(response.name);
+					$('#whatsapp_number').val(response.whatsapp);
+                    $('#phone_number').val(response.phone);
+					$('#email').val(response.email);
+					$('#facebook').val(response.facebook);
+                    $('#twitter').val(response.twitter);
+					$('#instagram').val(response.instagram);
+					$('#linkedin').val(response.linkedIn);
+					$('#address').val(response.address);
+					$('#video').val(response.video);
+					$('#footer_line').val(response.footer_line);
+					$('#amenities_title').val('Amenities');
+					$('#community_features_title').val('Community Features');
+					$('#property_section_title').val('Properties');
+					$('#location_section_title').val('Location');
+
+
+					
+                   
+                }
+            },
+            error: function (xhr, status, error) {
+                console.error('Failed to fetch project:', error);
+            }
+        });
+    });
+
+
+	 $('#project_id').trigger('change');
+
+	
+
+	  $(document).on('click', '.js-delete-image', function (e) {
+        e.preventDefault();
+        const $imageItem = $(this).closest('.object-image-item-handler');
+        const $input = $imageItem.find('input[type="hidden"]');
+        const fieldName = $input.attr('name');
+
+        // Clear the input value
+        $input.val('');
+
+        // Hide the image container
+        $imageItem.remove();
+
+        // Show the placeholder
+        $(`[data-name="${fieldName}].default-placeholder-object-image`).removeClass('hidden');
+
+        // Trigger change event for validation
+        $input.trigger('change');
+    });
+	
 });

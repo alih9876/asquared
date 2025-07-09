@@ -71,6 +71,9 @@ class ProjectSite extends BaseModel
             'properties_section_description',
             'quarternary_banner_image',
             'video',
+            'location_section_title',
+            'location_section_description',
+            'location_section_bullets',
     ];
 
 

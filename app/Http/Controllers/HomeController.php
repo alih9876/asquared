@@ -2985,6 +2985,26 @@ class HomeController extends Controller
             "address"=> "22 Lane 4",
             "footer_line"=> "Footer Line"
         ];
+
+          $LocationSectionArray = [
+            "title"=> "Location Section",
+            "description"=> "Location Section Description",
+            "bullet_points"=> [
+                [
+                  
+                    "title"=> "30 Min",
+                    "subtitle"=> "To Sheikh Zayed Road"
+                ],
+                [
+                   
+                    "title"=> "20 Min",
+                    "subtitle"=> "To Palm Jumeirah"
+                ]
+            ]
+        ];
+
+
+
         $result_array = [
             'project_id' => 196,
             'template_id' => 2,
@@ -2999,6 +3019,7 @@ class HomeController extends Controller
             'video' => $videoSection,
             'images_slider' => $imagesSliderArray,
             'properties' => $propertiesSectionArray,
+            'location_section' => $LocationSectionArray,
             'faqs' => $faqsArray,
             'footer' => $footerArray,
         ];
@@ -3070,6 +3091,7 @@ class HomeController extends Controller
         $imagesSliderArray = array();
         $communityFeaturesArray = array();
         $propertiesSectionArray = array();
+        $LocationSectionArray = array();
         $faqsArray = array();
         $footerArray = array();
 
@@ -3354,6 +3376,30 @@ class HomeController extends Controller
         ];
       
 
+
+
+        $locationSectionDecode = json_decode($checkProjectSite->location_section_bullets,true);
+        $titles   = data_get($locationSectionDecode, 'title', []);
+        $subtitles   = data_get($locationSectionDecode, 'subtitle', []);
+        $locationSectionBulletPoints = array_map(
+            function ($a,$b) {
+                return [
+                    'title'   => $a,
+                    'subtitle'   => $b,
+                ];
+            },
+            $titles,
+            $subtitles
+        );
+
+
+        $LocationSectionArray = [
+            'title' => $checkProjectSite->location_section_title,
+            'description' => $checkProjectSite->location_section_description,
+            'bullet_points' => $locationSectionBulletPoints,
+        ];
+
+
         $result_array = [
             'project_id' => $checkProjectSite->project_id,
             'template_id' => $checkProjectSite->template_id,
@@ -3368,6 +3414,7 @@ class HomeController extends Controller
             'video' => $videoSection,
             'images_slider' => $imagesSliderArray,
             'properties' => $propertiesSectionArray,
+            'location_section' => $LocationSectionArray,
             'faqs' => $faqsArray,
             'footer' => $footerArray,
         ];
@@ -3390,6 +3437,7 @@ class HomeController extends Controller
     public function postContact(ContactRequestApi $request, BaseHttpResponse $response)
     {
         try {
+          
             $contactRepository = app(ContactInterface::class);
             $contact = $contactRepository->getModel();
             $contact->fill($request->input());
@@ -4011,7 +4059,7 @@ ProjectInterface $projectRepository)
         $sendTo = null;
         $link = null;
         $subject = null;
-
+       
         if($request->input('project_id')){
             $checkProj = Project::where('id',$request->input('project_id'))->first();
             if($checkProj == null){
@@ -4020,12 +4068,15 @@ ProjectInterface $projectRepository)
                 ->setMessage('Given Project ID Does Not Exists'); 
             }
             $request->merge(['project_id' => $request->input('project_id')]);
+           
             $project = $projectRepository->findById($request->input('project_id'));
+         
             if ($project) {
                 $link = $project->url;
                 $subject = $project->name;
             }
         }
+     
         if($request->input('property_id')){
             $checkProp = Property::where('id',$request->input('property_id'))->first();
             if($checkProp == null){
@@ -4041,6 +4092,7 @@ ProjectInterface $projectRepository)
                 $subject = $property->name;
             }
         }
+         
         if($request->input('template_id')){
             $checkTemp = Template::where('id',$request->input('template_id'))->first();
             if($checkTemp == null){
@@ -4050,6 +4102,7 @@ ProjectInterface $projectRepository)
             }
             $request->merge(['template_id' => $request->input('template_id')]);
         }
+        
         if($request->input('project_site_id')){
           
             $checkProjSite = ProjectSite::where('id',$request->input('project_site_id'))->first();
@@ -4061,6 +4114,8 @@ ProjectInterface $projectRepository)
             $request->merge(['project_site_id' => $request->input('project_site_id')]);
         }
     
+       $consult->fill($request->input());
+    
         EmailHandler::setModule(REAL_ESTATE_MODULE_SCREEN_NAME)
             ->setVariableValues([
                 'consult_name'    => $consult->name ?? 'N/A',
@@ -4071,8 +4126,11 @@ ProjectInterface $projectRepository)
                 'consult_subject' => $subject ?? 'N/A',
             ])
             ->sendUsingTemplate('notice', $sendTo);
-
-        $consult->fill($request->input());
+  
+ 
+             
+     
+     
         $consultRepository->createOrUpdate($consult);
 
         $mapped = $this->mapLead($consult);
@@ -5164,4 +5222,57 @@ public function handleTest(){
     
     }
 
+    public function fetchProjectData($id,$template_id){
+         $project = Project::find($id);
+        $template = Template::find($template_id);
+        if (!$project) {
+            return response()->json([], 404);
+        }
+        if (!$template) {
+            return response()->json([], 404);
+        }
+
+
+        if($project->agent){
+            $projectAgent = $project->agent;
+            $whatsApp = $projectAgent->phone;
+            $phone = $projectAgent->phone;
+            $email = $projectAgent->email;
+            $facebook = $projectAgent->facebook;
+            $instagram = $projectAgent->instagram;
+            $twitter = $projectAgent->twitter;
+            $linkedIn = $projectAgent->linkedin;
+        }
+        else{
+
+        $phone =setting('theme-flex-home-hotline');
+        $whatsApp =setting('theme-flex-home-hotline');
+        $email =setting('theme-flex-home-email');
+
+            $facebook = null;
+            $instagram = null;
+            $twitter =null;
+            $linkedIn = null;
+        }
+        $footer_line =  null;
+          $address =setting('theme-flex-home-address');
+          $footer_line = $template->name.' . All Rights Reserved';
+
+        return response()->json([
+            'name' => $project->name,
+            'id'   => $project->id,
+            'video' => $project->video,
+            'main_image' => $project->main_image, // Path like "projects/25H_Heimat/images/image.jpg"
+            'whatsapp'   => $whatsApp,
+             'email'   => $email,
+              'phone'   => $phone,
+               'facebook'   => $facebook,
+             'instagram'   => $instagram,
+              'twitter'   => $twitter,
+               'linkedIn'   => $linkedIn,
+               'address'   => $address,
+               'footer_line' => $footer_line,
+        ]);
+
+    }
 }

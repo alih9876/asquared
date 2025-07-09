@@ -1,3 +1,5 @@
+<div class="form-group col-md-6">
+<div id="logo_image_container">
 <div class="object-images-wrapper">
     <a href="#" class="add-new-object-image js-btn-trigger-add-image"
        data-name="logo_image">Add Image
@@ -21,7 +23,8 @@
         </ul>
     </div>
 </div>
-
+</div>
+</div>
 <script id="object_select_image_template" type="text/x-custom-template">
     @include('plugins/real-estate::partials.components.image', [
         'name' => '__name__',

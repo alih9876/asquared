@@ -22,6 +22,11 @@
     </div>
 </div>
 
+
+
+
+
+
 <script id="object_select_image_template" type="text/x-custom-template">
     @include('plugins/real-estate::partials.components.image', [
         'name' => '__name__',

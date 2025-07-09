@@ -9,6 +9,7 @@ Route::group([
     'middleware' => 'api',
 ], function () {
 
+
     Route::get('home', 'HomeController@home');
     Route::get('privacy', 'HomeController@privacy');
     Route::get('terms_condition', 'HomeController@terms_condition');
@@ -52,6 +53,10 @@ Route::group([
     Route::get('project_site/{template_id}/{project_slug}', 'HomeController@getProjectSiteDetail');
     Route::get('get_templates', 'HomeController@getTemplates');
     Route::get('get_project_sites', 'HomeController@getProjectSites');
+
+    Route::get('fetch_projects_data/{id}/{template_id}','HomeController@fetchProjectData');
+
+
 
 });
 
