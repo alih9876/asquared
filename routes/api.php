@@ -54,8 +54,10 @@ Route::group([
     Route::get('get_templates', 'HomeController@getTemplates');
     Route::get('get_project_sites', 'HomeController@getProjectSites');
 
-    Route::get('fetch_projects_data/{id}/{template_id}','HomeController@fetchProjectData');
+    Route::get('fetch_projects_data/{id}','HomeController@fetchProjectData');
 
+
+    Route::get('fetch_template_data/{template_id}','HomeController@fetchTemplateData');
 
 
 });

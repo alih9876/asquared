@@ -2,6 +2,7 @@
 
 namespace Botble\RealEstate\Http\Controllers;
 
+use Illuminate\Support\Facades\DB;
 use Botble\Base\Events\BeforeEditContentEvent;
 use Botble\Base\Events\CreatedContentEvent;
 use Botble\Base\Events\DeletedContentEvent;
@@ -90,29 +91,29 @@ class ProjectSiteController extends BaseController
      * @param BaseHttpResponse $response
      * @return BaseHttpResponse
      */
-    public function store(ProjectSiteRequest $request, BaseHttpResponse $response)
-    {
+    // public function store(ProjectSiteRequest $request, BaseHttpResponse $response)
+    // {
       
-        $checkCase = ProjectSite::where('project_id',$request->input('project_id'))->where('template_id',$request->input('template_id'))->first();
+    //     $checkCase = ProjectSite::where('project_id',$request->input('project_id'))->where('template_id',$request->input('template_id'))->first();
     
       
-        if($checkCase){
-            return $response
-             ->setError()
-            ->setPreviousUrl(route('project_site.create'))
-            ->setNextUrl(route('project_site.create'))
-            ->setMessage(trans('Given Project Already Added For Current Template'));
-        }
+    //     if($checkCase){
+    //         return $response
+    //          ->setError()
+    //         ->setPreviousUrl(route('project_site.create'))
+    //         ->setNextUrl(route('project_site.create'))
+    //         ->setMessage(trans('Given Project Already Added For Current Template'));
+    //     }
       
-        //  1) Persist the DB record first so we have an ID
-        if($request->input('logo_type') == 1){
-            $logoText = $request->input('logo_text');
-            $logoImage = null;
-        }
-        else{
-            $logoText = null;
-            $logoImage = $request->input('logo_image');
-        }
+    //     //  1) Persist the DB record first so we have an ID
+    //     if($request->input('logo_type') == 1){
+    //         $logoText = $request->input('logo_text');
+    //         $logoImage = null;
+    //     }
+    //     else{
+    //         $logoText = null;
+    //         $logoImage = $request->input('logo_image');
+    //     }
       
         
 
@@ -121,38 +122,38 @@ class ProjectSiteController extends BaseController
 
 
 
-        $amenities  = $request->input('amenities');
-        // Retrieve uploaded files
-        $uploadedAmenitiesFiles = $request->file('amenities.icon') ?: [];
+    //     $amenities  = $request->input('amenities');
+    //     // Retrieve uploaded files
+    //     $uploadedAmenitiesFiles = $request->file('amenities.icon') ?: [];
       
-        // Prepare arrays to match target format
-        $finalAmenities = [
-            'icon'       => [],
-            'amenity_id' => [],
-            'subtitle'   => [],
+    //     // Prepare arrays to match target format
+    //     $finalAmenities = [
+    //         'icon'       => [],
+    //         'amenity_id' => [],
+    //         'subtitle'   => [],
           
-        ];
+    //     ];
 
-        foreach ($amenities['amenity_id'] as $index => $amenityId) {
-            $iconPath = null;
+    //     foreach ($amenities['amenity_id'] as $index => $amenityId) {
+    //         $iconPath = null;
           
-            if (isset($uploadedAmenitiesFiles[$index]) && $uploadedAmenitiesFiles[$index]->isValid()) {
-                $file = $uploadedAmenitiesFiles[$index];
-                if ($file->isValid()) {
-                    $iconPath = \Illuminate\Support\Str::uuid() . '_' . time() . '.' . $file->getClientOriginalExtension();
-                    $file->move(public_path('amenities_icons'), $iconPath);
-                }
-            }
-            // Use existing icon if no new upload
-            elseif (!empty($amenities['existing_icon'][$index])) {
-                $iconPath = $amenities['existing_icon'][$index];
-            }
+    //         if (isset($uploadedAmenitiesFiles[$index]) && $uploadedAmenitiesFiles[$index]->isValid()) {
+    //             $file = $uploadedAmenitiesFiles[$index];
+    //             if ($file->isValid()) {
+    //                 $iconPath = \Illuminate\Support\Str::uuid() . '_' . time() . '.' . $file->getClientOriginalExtension();
+    //                 $file->move(public_path('amenities_icons'), $iconPath);
+    //             }
+    //         }
+    //         // Use existing icon if no new upload
+    //         elseif (!empty($amenities['existing_icon'][$index])) {
+    //             $iconPath = $amenities['existing_icon'][$index];
+    //         }
           
-            $finalAmenities['icon'][]       = $iconPath;
-            $finalAmenities['amenity_id'][] = $amenityId;
-            $finalAmenities['subtitle'][]   = $amenities['subtitle'][$index] ?? null;
-        }
-         $finalAmenitiesJSON=json_encode($finalAmenities);
+    //         $finalAmenities['icon'][]       = $iconPath;
+    //         $finalAmenities['amenity_id'][] = $amenityId;
+    //         $finalAmenities['subtitle'][]   = $amenities['subtitle'][$index] ?? null;
+    //     }
+    //      $finalAmenitiesJSON=json_encode($finalAmenities);
 
      
 
@@ -160,72 +161,72 @@ class ProjectSiteController extends BaseController
 
 
 
-        $communityFeatures  = $request->input('community_features');
-        // Retrieve uploaded files
-        $uploadedCommunityFeatureFiles = $request->file('community_features.icon') ?: [];
+    //     $communityFeatures  = $request->input('community_features');
+    //     // Retrieve uploaded files
+    //     $uploadedCommunityFeatureFiles = $request->file('community_features.icon') ?: [];
         
-        // Prepare arrays to match target format
-        $finalCommunityFeatures = [
-            'icon'       => [],
-            'feature_id' => [],
-            'subtitle'   => [],
+    //     // Prepare arrays to match target format
+    //     $finalCommunityFeatures = [
+    //         'icon'       => [],
+    //         'feature_id' => [],
+    //         'subtitle'   => [],
           
-        ];
-        foreach ($communityFeatures['feature_id'] as $index => $featureId) {
-            $iconPath2 = null;
+    //     ];
+    //     foreach ($communityFeatures['feature_id'] as $index => $featureId) {
+    //         $iconPath2 = null;
 
-            if (isset($uploadedCommunityFeatureFiles[$index]) && $uploadedCommunityFeatureFiles[$index]->isValid()) {
-                $file2 = $uploadedCommunityFeatureFiles[$index];
-                if ($file2->isValid()) {
-                    $iconPath2 = \Illuminate\Support\Str::uuid() . '_' . time() . '.' . $file2->getClientOriginalExtension();
-                    $file2->move(public_path('community_feature_icons'), $iconPath2);
-                }
-            }
-            // Use existing icon if no new upload
-            elseif (!empty($communityFeatures['existing_icon'][$index])) {
-                $iconPath2 = $communityFeatures['existing_icon'][$index];
-            }
+    //         if (isset($uploadedCommunityFeatureFiles[$index]) && $uploadedCommunityFeatureFiles[$index]->isValid()) {
+    //             $file2 = $uploadedCommunityFeatureFiles[$index];
+    //             if ($file2->isValid()) {
+    //                 $iconPath2 = \Illuminate\Support\Str::uuid() . '_' . time() . '.' . $file2->getClientOriginalExtension();
+    //                 $file2->move(public_path('community_feature_icons'), $iconPath2);
+    //             }
+    //         }
+    //         // Use existing icon if no new upload
+    //         elseif (!empty($communityFeatures['existing_icon'][$index])) {
+    //             $iconPath2 = $communityFeatures['existing_icon'][$index];
+    //         }
 
 
-            $finalCommunityFeatures['icon'][]       = $iconPath;
-            $finalCommunityFeatures['feature_id'][] = $featureId;
-            $finalCommunityFeatures['subtitle'][]   = $communityFeatures['subtitle'][$index] ?? null;
+    //         $finalCommunityFeatures['icon'][]       = $iconPath;
+    //         $finalCommunityFeatures['feature_id'][] = $featureId;
+    //         $finalCommunityFeatures['subtitle'][]   = $communityFeatures['subtitle'][$index] ?? null;
          
-        }
-        $finalCommunityFeaturesJSON=json_encode($finalCommunityFeatures);
+    //     }
+    //     $finalCommunityFeaturesJSON=json_encode($finalCommunityFeatures);
 
 
    
   
-        $secondary_bullet_points  = $request->input('secondary_bullet_points');
-        // Retrieve uploaded files
-        $uploadedSecondaryBulletFiles = $request->file('secondary_bullet_points.icon') ?: [];
+    //     $secondary_bullet_points  = $request->input('secondary_bullet_points');
+    //     // Retrieve uploaded files
+    //     $uploadedSecondaryBulletFiles = $request->file('secondary_bullet_points.icon') ?: [];
       
-        // Prepare arrays to match target format
-        $finalSecBullets = [
-            'icon'       => [],
-            'title' => [],
-            'subtitle'   => [],
+    //     // Prepare arrays to match target format
+    //     $finalSecBullets = [
+    //         'icon'       => [],
+    //         'title' => [],
+    //         'subtitle'   => [],
           
-        ];
-        foreach ($secondary_bullet_points['title'] as $index => $title) {
-            $subtitleSecBullets = $secondary_bullet_points['subtitle'][$index] ?? null;
-            $existingFileSecBullets = $secondary_bullet_points['icon'][$index] ?? null;
-            $fileNameSecBullets = $existingFileSecBullets;
+    //     ];
+    //     foreach ($secondary_bullet_points['title'] as $index => $title) {
+    //         $subtitleSecBullets = $secondary_bullet_points['subtitle'][$index] ?? null;
+    //         $existingFileSecBullets = $secondary_bullet_points['icon'][$index] ?? null;
+    //         $fileNameSecBullets = $existingFileSecBullets;
 
-             // Handle new upload if provided
-            if (isset($uploadedSecondaryBulletFiles[$index]) && $uploadedSecondaryBulletFiles[$index]->isValid()) {
-                $file = $uploadedSecondaryBulletFiles[$index];
-                $fileNameSecBullets = \Illuminate\Support\Str::uuid() . '_' . time() . '.' . $file->getClientOriginalExtension();
-                $file->move(public_path('secondary_bullet_points_icons'), $fileNameSecBullets);
-            }
+    //          // Handle new upload if provided
+    //         if (isset($uploadedSecondaryBulletFiles[$index]) && $uploadedSecondaryBulletFiles[$index]->isValid()) {
+    //             $file = $uploadedSecondaryBulletFiles[$index];
+    //             $fileNameSecBullets = \Illuminate\Support\Str::uuid() . '_' . time() . '.' . $file->getClientOriginalExtension();
+    //             $file->move(public_path('secondary_bullet_points_icons'), $fileNameSecBullets);
+    //         }
         
-            $finalSecBullets['icon'][]       = $fileNameSecBullets;
-            $finalSecBullets['title'][] = $title;
-            $finalSecBullets['subtitle'][]   = $subtitleSecBullets;
+    //         $finalSecBullets['icon'][]       = $fileNameSecBullets;
+    //         $finalSecBullets['title'][] = $title;
+    //         $finalSecBullets['subtitle'][]   = $subtitleSecBullets;
          
-        }
-        $finalSecBulletsJSON=json_encode($finalSecBullets);
+    //     }
+    //     $finalSecBulletsJSON=json_encode($finalSecBullets);
 
 
 
@@ -239,35 +240,35 @@ class ProjectSiteController extends BaseController
 
 
 
-        $tertiary_bullet_points  = $request->input('tertiary_bullet_points');
-        // Retrieve uploaded files
-        $uploadedTertiaryBulletFiles = $request->file('tertiary_bullet_points.icon') ?: [];
+    //     $tertiary_bullet_points  = $request->input('tertiary_bullet_points');
+    //     // Retrieve uploaded files
+    //     $uploadedTertiaryBulletFiles = $request->file('tertiary_bullet_points.icon') ?: [];
       
-        // Prepare arrays to match target format
-        $finalTerBullets = [
-            'icon'       => [],
-            'title' => [],
-            'subtitle'   => [],
+    //     // Prepare arrays to match target format
+    //     $finalTerBullets = [
+    //         'icon'       => [],
+    //         'title' => [],
+    //         'subtitle'   => [],
           
-        ];
-        foreach ($tertiary_bullet_points['title'] as $index => $title) {
-            $subtitleTerBullets = $tertiary_bullet_points['subtitle'][$index] ?? null;
-            $existingFileTerBullets = $tertiary_bullet_points['icon'][$index] ?? null;
-            $fileNameTerBullets = $existingFileTerBullets;
+    //     ];
+    //     foreach ($tertiary_bullet_points['title'] as $index => $title) {
+    //         $subtitleTerBullets = $tertiary_bullet_points['subtitle'][$index] ?? null;
+    //         $existingFileTerBullets = $tertiary_bullet_points['icon'][$index] ?? null;
+    //         $fileNameTerBullets = $existingFileTerBullets;
 
-             // Handle new upload if provided
-            if (isset($uploadedTertiaryBulletFiles[$index]) && $uploadedTertiaryBulletFiles[$index]->isValid()) {
-                $file = $uploadedTertiaryBulletFiles[$index];
-                $fileNameTerBullets = \Illuminate\Support\Str::uuid() . '_' . time() . '.' . $file->getClientOriginalExtension();
-                $file->move(public_path('tertiary_bullets_icons'), $fileNameTerBullets);
-            }
+    //          // Handle new upload if provided
+    //         if (isset($uploadedTertiaryBulletFiles[$index]) && $uploadedTertiaryBulletFiles[$index]->isValid()) {
+    //             $file = $uploadedTertiaryBulletFiles[$index];
+    //             $fileNameTerBullets = \Illuminate\Support\Str::uuid() . '_' . time() . '.' . $file->getClientOriginalExtension();
+    //             $file->move(public_path('tertiary_bullets_icons'), $fileNameTerBullets);
+    //         }
         
-            $finalTerBullets['icon'][]       = $fileNameTerBullets;
-            $finalTerBullets['title'][] = $title;
-            $finalTerBullets['subtitle'][]   = $subtitleTerBullets;
+    //         $finalTerBullets['icon'][]       = $fileNameTerBullets;
+    //         $finalTerBullets['title'][] = $title;
+    //         $finalTerBullets['subtitle'][]   = $subtitleTerBullets;
          
-        }
-        $finalTerBulletsJSON=json_encode($finalTerBullets);
+    //     }
+    //     $finalTerBulletsJSON=json_encode($finalTerBullets);
 
 
 
@@ -289,35 +290,35 @@ class ProjectSiteController extends BaseController
 
 
 
-        $quarternary_bullet_points  = $request->input('quarternary_bullet_points');
-        // Retrieve uploaded files
-        $uploadedQuarternaryBulletFiles = $request->file('quarternary_bullet_points.icon') ?: [];
+    //     $quarternary_bullet_points  = $request->input('quarternary_bullet_points');
+    //     // Retrieve uploaded files
+    //     $uploadedQuarternaryBulletFiles = $request->file('quarternary_bullet_points.icon') ?: [];
       
-        // Prepare arrays to match target format
-        $finalQuarBullets = [
-            'icon'       => [],
-            'title' => [],
-            'subtitle'   => [],
+    //     // Prepare arrays to match target format
+    //     $finalQuarBullets = [
+    //         'icon'       => [],
+    //         'title' => [],
+    //         'subtitle'   => [],
           
-        ];
-        foreach ($quarternary_bullet_points['title'] as $index => $title) {
-            $subtitleQuarBullets = $quarternary_bullet_points['subtitle'][$index] ?? null;
-            $existingFileQuarBullets = $quarternary_bullet_points['icon'][$index] ?? null;
-            $fileNameQuarBullets = $existingFileQuarBullets;
+    //     ];
+    //     foreach ($quarternary_bullet_points['title'] as $index => $title) {
+    //         $subtitleQuarBullets = $quarternary_bullet_points['subtitle'][$index] ?? null;
+    //         $existingFileQuarBullets = $quarternary_bullet_points['icon'][$index] ?? null;
+    //         $fileNameQuarBullets = $existingFileQuarBullets;
 
-             // Handle new upload if provided
-            if (isset($uploadedQuarternaryBulletFiles[$index]) && $uploadedQuarternaryBulletFiles[$index]->isValid()) {
-                $file = $uploadedQuarternaryBulletFiles[$index];
-                $fileNameQuarBullets = \Illuminate\Support\Str::uuid() . '_' . time() . '.' . $file->getClientOriginalExtension();
-                $file->move(public_path('quarternary_bullets_icons'), $fileNameQuarBullets);
-            }
+    //          // Handle new upload if provided
+    //         if (isset($uploadedQuarternaryBulletFiles[$index]) && $uploadedQuarternaryBulletFiles[$index]->isValid()) {
+    //             $file = $uploadedQuarternaryBulletFiles[$index];
+    //             $fileNameQuarBullets = \Illuminate\Support\Str::uuid() . '_' . time() . '.' . $file->getClientOriginalExtension();
+    //             $file->move(public_path('quarternary_bullets_icons'), $fileNameQuarBullets);
+    //         }
         
-            $finalQuarBullets['icon'][]       = $fileNameQuarBullets;
-            $finalQuarBullets['title'][] = $title;
-            $finalQuarBullets['subtitle'][]   = $subtitleQuarBullets;
+    //         $finalQuarBullets['icon'][]       = $fileNameQuarBullets;
+    //         $finalQuarBullets['title'][] = $title;
+    //         $finalQuarBullets['subtitle'][]   = $subtitleQuarBullets;
          
-        }
-        $finalQuarBulletsJSON=json_encode($finalQuarBullets);
+    //     }
+    //     $finalQuarBulletsJSON=json_encode($finalQuarBullets);
 
 
 
@@ -328,24 +329,24 @@ class ProjectSiteController extends BaseController
 
 
 
-        $location_section_bullets  = $request->input('location_section_bullets');
+    //     $location_section_bullets  = $request->input('location_section_bullets');
     
-        // Prepare arrays to match target format
-        $finalLocationBullets = [
-            'title' => [],
-            'subtitle'   => [],
+    //     // Prepare arrays to match target format
+    //     $finalLocationBullets = [
+    //         'title' => [],
+    //         'subtitle'   => [],
           
-        ];
-        foreach ($location_section_bullets['title'] as $index => $title) {
-            $subtitleLocationBullets = $location_section_bullets['subtitle'][$index] ?? null;
+    //     ];
+    //     foreach ($location_section_bullets['title'] as $index => $title) {
+    //         $subtitleLocationBullets = $location_section_bullets['subtitle'][$index] ?? null;
           
         
 
-            $finalLocationBullets['title'][] = $title;
-            $finalLocationBullets['subtitle'][]   = $subtitleLocationBullets;
+    //         $finalLocationBullets['title'][] = $title;
+    //         $finalLocationBullets['subtitle'][]   = $subtitleLocationBullets;
          
-        }
-        $finalLocationBulletsJSON=json_encode($finalLocationBullets);
+    //     }
+    //     $finalLocationBulletsJSON=json_encode($finalLocationBullets);
 
 
 
@@ -359,196 +360,591 @@ class ProjectSiteController extends BaseController
 
 
 
-     
-
-   
-   
-        // $resultArray  = [
-        //       'project_id'  => $request->input('project_id'),
-        //     'template_id' => $request->input('template_id'),
-        //     'site_url'    => $request->input('site_url'),      // e.g. "codirotech.com"
-        //     'launch_date' => $request->input('launch_date'),
-        //     'heading' => $request->input('heading'),
-        //     'sub_title' => $request->input('sub_title'),
-        //     'end_date'    => $request->input('end_date'),
-        //     'whatsapp_number'    => $request->input('whatsapp_number'),
-        //      'email'    => $request->input('email'),
-        //     'phone_number'    => $request->input('phone_number'),
-        //      'logo_type'    => $request->input('logo_type'),
-        //      'logo_text'    => $logoText,
-        //      'logo_image'    => $logoImage,
-        //     'secondary_title'    => $request->input('secondary_title'),
-        //     'secondary_description'    => $request->input('secondary_description'),
-        //     'amenities_title'    => $request->input('amenities_title'),
-        //     'amenities_description'    => $request->input('amenities_description'),
-        //     'community_features_title'    => $request->input('community_features_title'),
-        //     'community_features_description'    => $request->input('community_features_description'),
-        //     'tertiary_title'    => $request->input('tertiary_title'),
-        //     'tertiary_description'    => $request->input('tertiary_description'),
-        //     'quarternary_title'    => $request->input('quaternary_title'),
-        //     'quarternary_description'    => $request->input('quaternary_description'),
-        //     'footer_description'    => $request->input('footer_description'),
-        //     'footer_line'    => $request->input('footer_line'),
-        //     'facebook'    => $request->input('facebook'),
-        //     'twitter'    => $request->input('twitter'),
-        //     'instagram'    => $request->input('instagram'),
-        //     'linkedin'    => $request->input('linkedin'),
-        //     'address'    => $request->input('address'),
-        //     'video'    => $request->input('video'),
-        //     'secondary_image_one'    => $request->input('secondary_image_one'),
-        //     'secondary_image_two'    => $request->input('secondary_image_two'),
-        //     'secondary_image_three'    => $request->input('secondary_image_three'),
-        //     'secondary_image_four'    => $request->input('secondary_image_four'),
-        //     'tertiary_banner_image'    => $request->input('tertiary_banner_image'),
-        //     'quarternary_banner_image'    => $request->input('quarternary_banner_image'),
-        //     'header_banner_image'    => $request->input('header_banner_image'),
-        //     'community_feature_banner_image'    => $request->input('community_feature_banner_image'),
-        //     'property_section_title'    => $request->input('property_section_title'),
-        //     'property_section_description'    => $request->input('property_section_description'),
-        //      'location_section_title'    => $request->input('location_section_title'),
-        //     'location_section_description'    => $request->input('location_section_description'),
-        //     'amenities'              =>$finalAmenitiesJSON,
-        //     'secondary_bullet_points'              =>$finalSecBulletsJSON,
-        //      'community_features'              =>$finalCommunityFeaturesJSON,
-        //       'tertiary_bullet_points'              =>$finalTerBulletsJSON,
-        //        'quarternary_bullet_points'              =>$finalQuarBulletsJSON,
-        //           'location_section_bullets'              =>$finalLocationBulletsJSON,
-        //         'images'              =>json_encode($request->input('images', [])),
-        //          'faqs'              =>json_encode($request->input('faqs', [])),
-        // ];
-
-        // dd($resultArray);
-        $site = ProjectSite::create([
-            'project_id'  => $request->input('project_id'),
-            'template_id' => $request->input('template_id'),
-            'site_url'    => $request->input('site_url'),      // e.g. "codirotech.com"
-            'launch_date' => $request->input('launch_date'),
-            'heading' => $request->input('heading'),
-            'sub_title' => $request->input('sub_title'),
-            'end_date'    => $request->input('end_date'),
-            'whatsapp_number'    => $request->input('whatsapp_number'),
-             'email'    => $request->input('email'),
-            'phone_number'    => $request->input('phone_number'),
-             'logo_type'    => $request->input('logo_type'),
-             'logo_text'    => $logoText,
-             'logo_image'    => $logoImage,
-            'secondary_title'    => $request->input('secondary_title'),
-            'secondary_description'    => $request->input('secondary_description'),
-            'amenities_title'    => $request->input('amenities_title'),
-            'amenities_description'    => $request->input('amenities_description'),
-            'community_features_title'    => $request->input('community_features_title'),
-            'community_features_description'    => $request->input('community_features_description'),
-            'tertiary_title'    => $request->input('tertiary_title'),
-            'tertiary_description'    => $request->input('tertiary_description'),
-            'quarternary_title'    => $request->input('quarternary_title'),
-            'quarternary_description'    => $request->input('quarternary_description'),
-            'footer_description'    => $request->input('footer_description'),
-            'footer_line'    => $request->input('footer_line'),
-            'facebook'    => $request->input('facebook'),
-            'twitter'    => $request->input('twitter'),
-            'instagram'    => $request->input('instagram'),
-            'linkedin'    => $request->input('linkedin'),
-            'address'    => $request->input('address'),
-            'video'    => $request->input('video'),
-            'secondary_image_one'    => $request->input('secondary_image_one'),
-            'secondary_image_two'    => $request->input('secondary_image_two'),
-            'secondary_image_three'    => $request->input('secondary_image_three'),
-            'secondary_image_four'    => $request->input('secondary_image_four'),
-            'tertiary_banner_image'    => $request->input('tertiary_banner_image'),
-            'quarternary_banner_image'    => $request->input('quarternary_banner_image'),
-            'header_banner_image'    => $request->input('header_banner_image'),
-            'community_feature_banner_image'    => $request->input('community_feature_banner_image'),
-            'properties_section_title'    => $request->input('properties_section_title'),
-            'properties_section_description'    => $request->input('properties_section_description'),
-             'location_section_title'    => $request->input('location_section_title'),
-            'location_section_description'    => $request->input('location_section_description'),
-            'amenities'              =>$finalAmenitiesJSON,
-            'secondary_bullet_points'              =>$finalSecBulletsJSON,
-             'community_features'              =>$finalCommunityFeaturesJSON,
-              'tertiary_bullet_points'              =>$finalTerBulletsJSON,
-               'quarternary_bullet_points'              =>$finalQuarBulletsJSON,
-                  'location_section_bullets'              =>$finalLocationBulletsJSON,
-                'images'              =>json_encode($request->input('images', [])),
-                 'faqs'              =>json_encode($request->input('faqs', [])),
-        ]);
-        // $site = ProjectSite::where('id',1)->first();
     
-        $template = Template::findOrFail($site->template_id);
+   
+ 
+    //     $site = ProjectSite::create([
+    //         'project_id'  => $request->input('project_id'),
+    //         'template_id' => $request->input('template_id'),
+    //         'site_url'    => $request->input('site_url'),      // e.g. "codirotech.com"
+    //         'launch_date' => $request->input('launch_date'),
+    //         'heading' => $request->input('heading'),
+    //         'sub_title' => $request->input('sub_title'),
+    //         'end_date'    => $request->input('end_date'),
+    //         'whatsapp_number'    => $request->input('whatsapp_number'),
+    //          'email'    => $request->input('email'),
+    //         'phone_number'    => $request->input('phone_number'),
+    //          'logo_type'    => $request->input('logo_type'),
+    //          'logo_text'    => $logoText,
+    //          'logo_image'    => $logoImage,
+    //         'secondary_title'    => $request->input('secondary_title'),
+    //         'secondary_description'    => $request->input('secondary_description'),
+    //         'amenities_title'    => $request->input('amenities_title'),
+    //         'amenities_description'    => $request->input('amenities_description'),
+    //         'community_features_title'    => $request->input('community_features_title'),
+    //         'community_features_description'    => $request->input('community_features_description'),
+    //         'tertiary_title'    => $request->input('tertiary_title'),
+    //         'tertiary_description'    => $request->input('tertiary_description'),
+    //         'quarternary_title'    => $request->input('quarternary_title'),
+    //         'quarternary_description'    => $request->input('quarternary_description'),
+    //         'footer_description'    => $request->input('footer_description'),
+    //         'footer_line'    => $request->input('footer_line'),
+    //         'facebook'    => $request->input('facebook'),
+    //         'twitter'    => $request->input('twitter'),
+    //         'instagram'    => $request->input('instagram'),
+    //         'linkedin'    => $request->input('linkedin'),
+    //         'address'    => $request->input('address'),
+    //         'video'    => $request->input('video'),
+    //         'secondary_image_one'    => $request->input('secondary_image_one'),
+    //         'secondary_image_two'    => $request->input('secondary_image_two'),
+    //         'secondary_image_three'    => $request->input('secondary_image_three'),
+    //         'secondary_image_four'    => $request->input('secondary_image_four'),
+    //         'tertiary_banner_image'    => $request->input('tertiary_banner_image'),
+    //         'quarternary_banner_image'    => $request->input('quarternary_banner_image'),
+    //         'header_banner_image'    => $request->input('header_banner_image'),
+    //         'community_feature_banner_image'    => $request->input('community_feature_banner_image'),
+    //         'properties_section_title'    => $request->input('properties_section_title'),
+    //         'properties_section_description'    => $request->input('properties_section_description'),
+    //          'location_section_title'    => $request->input('location_section_title'),
+    //         'location_section_description'    => $request->input('location_section_description'),
+    //         'amenities'              =>$finalAmenitiesJSON,
+    //         'secondary_bullet_points'              =>$finalSecBulletsJSON,
+    //          'community_features'              =>$finalCommunityFeaturesJSON,
+    //           'tertiary_bullet_points'              =>$finalTerBulletsJSON,
+    //            'quarternary_bullet_points'              =>$finalQuarBulletsJSON,
+    //               'location_section_bullets'              =>$finalLocationBulletsJSON,
+    //             'images'              =>json_encode($request->input('images', [])),
+    //              'faqs'              =>json_encode($request->input('faqs', [])),
+    //     ]);
+    //     // $site = ProjectSite::where('id',1)->first();
+    
+    //     $template = Template::findOrFail($site->template_id);
 
-        // Compute the full path to the template’s root
-        $templateRoot = base_path("public/{$template->directory}");
-        $envFile = $templateRoot . '/.env';
+    //     // Compute the full path to the template’s root
+    //     $templateRoot = base_path("public/{$template->directory}");
+    //     $envFile = $templateRoot . '/.env';
 
-        // Get project
-        $project = Project::findOrFail($site->project_id);
+    //     // Get project
+    //     $project = Project::findOrFail($site->project_id);
 
-        // Get the project slug
-        $slug = Slug::where('reference_id',$project->id)->where('reference_type', 'Botble\RealEstate\Models\Project')->where('prefix','projects')->value('key');
+    //     // Get the project slug
+    //     $slug = Slug::where('reference_id',$project->id)->where('reference_type', 'Botble\RealEstate\Models\Project')->where('prefix','projects')->value('key');
             
-        // Fallback to project ID if no slug found (optional)
-        $slug = $slug ?? $project->id;
+    //     // Fallback to project ID if no slug found (optional)
+    //     $slug = $slug ?? $project->id;
 
-        $baseUrl = config('app.url') . '/api/project_site/'.$site->template_id.'/'. $slug;
-        $line    = "BASE_URL={$baseUrl}";
+    //     $baseUrl = config('app.url') . '/api/project_site/'.$site->template_id.'/'. $slug;
+    //     $line    = "BASE_URL={$baseUrl}";
 
-        if (! File::exists($envFile)) {
-            File::put($envFile, $line . PHP_EOL);
-        } else {
-            $contents = File::get($envFile);
-            if (Str::contains($contents, 'BASE_URL=')) {
-                // replace existing
-                $contents = preg_replace(
-                    '/^BASE_URL=.*$/m',
-                    $line,
-                    $contents
-                );
-            } else {
-                 $contents .= PHP_EOL . $line . PHP_EOL;
-            }
-            File::put($envFile, $contents);
-        }
+    //     if (!File::exists($envFile)) {
+    //         File::put($envFile, $line . PHP_EOL);
+    //     } else {
+    //         $contents = File::get($envFile);
+    //         if (Str::contains($contents, 'BASE_URL=')) {
+    //             // replace existing
+    //             $contents = preg_replace(
+    //                 '/^BASE_URL=.*$/m',
+    //                 $line,
+    //                 $contents
+    //             );
+    //         } else {
+    //              $contents .= PHP_EOL . $line . PHP_EOL;
+    //         }
+    //         File::put($envFile, $contents);
+    //     }
 
-        // 3) Run `npm run build` inside that folder
+    //     // 3) Run `npm run build` inside that folder
          
        
-            try {
-            $process = Process::fromShellCommandline('npm run build', $templateRoot);
-            $process->setTimeout(300);
-            $process->run();
+    //         try {
+    //         $process = Process::fromShellCommandline('npm run build', $templateRoot);
+    //         $process->setTimeout(300);
+    //         $process->run();
 
-            if (! $process->isSuccessful()) {
-                throw new ProcessFailedException($process);
-            }
-        } catch (\Throwable $e) {
-            Log::error("Template build failed: " . $e->getMessage());
-            return back()->withErrors([
-                'build' => 'Could not build template assets from npm run build command. Check logs.'
-            ]);
-        }
+    //         if (! $process->isSuccessful()) {
+    //             throw new ProcessFailedException($process);
+    //         }
+    //     } catch (\Throwable $e) {
+    //         Log::error("Template build failed: " . $e->getMessage());
+    //         return back()->withErrors([
+    //             'build' => 'Could not build template assets from npm run build command. Check logs.'
+    //         ]);
+    //     }
 
         
 
-        // 4) Copy the newly-built folder to the domain’s public_html
-        $buildDirName = $template->build_directory; // e.g. ".next" or "build" or "dist"
-        $source        = "{$templateRoot}/{$buildDirName}";
-        $destination   = public_path("domains/{$site->site_url}/public_html");
+    //     // 4) Copy the newly-built folder to the domain’s public_html
+    //     $buildDirName = $template->build_directory; // e.g. ".next" or "build" or "dist"
+    //     $source        = "{$templateRoot}/{$buildDirName}";
+    //     $destination   = public_path("domains/{$site->site_url}/public_html");
 
 
-        // ensure target exists (or clean old)
-        if (File::exists($destination)) {
-            File::deleteDirectory($destination);
-        }
-        // copy everything from source → destination
-        File::copyDirectory($source, $destination);
+    //     // ensure target exists (or clean old)
+    //     if (File::exists($destination)) {
+    //         File::deleteDirectory($destination);
+    //     }
+    //     // copy everything from source → destination
+    //     File::copyDirectory($source, $destination);
 
 
      
    
-        return $response
-            ->setPreviousUrl(route('project-site.index'))
-            ->setNextUrl(route('project-site.edit', $site->id))
-            ->setMessage(trans('core/base::notices.create_success_message'));
-    }
+    //     return $response
+    //         ->setPreviousUrl(route('project-site.index'))
+    //         ->setNextUrl(route('project-site.edit', $site->id))
+    //         ->setMessage(trans('core/base::notices.create_success_message'));
+    // }
+
+
+
+    public function store(ProjectSiteRequest $request, BaseHttpResponse $response)
+{
+    return DB::transaction(function () use ($request, $response) {
+        try {
+            $checkCase = ProjectSite::where('project_id', $request->input('project_id'))
+                ->where('template_id', $request->input('template_id'))
+                ->first();
+
+            if ($checkCase) {
+                return $response
+                    ->setError()
+                     ->withInput() // Add this line to flash input data
+                    ->setPreviousUrl(route('project_site.create'))
+                    ->setNextUrl(route('project_site.create'))
+                    ->setMessage(trans('Given Project Already Added For Current Template'));
+            }
+
+            // Handle logo type
+            if ($request->input('logo_type') == 1) {
+                $logoText = $request->input('logo_text');
+                $logoImage = null;
+            } else {
+                $logoText = null;
+                $logoImage = $request->input('logo_image');
+            }
+
+            // Process amenities
+            $amenities = $request->input('amenities');
+            $uploadedAmenitiesFiles = $request->file('amenities.icon') ?: [];
+            $finalAmenities = [
+                'icon' => [],
+                'amenity_id' => [],
+                'subtitle' => [],
+            ];
+
+            foreach ($amenities['amenity_id'] as $index => $amenityId) {
+                $iconPath = null;
+                if (isset($uploadedAmenitiesFiles[$index]) && $uploadedAmenitiesFiles[$index]->isValid()) {
+                    $file = $uploadedAmenitiesFiles[$index];
+                    if ($file->isValid()) {
+                        $iconPath = \Illuminate\Support\Str::uuid() . '_' . time() . '.' . $file->getClientOriginalExtension();
+                        $file->move(public_path('amenities_icons'), $iconPath);
+                    }
+                } elseif (!empty($amenities['existing_icon'][$index])) {
+                    $iconPath = $amenities['existing_icon'][$index];
+                }
+
+                $finalAmenities['icon'][] = $iconPath;
+                $finalAmenities['amenity_id'][] = $amenityId;
+                $finalAmenities['subtitle'][] = $amenities['subtitle'][$index] ?? null;
+            }
+            $finalAmenitiesJSON = json_encode($finalAmenities);
+
+            // Process community features
+            $communityFeatures = $request->input('community_features');
+            $uploadedCommunityFeatureFiles = $request->file('community_features.icon') ?: [];
+            $finalCommunityFeatures = [
+                'icon' => [],
+                'feature_id' => [],
+                'subtitle' => [],
+            ];
+
+            foreach ($communityFeatures['feature_id'] as $index => $featureId) {
+                $iconPath2 = null;
+                if (isset($uploadedCommunityFeatureFiles[$index]) && $uploadedCommunityFeatureFiles[$index]->isValid()) {
+                    $file2 = $uploadedCommunityFeatureFiles[$index];
+                    if ($file2->isValid()) {
+                        $iconPath2 = \Illuminate\Support\Str::uuid() . '_' . time() . '.' . $file2->getClientOriginalExtension();
+                        $file2->move(public_path('community_feature_icons'), $iconPath2);
+                    }
+                } elseif (!empty($communityFeatures['existing_icon'][$index])) {
+                    $iconPath2 = $communityFeatures['existing_icon'][$index];
+                }
+
+                $finalCommunityFeatures['icon'][] = $iconPath2;
+                $finalCommunityFeatures['feature_id'][] = $featureId;
+                $finalCommunityFeatures['subtitle'][] = $communityFeatures['subtitle'][$index] ?? null;
+            }
+            $finalCommunityFeaturesJSON = json_encode($finalCommunityFeatures);
+
+            // Process secondary bullet points
+            $secondary_bullet_points = $request->input('secondary_bullet_points');
+            $uploadedSecondaryBulletFiles = $request->file('secondary_bullet_points.icon') ?: [];
+            $finalSecBullets = [
+                'icon' => [],
+                'title' => [],
+                'subtitle' => [],
+            ];
+
+            foreach ($secondary_bullet_points['title'] as $index => $title) {
+                $subtitleSecBullets = $secondary_bullet_points['subtitle'][$index] ?? null;
+                $existingFileSecBullets = $secondary_bullet_points['icon'][$index] ?? null;
+                $fileNameSecBullets = $existingFileSecBullets;
+
+                if (isset($uploadedSecondaryBulletFiles[$index]) && $uploadedSecondaryBulletFiles[$index]->isValid()) {
+                    $file = $uploadedSecondaryBulletFiles[$index];
+                    $fileNameSecBullets = \Illuminate\Support\Str::uuid() . '_' . time() . '.' . $file->getClientOriginalExtension();
+                    $file->move(public_path('secondary_bullet_points_icons'), $fileNameSecBullets);
+                }
+
+                $finalSecBullets['icon'][] = $fileNameSecBullets;
+                $finalSecBullets['title'][] = $title;
+                $finalSecBullets['subtitle'][] = $subtitleSecBullets;
+            }
+            $finalSecBulletsJSON = json_encode($finalSecBullets);
+
+            // Process tertiary bullet points
+            $tertiary_bullet_points = $request->input('tertiary_bullet_points');
+            $uploadedTertiaryBulletFiles = $request->file('tertiary_bullet_points.icon') ?: [];
+            $finalTerBullets = [
+                'icon' => [],
+                'title' => [],
+                'subtitle' => [],
+            ];
+
+            foreach ($tertiary_bullet_points['title'] as $index => $title) {
+                $subtitleTerBullets = $tertiary_bullet_points['subtitle'][$index] ?? null;
+                $existingFileTerBullets = $tertiary_bullet_points['icon'][$index] ?? null;
+                $fileNameTerBullets = $existingFileTerBullets;
+
+                if (isset($uploadedTertiaryBulletFiles[$index]) && $uploadedTertiaryBulletFiles[$index]->isValid()) {
+                    $file = $uploadedTertiaryBulletFiles[$index];
+                    $fileNameTerBullets = \Illuminate\Support\Str::uuid() . '_' . time() . '.' . $file->getClientOriginalExtension();
+                    $file->move(public_path('tertiary_bullets_icons'), $fileNameTerBullets);
+                }
+
+                $finalTerBullets['icon'][] = $fileNameTerBullets;
+                $finalTerBullets['title'][] = $title;
+                $finalTerBullets['subtitle'][] = $subtitleTerBullets;
+            }
+            $finalTerBulletsJSON = json_encode($finalTerBullets);
+
+            // Process quarternary bullet points
+            $quarternary_bullet_points = $request->input('quarternary_bullet_points');
+            $uploadedQuarternaryBulletFiles = $request->file('quarternary_bullet_points.icon') ?: [];
+            $finalQuarBullets = [
+                'icon' => [],
+                'title' => [],
+                'subtitle' => [],
+            ];
+
+            foreach ($quarternary_bullet_points['title'] as $index => $title) {
+                $subtitleQuarBullets = $quarternary_bullet_points['subtitle'][$index] ?? null;
+                $existingFileQuarBullets = $quarternary_bullet_points['icon'][$index] ?? null;
+                $fileNameQuarBullets = $existingFileQuarBullets;
+
+                if (isset($uploadedQuarternaryBulletFiles[$index]) && $uploadedQuarternaryBulletFiles[$index]->isValid()) {
+                    $file = $uploadedQuarternaryBulletFiles[$index];
+                    $fileNameQuarBullets = \Illuminate\Support\Str::uuid() . '_' . time() . '.' . $file->getClientOriginalExtension();
+                    $file->move(public_path('quarternary_bullets_icons'), $fileNameQuarBullets);
+                }
+
+                $finalQuarBullets['icon'][] = $fileNameQuarBullets;
+                $finalQuarBullets['title'][] = $title;
+                $finalQuarBullets['subtitle'][] = $subtitleQuarBullets;
+            }
+            $finalQuarBulletsJSON = json_encode($finalQuarBullets);
+
+            // Process location section bullets
+            $location_section_bullets = $request->input('location_section_bullets');
+            $finalLocationBullets = [
+                'title' => [],
+                'subtitle' => [],
+            ];
+
+            foreach ($location_section_bullets['title'] as $index => $title) {
+                $subtitleLocationBullets = $location_section_bullets['subtitle'][$index] ?? null;
+                $finalLocationBullets['title'][] = $title;
+                $finalLocationBullets['subtitle'][] = $subtitleLocationBullets;
+            }
+            $finalLocationBulletsJSON = json_encode($finalLocationBullets);
+
+            // Create the project site record
+            $site = ProjectSite::create([
+                'project_id' => $request->input('project_id'),
+                'template_id' => $request->input('template_id'),
+                'site_url' => $request->input('site_url'),
+                'launch_date' => $request->input('launch_date'),
+                'heading' => $request->input('heading'),
+                'sub_title' => $request->input('sub_title'),
+                'end_date' => $request->input('end_date'),
+                'whatsapp_number' => $request->input('whatsapp_number'),
+                'email' => $request->input('email'),
+                'phone_number' => $request->input('phone_number'),
+                'logo_type' => $request->input('logo_type'),
+                'logo_text' => $logoText,
+                'logo_image' => $logoImage,
+                'secondary_title' => $request->input('secondary_title'),
+                'secondary_description' => $request->input('secondary_description'),
+                'amenities_title' => $request->input('amenities_title'),
+                'amenities_description' => $request->input('amenities_description'),
+                'community_features_title' => $request->input('community_features_title'),
+                'community_features_description' => $request->input('community_features_description'),
+                'tertiary_title' => $request->input('tertiary_title'),
+                'tertiary_description' => $request->input('tertiary_description'),
+                'quarternary_title' => $request->input('quarternary_title'),
+                'quarternary_description' => $request->input('quarternary_description'),
+                'footer_description' => $request->input('footer_description'),
+                'footer_line' => $request->input('footer_line'),
+                'facebook' => $request->input('facebook'),
+                'twitter' => $request->input('twitter'),
+                'instagram' => $request->input('instagram'),
+                'linkedin' => $request->input('linkedin'),
+                'address' => $request->input('address'),
+                'video' => $request->input('video'),
+                'secondary_image_one' => $request->input('secondary_image_one'),
+                'secondary_image_two' => $request->input('secondary_image_two'),
+                'secondary_image_three' => $request->input('secondary_image_three'),
+                'secondary_image_four' => $request->input('secondary_image_four'),
+                'tertiary_banner_image' => $request->input('tertiary_banner_image'),
+                'quarternary_banner_image' => $request->input('quarternary_banner_image'),
+                'header_banner_image' => $request->input('header_banner_image'),
+                'community_feature_banner_image' => $request->input('community_feature_banner_image'),
+                'properties_section_title' => $request->input('properties_section_title'),
+                'properties_section_description' => $request->input('properties_section_description'),
+                'location_section_title' => $request->input('location_section_title'),
+                'location_section_description' => $request->input('location_section_description'),
+                'amenities' => $finalAmenitiesJSON,
+                'secondary_bullet_points' => $finalSecBulletsJSON,
+                'community_features' => $finalCommunityFeaturesJSON,
+                'tertiary_bullet_points' => $finalTerBulletsJSON,
+                'quarternary_bullet_points' => $finalQuarBulletsJSON,
+                'location_section_bullets' => $finalLocationBulletsJSON,
+                'images' => json_encode($request->input('images', [])),
+                'faqs' => json_encode($request->input('faqs', [])),
+            ]);
+
+            $template = Template::findOrFail($site->template_id);
+            $templateRoot = base_path("public/{$template->directory}");
+            $envFile = $templateRoot . '/.env';
+
+            $project = Project::findOrFail($site->project_id);
+            $slug = Slug::where('reference_id', $project->id)
+                ->where('reference_type', 'Botble\RealEstate\Models\Project')
+                ->where('prefix', 'projects')
+                ->value('key');
+
+            $slug = $slug ?? $project->id;
+            $baseUrl = config('app.url') . '/api/project_site/' . $site->template_id . '/' . $slug;
+            $line = "BASE_URL={$baseUrl}";
+
+            try {
+                if (!File::exists($envFile)) {
+                     // Create new .env file with both VITE_API_* variables and BASE_URL
+                            $content = <<<ENV
+                    # For Templates
+                    VITE_API_BASE_URL=https://acrm.asquared.ae/api/project_site/
+                                    
+                    # For Live APIs
+                    VITE_API_LIVE=https://acrm.asquared.ae/api/
+                                    
+                    BASE_URL={$baseUrl}
+                    ENV;
+
+                 
+                    // $bytesWritten = File::put($envFile, $line . PHP_EOL);
+                    $bytesWritten = File::put($envFile, $content);
+                    if ($bytesWritten === false) {
+                        DB::rollBack(); // Manually roll back on error
+                        Log::error("Failed to create .env file at: {$envFile}");
+                         return $response
+                            ->setError()
+                            ->withInput() // Add this line to flash input data
+                            ->setPreviousUrl(route('project_site.create'))
+                            ->setNextUrl(route('project_site.create'))
+                            ->setMessage(trans("Failed to create .env file at: {$envFile}"));
+
+                        // throw new \Exception("Failed to create .env file.");
+                    }
+                     
+                    Log::info("Created new .env file with BASE_URL: {$line}");
+                } else {
+                    $contents = File::get($envFile);
+                
+                    // Remove existing BASE_URL if present
+                    $contents = preg_replace('/^BASE_URL=.*$/m', '', $contents);
+
+                  
+                    // Ensure we have exactly two newlines before adding BASE_URL
+                    $contents = trim($contents) . PHP_EOL . PHP_EOL . "BASE_URL={$baseUrl}" . PHP_EOL;
+
+                     // Ensure VITE_API_* variables are present
+                    if (!Str::contains($contents, 'VITE_API_BASE_URL=')) {
+                        $contents = "# For Templates\nVITE_API_BASE_URL=https://acrm.asquared.ae/api/project_site/\n\n" . $contents;
+                    }
+                    
+                    if (!Str::contains($contents, 'VITE_API_LIVE=')) {
+                        $contents = "# For Live APIs\nVITE_API_LIVE=https://acrm.asquared.ae/api/\n\n" . $contents;
+                    }
+    
+                    // Write the updated contents back
+                    $bytesWritten = File::put($envFile, $contents);
+                    if ($bytesWritten === false) {
+                         return $response
+                            ->setError()
+                            ->withInput() // Add this line to flash input data
+                            ->setPreviousUrl(route('project_site.create'))
+                            ->setNextUrl(route('project_site.create'))
+                            ->setMessage(trans("Failed to update .env file."));
+                        // throw new \Exception("Failed to update .env file.");
+                    }
+                    Log::info("Updated .env file with: {$line}");
+
+               
+                }
+
+                // Verify the update by reading back
+                $updatedContents = File::get($envFile);
+          
+                if (!Str::contains($updatedContents, $line)) {
+                      DB::rollBack(); // Manually roll back on error
+                    Log::error("Verification failed: BASE_URL not found in .env after update.");
+                     return $response
+                            ->setError()
+                            ->withInput() // Add this line to flash input data
+                            ->setPreviousUrl(route('project_site.create'))
+                            ->setNextUrl(route('project_site.create'))
+                            ->setMessage(trans("Verification failed: BASE_URL not found in .env after update."));
+
+                    // throw new \Exception(".env file update verification failed.");
+                }
+
+            } catch (\Exception $e) {
+                DB::rollBack();
+                Log::error("Env file operation failed: " . $e->getMessage());
+                 return $response
+                            ->setError()
+                            ->withInput() // Add this line to flash input data
+                            ->setPreviousUrl(route('project_site.create'))
+                            ->setNextUrl(route('project_site.create'))
+                            ->setMessage(trans("Env file operation failed: " . $e->getMessage()));
+                // throw new \Exception("Env file processing failed: " . $e->getMessage());
+            }
+          
+        
+      
+            // Run npm build
+            try {
+                $process = Process::fromShellCommandline('npm run build', $templateRoot);
+                $process->setTimeout(3000);
+                $process->run();
+
+              
+                if (!$process->isSuccessful()) {
+                      DB::rollBack(); // Manually roll back on error
+                      $exception = new ProcessFailedException($process);
+                        // Get the raw error output
+                    
+                    $errorOutput = trim($process->getErrorOutput());
+                      // Convert to single line and remove extra spaces
+                    $cleanError = preg_replace('/\s+/', ' ', trim($errorOutput));
+                    $userMessage = "Template Build failed: " . $cleanError;
+                  
+                    
+                      return $response
+                            ->setError()
+                            ->withInput() // Add this line to flash input data
+                            ->setPreviousUrl(route('project_site.create'))
+                            ->setNextUrl(route('project_site.create'))
+                            ->setMessage($userMessage);
+
+                     
+                    // throw new ProcessFailedException($process);
+                }
+            } catch (\Throwable $e) {
+                  DB::rollBack(); // Manually roll back on error
+                Log::error("Template Build failed: " . $e->getMessage());
+                 return $response
+                            ->setError()
+                            ->withInput() // Add this line to flash input data
+                            ->setPreviousUrl(route('project_site.create'))
+                            ->setNextUrl(route('project_site.create'))
+                            ->setMessage(trans("Template build failed: " . $e->getMessage()));
+                // throw new \Exception('Could not build template assets from npm run build command. Check logs.');
+            }
+
+              
+            // Copy the built files
+            $buildDirName = $template->build_directory;
+            $source = "{$templateRoot}/{$buildDirName}";
+            $destination = public_path("domains/{$site->site_url}/public_html");
+
+            // 1. Check if source directory exists
+            if (!File::exists($source)) {
+                DB::rollBack(); // Manually roll back on error
+                Log::error("Build directory not found: {$source}");
+                 return $response
+                    ->setError()
+                    ->withInput() // Add this line to flash input data
+                    ->setPreviousUrl(route('project_site.create'))
+                    ->setNextUrl(route('project_site.create'))
+                    ->setMessage(trans($buildDirName. " Build directory missing in given template root directory. Did `npm run build` run?"));
+                // throw new \Exception($buildDirName. " Build directory missing in given template root directory. Did `npm run build` run?");
+            }
+
+
+
+            // 2. Delete old destination (if exists)
+            if (File::exists($destination)) {
+                if (!File::deleteDirectory($destination)) {
+                    DB::rollBack(); // Manually roll back on error
+                    Log::error("Failed to delete old directory: {$destination}");
+                    return $response
+                    ->setError()
+                    ->withInput() // Add this line to flash input data
+                    ->setPreviousUrl(route('project_site.create'))
+                    ->setNextUrl(route('project_site.create'))
+                    ->setMessage(trans("Could not clean up previous build files on selected domain destination folder."));
+                    // throw new \Exception("Could not clean up previous build files on selected domain destination folder.");
+                }
+                Log::info("Deleted old build files: {$destination}");
+            }
+
+            // 3. Copy new build files
+            if (!File::copyDirectory($source, $destination)) {
+                DB::rollBack(); // Manually roll back on error
+                Log::error("Failed to copy build files to: {$destination}");
+                return $response
+                    ->setError()
+                    ->withInput() // Add this line to flash input data
+                    ->setPreviousUrl(route('project_site.create'))
+                    ->setNextUrl(route('project_site.create'))
+                    ->setMessage(trans("Template Build deployment failed in selected domain."));
+                    // throw new \Exception("Template Build deployment failed in selected domain.");
+            }
+
+
+            // If everything succeeds, the transaction will automatically commit
+            return $response
+                ->setPreviousUrl(route('project-site.index'))
+                ->setNextUrl(route('project-site.edit', $site->id))
+                ->setMessage(trans('core/base::notices.create_success_message'));
+
+        } catch (\Exception $e) {
+            DB::rollBack(); // Manually roll back on error
+            // The transaction will automatically roll back if any exception occurs
+            Log::error('Project site creation failed: ' . $e->getMessage());
+            
+            return $response
+                ->setError()
+                ->withInput() // Add this line to flash input data
+                ->setPreviousUrl(route('project_site.create'))
+                ->setNextUrl(route('project_site.create'))
+                ->setMessage(trans('An error occurred while creating the project site. Please try again.'));
+        }
+    });
+}
+
 
 
       public function destroy($id, Request $request, BaseHttpResponse $response)

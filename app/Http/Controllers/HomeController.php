@@ -5220,16 +5220,13 @@ public function handleTest(){
     
     }
 
-    public function fetchProjectData($id,$template_id){
+    public function fetchProjectData($id){
          $project = Project::find($id);
-        $template = Template::find($template_id);
+     
         if (!$project) {
             return response()->json([], 404);
         }
-        if (!$template) {
-            return response()->json([], 404);
-        }
-
+       
 
         if($project->agent){
             $projectAgent = $project->agent;
@@ -5252,9 +5249,9 @@ public function handleTest(){
             $twitter =null;
             $linkedIn = null;
         }
-        $footer_line =  null;
+     
           $address =setting('theme-flex-home-address');
-          $footer_line = $template->name.' . All Rights Reserved';
+      
 
         $logo = setting('admin_logo');
         $sliderImages = [];
@@ -5306,7 +5303,7 @@ public function handleTest(){
               'twitter'   => $twitter,
                'linkedIn'   => $linkedIn,
                'address'   => $address,
-               'footer_line' => $footer_line,
+             
                 'logo_image' => $logo,
                 'slider_images' => $sliderImages,
                 'faqs' => $faqs,
@@ -5314,4 +5311,32 @@ public function handleTest(){
         ]);
 
     }
+
+
+
+     public function fetchTemplateData($template_id){
+        $template = Template::find($template_id);
+        if (!$template) {
+            return response()->json([], 404);
+        }
+
+
+        $footer_line =  null;
+        $footer_line = $template->name.' . All Rights Reserved';
+
+        $logo_text = $template->name;
+    
+
+
+    
+
+        return response()->json([
+               'footer_line' => $footer_line,
+                'logo_text' => $logo_text,
+              
+        ]);
+
+    }
+
+
 }

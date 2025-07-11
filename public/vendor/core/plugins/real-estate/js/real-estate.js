@@ -17,43 +17,73 @@ $(document).ready(function(){
 		$("#Cheques").closest(".form-group").removeClass("hidden").fadeIn();
 	}
 
-	 function toggleLogoFields() {
-	
-        const selectedType = $('#logo_type').val();
-        const $logoText = $('#logo_text');
-        const $logoImageContainer = $('#logo_image_container');
 
-        if (selectedType == 1) {
-            // Show Text, Hide Image
-            $logoText.closest('.form-group').show();
-            $logoText.prop('required', true);
-
-            $logoImageContainer.closest('.form-group').hide();
-            $logoImageContainer.find('input[name="logo_image"]').prop('required', false);
-        } else if (selectedType == 2) {
-            // Show Image, Hide Text
-            $logoText.closest('.form-group').hide();
-            $logoText.prop('required', false);
-
-            $logoImageContainer.closest('.form-group').show();
-            $logoImageContainer.find('input[name="logo_image"]').prop('required', true);
+    // Better way to check if form has validation errors/old input
+    function hasFormErrors() {
+        // Check if Laravel validation errors exist
+        if ($('.alert-danger').length > 0) {
+            return true;
         }
+        
+        // Or check if any field has old input value
+        // (Laravel adds old input to fields automatically)
+        // const projectId = $('#project_id').val();
+        // if (projectId) {
+        //     // Check if any other field has a value that wasn't from our initial AJAX load
+        //     return $('input, textarea, select').not('#project_id').filter(function() {
+        //         return $(this).val() !== '';
+        //     }).length > 0;
+        // }
+        
+        return false;
     }
 
-	// Initial load
-    toggleLogoFields();
-
-	 // On change
-    $('#logo_type').on('change', toggleLogoFields);
 
 
-	 $('#project_id').on('change', function () {
-        const projectId = $(this).val();
-		const templateId = $('#template_id').val();
+      // Initialize form with project data when needed
+    function initializeProjectData() {
+        const projectId = $('#project_id').val();
+         const templateId = $('#template_id').val();
+    
+        if (hasFormErrors()) {
+                alert(projectId)
+            // After validation errors - only bind change handler
+            $('#project_id').on('change', function() {
+                fetchProjectData($(this).val());
+            });
+             $('#template_id').on('change', function () {
+                fetchTemplateData($(this).val());
+            });
+        } 
+        else if (projectId && templateId) {
+            // Initial load with project selected - populate data
+            fetchProjectData(projectId);
+             fetchTemplateData(templateId);
+        }
+        else if (projectId) {
+            // Initial load with project selected - populate data
+            fetchProjectData(projectId);
+        }
+        else if (templateId) {
+            // Initial load with project selected - populate data
+             fetchTemplateData(templateId);
+        }
+        
+        // Always bind the change event for future changes
+        $('#project_id').on('change', function() {
+            fetchProjectData($(this).val());
+        });
+           $('#template_id').on('change', function () {
+                fetchTemplateData($(this).val());
+            });
+    }
+
+
+    function fetchProjectData(projectId) {
         if (!projectId) return;
 
         $.ajax({
-            url: '/api/fetch_projects_data/' + projectId + '/' + templateId,
+            url: '/api/fetch_projects_data/' + projectId,
             method: 'GET',
             success: function (response) {
                 if (response) {
@@ -70,10 +100,10 @@ $(document).ready(function(){
 					$('#linkedin').val(response.linkedIn);
 					$('#address').val(response.address);
 					$('#video').val(response.video);
-					$('#footer_line').val(response.footer_line);
+					
 					$('#amenities_title').val('Amenities');
 					$('#community_features_title').val('Community Features');
-					$('#property_section_title').val('Properties');
+					$('#properties_section_title').val('Properties');
 					$('#location_section_title').val('Location');
 
                     // Update Header Banner Image Meta Box
@@ -114,11 +144,68 @@ $(document).ready(function(){
                 console.error('Failed to fetch project:', error);
             }
         });
-    });
+    }
 
+    function fetchTemplateData(templateId){
+          if (!templateId) return;
+           $.ajax({
+            url: '/api/fetch_template_data/' + templateId,
+            method: 'GET',
+            success: function (response) {
+                if (response) {
+                 
+					$('#footer_line').val(response.footer_line);
+                    $('#logo_text').val(response.logo_text);
+                }
+            },
+            error: function (xhr, status, error) {
+                console.error('Failed to fetch project:', error);
+            }
+        });
+    }
+
+      initializeProjectData();
+
+
+	 function toggleLogoFields() {
+	
+        const selectedType = $('#logo_type').val();
+        const $logoText = $('#logo_text');
+        const $logoImageContainer = $('#logo_image_container');
+
+        if (selectedType == 1) {
+            // Show Text, Hide Image
+            $logoText.closest('.form-group').show();
+            $logoText.prop('required', true);
+
+            $logoImageContainer.closest('.form-group').hide();
+            $logoImageContainer.find('input[name="logo_image"]').prop('required', false);
+        } else if (selectedType == 2) {
+            // Show Image, Hide Text
+            $logoText.closest('.form-group').hide();
+            $logoText.prop('required', false);
+
+            $logoImageContainer.closest('.form-group').show();
+            $logoImageContainer.find('input[name="logo_image"]').prop('required', true);
+        }
+    }
+
+	// Initial load
+    toggleLogoFields();
+
+	 // On change
+    $('#logo_type').on('change', toggleLogoFields);
+
+
+
+    
+   
+	
     // Add to global scope for access in Blade template
     window.updateAmenities = updateAmenities;
-	 $('#project_id').trigger('change');
+	//  $('#project_id').trigger('change');
+    //   $('#template_id').trigger('change');
+
 
 
 function updateFaqs(faqsString) {

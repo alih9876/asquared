@@ -122,6 +122,7 @@ class ProjectSiteForm extends FormAbstract
                 'class' => 'form-group col-md-6',
                 ],
                 'choices'    => $projects,
+                'selected'   => old('project_id', $this->getModel()->project_id),
         ])
 
 
@@ -135,6 +136,7 @@ class ProjectSiteForm extends FormAbstract
                 'class' => 'form-group col-md-6',
                 ],
                 'choices'    => $templates,
+                'selected'   => old('template_id', $this->getModel()->template_id),
         ])
             ->add('rowClose1', 'html', [
                 'html' => '</div>',
@@ -162,6 +164,7 @@ class ProjectSiteForm extends FormAbstract
                 'class' => 'form-group col-md-6',
                 ],
                 'choices'    => $domains,
+                 'selected'   => old('site_url', $this->getModel()->site_url),
         ])
 
 
@@ -175,6 +178,7 @@ class ProjectSiteForm extends FormAbstract
                   'wrapper'    => [
                 'class' => 'form-group col-md-6',
                 ],
+                'value'      => old('heading', $this->getModel()->heading),
         ])
             ->add('rowClose2', 'html', [
                 'html' => '</div>',
@@ -199,6 +203,7 @@ class ProjectSiteForm extends FormAbstract
                     'wrapper'    => [
                 'class' => 'form-group col-md-6',
                 ],
+                'value'      => old('sub_title', $this->getModel()->sub_title),
         ])
 
 
@@ -213,6 +218,7 @@ class ProjectSiteForm extends FormAbstract
                 'wrapper'    => [
                 'class' => 'form-group col-md-6',
                 ],
+                  'value'      => old('whatsapp_number', $this->getModel()->whatsapp_number),
         ])
              ->add('rowClose3', 'html', [
                 'html' => '</div>',
@@ -241,6 +247,7 @@ class ProjectSiteForm extends FormAbstract
               'wrapper'    => [
                 'class' => 'form-group col-md-6',
                 ],
+                 'value'      => old('email', $this->getModel()->email),
          ])
 
 
@@ -254,6 +261,7 @@ class ProjectSiteForm extends FormAbstract
                'wrapper'    => [
                 'class' => 'form-group col-md-6',
                 ],
+                  'value'      => old('phone_number', $this->getModel()->phone_number),
         ])
 
 
@@ -281,6 +289,7 @@ class ProjectSiteForm extends FormAbstract
                 'class' => 'form-control select-full',
             ],
             'choices'    => $logoTypes,
+             'selected'   => old('logo_type', $this->getModel()->logo_type),
         ])
 
 
@@ -295,6 +304,7 @@ class ProjectSiteForm extends FormAbstract
                'wrapper'    => [
                 'class' => 'form-group col-md-6',
                 ],
+                 'value'      => old('logo_text', $this->getModel()->logo_text),
         ])
 
 
@@ -310,7 +320,7 @@ class ProjectSiteForm extends FormAbstract
             'logo_image'    => [
                 'title'    => 'Logo Image',
                 'content'  => view('plugins/real-estate::partials.form-project-site-logo-image',
-                    ['object' => $this->getModel()])->render(),
+                    ['object' => $this->getModel(), 'logo_image' => old('logo_image', $this->getModel()->logo_image)])->render(),
                 'priority' => 1,
                 
             ],
@@ -331,7 +341,8 @@ class ProjectSiteForm extends FormAbstract
                'wrapper'    => [
                 'class' => 'form-group col-md-6',
                 ],
-            'default_value' => \Carbon\Carbon::today()->format('Y-m-d'), // ✅ Set today's date
+            // 'default_value' => \Carbon\Carbon::today()->format('Y-m-d'), // ✅ Set today's date
+              'value'      => old('launch_date', $this->getModel()->launch_date ?: \Carbon\Carbon::today()->format('Y-m-d')),
         ])
 
         ->add('end_date', 'date', [
@@ -344,6 +355,7 @@ class ProjectSiteForm extends FormAbstract
                'wrapper'    => [
                 'class' => 'form-group col-md-6',
                 ],
+                   'value'      => old('end_date', $this->getModel()->end_date),
         ])
 
 
@@ -360,6 +372,7 @@ class ProjectSiteForm extends FormAbstract
                 'placeholder'  => 'Secondary Title',
                 'data-counter' => 120,
             ],
+             'value'      => old('secondary_title', $this->getModel()->secondary_title),
              
         ])
 
@@ -371,6 +384,7 @@ class ProjectSiteForm extends FormAbstract
                 'attr'       => [
                     'rows' => 4,
                 ],
+                'value'      => old('secondary_description', $this->getModel()->secondary_description),
         ])
 
 
@@ -378,7 +392,7 @@ class ProjectSiteForm extends FormAbstract
             'secondary_image_one'    => [
                 'title'    => 'Secondary Image One',
                 'content'  => view('plugins/real-estate::partials.form-project-site-secondary-image-one',
-                    ['object' => $this->getModel()])->render(),
+                     ['object' => $this->getModel(), 'secondary_image_one' => old('secondary_image_one', $this->getModel()->secondary_image_one)])->render(),
                 'priority' => 1,
                 
             ],
@@ -388,7 +402,7 @@ class ProjectSiteForm extends FormAbstract
             'secondary_image_two'    => [
                 'title'    => 'Secondary Image Two',
                 'content'  => view('plugins/real-estate::partials.form-project-site-secondary-image-two',
-                    ['object' => $this->getModel()])->render(),
+                  ['object' => $this->getModel(), 'secondary_image_two' => old('secondary_image_two', $this->getModel()->secondary_image_two)])->render(),
                 'priority' => 1,
                 
             ],
@@ -400,7 +414,7 @@ class ProjectSiteForm extends FormAbstract
             'secondary_image_three'    => [
                 'title'    => 'Secondary Image Three',
                 'content'  => view('plugins/real-estate::partials.form-project-site-secondary-image-three',
-                    ['object' => $this->getModel()])->render(),
+                    ['object' => $this->getModel(), 'secondary_image_three' => old('secondary_image_three', $this->getModel()->secondary_image_three)])->render(),
                 'priority' => 1,
                 
             ],
@@ -413,7 +427,7 @@ class ProjectSiteForm extends FormAbstract
             'secondary_image_four'    => [
                 'title'    => 'Secondary Image Four',
                 'content'  => view('plugins/real-estate::partials.form-project-site-secondary-image-four',
-                    ['object' => $this->getModel()])->render(),
+                    ['object' => $this->getModel(), 'secondary_image_four' => old('secondary_image_four', $this->getModel()->secondary_image_four)])->render(),
                 'priority' => 1,
                 
             ],
@@ -425,7 +439,7 @@ class ProjectSiteForm extends FormAbstract
             'secondary_bullet_points'    => [
                 'title'    => 'Secondary Bullet Points',
                 'content'  => view('plugins/real-estate::partials.project-site-secondary-bullet-points',
-                    ['object' => $this->getModel()])->render(),
+                    ['object' => $this->getModel(), 'secondary_bullet_points' => old('secondary_bullet_points', $this->getModel()->secondary_bullet_points)])->render(),
                 'priority' => 0,
             ]
         ])
@@ -445,6 +459,7 @@ class ProjectSiteForm extends FormAbstract
                 'placeholder'  => 'Amenities Title',
                 'data-counter' => 120,
             ],
+             'value'      => old('amenities_title', $this->getModel()->amenities_title),
              
         ])
 
@@ -456,6 +471,7 @@ class ProjectSiteForm extends FormAbstract
                 'attr'       => [
                     'rows' => 4,
                 ],
+                   'value'      => old('amenities_description', $this->getModel()->amenities_description),
         ])
 
 
@@ -466,7 +482,7 @@ class ProjectSiteForm extends FormAbstract
             'amenities'    => [
                 'title'    => 'Amenities',
                 'content'  => view('plugins/real-estate::partials.project-site-amenities',
-                    ['object' => $this->getModel()])->render(),
+                    ['object' => $this->getModel(), 'amenities' => old('amenities', $this->getModel()->amenities)])->render(),
                 'priority' => 0,
             ]
         ])
@@ -480,6 +496,7 @@ class ProjectSiteForm extends FormAbstract
                 'placeholder'  => 'Community Features Title',
                 'data-counter' => 120,
             ],
+              'value'      => old('community_features_title', $this->getModel()->community_features_title),
              
         ])
 
@@ -491,6 +508,7 @@ class ProjectSiteForm extends FormAbstract
                 'attr'       => [
                     'rows' => 4,
                 ],
+                  'value'      => old('community_features_description', $this->getModel()->community_features_description),
         ])
 
 
@@ -499,7 +517,7 @@ class ProjectSiteForm extends FormAbstract
             'community_features'    => [
                 'title'    => 'Community Features',
                 'content'  => view('plugins/real-estate::partials.project-site-community-features',
-                    ['object' => $this->getModel()])->render(),
+                    ['object' => $this->getModel(), 'community_features' => old('community_features', $this->getModel()->community_features)])->render(),
                 'priority' => 0,
             ]
         ])
@@ -510,7 +528,7 @@ class ProjectSiteForm extends FormAbstract
             'community_feature_banner_image'    => [
                 'title'    => 'Community Feature Banner Image',
                 'content'  => view('plugins/real-estate::partials.form-project-site-community-feature-banner-image',
-                    ['object' => $this->getModel()])->render(),
+                    ['object' => $this->getModel(), 'community_feature_banner_image' => old('community_feature_banner_image', $this->getModel()->community_feature_banner_image)])->render(),
                 'priority' => 1,
                 
             ],
@@ -529,6 +547,8 @@ class ProjectSiteForm extends FormAbstract
                 'placeholder'  => 'Tertiary Title',
                 'data-counter' => 120,
             ],
+             'value'      => old('tertiary_title', $this->getModel()->tertiary_title),
+            
              
         ])
 
@@ -540,6 +560,7 @@ class ProjectSiteForm extends FormAbstract
                 'attr'       => [
                     'rows' => 4,
                 ],
+                  'value'      => old('tertiary_description', $this->getModel()->tertiary_description),
         ])
 
 
@@ -548,7 +569,7 @@ class ProjectSiteForm extends FormAbstract
             'tertiary_bullet_points'    => [
                 'title'    => 'Tertiary Bullet Points',
                 'content'  => view('plugins/real-estate::partials.project-site-tertiary-bullet-points',
-                    ['object' => $this->getModel()])->render(),
+                    ['object' => $this->getModel(), 'tertiary_bullet_points' => old('tertiary_bullet_points', $this->getModel()->tertiary_bullet_points)])->render(),
                 'priority' => 0,
             ]
         ])
@@ -560,7 +581,7 @@ class ProjectSiteForm extends FormAbstract
             'tertiary_banner_image'    => [
                 'title'    => 'Tertiary Banner Image',
                 'content'  => view('plugins/real-estate::partials.form-project-site-tertiary-banner-image',
-                    ['object' => $this->getModel()])->render(),
+                    ['object' => $this->getModel(), 'tertiary_banner_image' => old('tertiary_banner_image', $this->getModel()->tertiary_banner_image)])->render(),
                 'priority' => 1,
                 
             ],
