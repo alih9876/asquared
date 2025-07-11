@@ -25,7 +25,7 @@
 
 <div class="amenities-wrapper">
     @php
-        $amenities = old('amenities', isset($object) ? $object->amenities : []);
+        $amenities = old('amenities', isset($object) ? json_decode($object->amenities,true) : []);
         $available_amenities = \Botble\RealEstate\Models\Feature::all();
     @endphp
     <div id="amenities-container">
@@ -33,7 +33,7 @@
             @foreach($amenities['amenity_id'] as $index => $amenity_id)
                 <div class="form-row amenity-row" id="amenity-row-{{ $index+1 }}">
                     <div class="col-md-2 custom-amenity-icon-input">
-                        <img src="{{ asset('storage/' . ($amenities['icon'][$index] ?? 'placeholder-icon.jpg')) }}" class="custom-amenity-icon-preview" id="amenity-icon-preview-{{ $index+1 }}">
+                        <img src="{{ asset('amenities_icons/' . ($amenities['icon'][$index] ?? 'placeholder-icon.jpg')) }}" class="custom-amenity-icon-preview" id="amenity-icon-preview-{{ $index+1 }}">
                         <input type="file" name="amenities[icon][]" onchange="previewAmenityIcon(this, {{ $index+1 }})">
                     </div>
                     <div class="col-md-4 custom-amenity-dropdown">

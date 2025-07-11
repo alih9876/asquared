@@ -132,6 +132,7 @@ class ProjectController extends BaseController
 
         event(new BeforeEditContentEvent($request, $project));
 
+     
         return $formBuilder->create(ProjectForm::class, ['model' => $project])->renderForm();
     }
 
@@ -152,6 +153,7 @@ class ProjectController extends BaseController
 
       
                 if($request->input('banner_image')){
+                    // $bannerImage = json_encode($request->input('banner_image', null));
                     $bannerImage = json_encode($request->input('banner_image', null));
                 }
                 else{
@@ -168,6 +170,7 @@ class ProjectController extends BaseController
         $request->merge(['main_image' => $bannerImage]);
 
 
+       ;
         $this->projectRepository->createOrUpdate($project);
 
         $project->features()->sync($request->input('features', []));

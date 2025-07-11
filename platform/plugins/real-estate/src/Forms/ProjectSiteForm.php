@@ -42,6 +42,8 @@ class ProjectSiteForm extends FormAbstract
         $logoTypes = [
             1 => 'Text',
             2 => 'Image',
+         
+        
         ];
          // 1) Fetch domains from Hostinger API
         $bearerToken = 'kjz8F68v0JdtKzQQPVfxyT6VhX40XhmJGzKmSQCJ12b5dcf9';
@@ -97,6 +99,7 @@ class ProjectSiteForm extends FormAbstract
         ->toArray();
 
 
+        $logo_image =get_image_url(setting('admin_logo'));
 
 
         $this
@@ -573,7 +576,7 @@ class ProjectSiteForm extends FormAbstract
 
 
         
-        ->add('quaternary_title', 'text', [
+        ->add('quarternary_title', 'text', [
             'label'      => 'Quarternary Title',
             'label_attr' => ['class' => 'control-label'],
             'attr'       => [
@@ -585,7 +588,7 @@ class ProjectSiteForm extends FormAbstract
 
 
 
-        ->add('quaternary_description', 'editor', [
+        ->add('quarternary_description', 'editor', [
                 'label'      => trans('Quarternary Description'),
                 'label_attr' => ['class' => 'control-label'],
                 'attr'       => [
@@ -596,7 +599,7 @@ class ProjectSiteForm extends FormAbstract
 
 
         ->addMetaBoxes([
-            'quaternary_bullet_points'    => [
+            'quarternary_bullet_points'    => [
                 'title'    => 'Quarternary Bullet Points',
                 'content'  => view('plugins/real-estate::partials.project-site-quarternary-bullet-points',
                     ['object' => $this->getModel()])->render(),
@@ -753,7 +756,7 @@ class ProjectSiteForm extends FormAbstract
 
 
 
-        ->add('property_section_title', 'text', [
+        ->add('properties_section_title', 'text', [
             'label'      => 'Properties Section Title',
             'label_attr' => ['class' => 'control-label'],
             'attr'       => [
@@ -765,7 +768,7 @@ class ProjectSiteForm extends FormAbstract
 
 
 
-        ->add('property_section_description', 'textarea', [
+        ->add('properties_section_description', 'textarea', [
             'label'      => 'Properties Section Description',
             'label_attr' => ['class' => 'control-label'],
             'attr'       => [
@@ -808,7 +811,7 @@ class ProjectSiteForm extends FormAbstract
 
 
         ->addMetaBoxes([
-            'location_section_bullet_points'    => [
+            'location_section_bullets'    => [
                 'title'    => 'Location Section Bullet Points',
                 'content'  => view('plugins/real-estate::partials.project-site-location-section-bullet-points',
                     ['object' => $this->getModel()])->render(),

@@ -25,10 +25,13 @@
 
 <div class="location-bullets-wrapper">
     @php
-        $bullets = old('location_section_bullets', isset($object) ? $object->location_section_bullets : null);
+        $bullets = old('location_section_bullets', isset($object) ? json_decode($object->location_section_bullets,true) : null);
     @endphp
     <div id="location-bullets-container">
+    
+         
         @if(is_array($bullets['title'] ?? null) && count($bullets['title']) > 0)
+      
             @foreach($bullets['title'] as $index => $title)
                 <div class="form-row location-row" id="location-row-{{ $index+1 }}">
                   

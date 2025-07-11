@@ -25,21 +25,21 @@
 
 <div class="tertiary-bullets-wrapper">
     @php
-        $bullets = old('tertiary_bullets', isset($object) ? $object->tertiary_bullets : null);
+        $bullets = old('tertiary_bullet_points', isset($object) ? json_decode($object->tertiary_bullet_points,true) : null);
     @endphp
     <div id="tertiary-bullets-container">
         @if(is_array($bullets['title'] ?? null) && count($bullets['title']) > 0)
             @foreach($bullets['title'] as $index => $title)
                 <div class="form-row tertiary-row" id="tertiary-row-{{ $index+1 }}">
                     <div class="col-md-2 custom-icon-input-tertiary">
-                        <img src="{{ asset('storage/' . ($bullets['icon'][$index] ?? 'placeholder-icon.jpg')) }}" class="custom-icon-preview-tertiary" id="icon-preview-tertiary-{{ $index+1 }}">
-                        <input type="file" name="tertiary_bullets[icon][]" onchange="previewIconTertiary(this, {{ $index+1 }})">
+                        <img src="{{ asset('tertiary_bullets_icons/' . ($bullets['icon'][$index] ?? 'placeholder-icon.jpg')) }}" class="custom-icon-preview-tertiary" id="icon-preview-tertiary-{{ $index+1 }}">
+                        <input type="file" name="tertiary_bullet_points[icon][]" onchange="previewIconTertiary(this, {{ $index+1 }})">
                     </div>
                     <div class="col-md-4">
-                        <input type="text" class="form-control" name="tertiary_bullets[title][]" placeholder="Title" value="{{ $title }}">
+                        <input type="text" class="form-control" name="tertiary_bullet_points[title][]" placeholder="Title" value="{{ $title }}">
                     </div>
                     <div class="col-md-4">
-                        <input type="text" class="form-control" name="tertiary_bullets[subtitle][]" placeholder="Sub-Title" value="{{ $bullets['subtitle'][$index] ?? '' }}">
+                        <input type="text" class="form-control" name="tertiary_bullet_points[subtitle][]" placeholder="Sub-Title" value="{{ $bullets['subtitle'][$index] ?? '' }}">
                     </div>
                     <div class="col-md-2 text-right">
                         @if($index == 0)
@@ -54,13 +54,13 @@
             <div class="form-row tertiary-row" id="tertiary-row-1">
                 <div class="col-md-2 custom-icon-input-tertiary">
                     <img src="{{ asset('images/placeholder-icon.jpg') }}" class="custom-icon-preview-tertiary" id="icon-preview-tertiary-1">
-                    <input type="file" name="tertiary_bullets[icon][]" onchange="previewIconTertiary(this, 1)">
+                    <input type="file" name="tertiary_bullet_points[icon][]" onchange="previewIconTertiary(this, 1)">
                 </div>
                 <div class="col-md-4">
-                    <input type="text" class="form-control" name="tertiary_bullets[title][]" placeholder="Title">
+                    <input type="text" class="form-control" name="tertiary_bullet_points[title][]" placeholder="Title">
                 </div>
                 <div class="col-md-4">
-                    <input type="text" class="form-control" name="tertiary_bullets[subtitle][]" placeholder="Sub-Title">
+                    <input type="text" class="form-control" name="tertiary_bullet_points[subtitle][]" placeholder="Sub-Title">
                 </div>
                 <div class="col-md-2 text-right">
                     <button type="button" class="btn btn-sm btn-primary add-tertiary" data-row="1">+</button>
@@ -89,13 +89,13 @@
             var html = '<div class="form-row tertiary-row" id="tertiary-row-' + next + '">';
             html += '<div class="col-md-2 custom-icon-input-tertiary">';
             html += '<img src="{{ asset('images/placeholder-icon.jpg') }}" class="custom-icon-preview-tertiary" id="icon-preview-tertiary-' + next + '">';
-            html += '<input type="file" name="tertiary_bullets[icon][]" onchange="previewIconTertiary(this,' + next + ')">';
+            html += '<input type="file" name="tertiary_bullet_points[icon][]" onchange="previewIconTertiary(this,' + next + ')">';
             html += '</div>';
             html += '<div class="col-md-4">';
-            html += '<input type="text" class="form-control" name="tertiary_bullets[title][]" placeholder="Title">';
+            html += '<input type="text" class="form-control" name="tertiary_bullet_points[title][]" placeholder="Title">';
             html += '</div>';
             html += '<div class="col-md-4">';
-            html += '<input type="text" class="form-control" name="tertiary_bullets[subtitle][]" placeholder="Sub-Title">';
+            html += '<input type="text" class="form-control" name="tertiary_bullet_points[subtitle][]" placeholder="Sub-Title">';
             html += '</div>';
             html += '<div class="col-md-2 text-right">';
             html += '<button type="button" class="btn btn-sm btn-danger remove-tertiary" data-row="' + next + '">-</button>';

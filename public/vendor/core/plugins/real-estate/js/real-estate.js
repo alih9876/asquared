@@ -57,11 +57,13 @@ $(document).ready(function(){
             method: 'GET',
             success: function (response) {
                 if (response) {
+                    console.log(response)
                     $('#heading').val(response.name);
                     $('#sub_title').val(response.name);
 					$('#whatsapp_number').val(response.whatsapp);
                     $('#phone_number').val(response.phone);
 					$('#email').val(response.email);
+                  
 					$('#facebook').val(response.facebook);
                     $('#twitter').val(response.twitter);
 					$('#instagram').val(response.instagram);
@@ -74,8 +76,24 @@ $(document).ready(function(){
 					$('#property_section_title').val('Properties');
 					$('#location_section_title').val('Location');
 
+                    // Update Header Banner Image Meta Box
+                    updateHeaderBannerImage(response.main_image);
+
+                    // Update Logo Image Meta Box
+                    updateLogoImage(response.logo_image);
+
+
+
+                    // Update slider images (array of paths)
+                    if (Array.isArray(response.slider_images)) {
+                       
+                        updateSliderImages(response.slider_images);
+                    }
 
 					
+                     // Update FAQs
+                    updateFaqs(response.faqs);
+
                    
                 }
             },
@@ -88,7 +106,181 @@ $(document).ready(function(){
 
 	 $('#project_id').trigger('change');
 
+
+function updateFaqs(faqsString) {
+    const container = $('#faqs-container');
+    const existingRows = $('.faq-row');
+
+    // Clear all existing FAQ rows except the first one
+    if (existingRows.length > 0) {
+        existingRows.slice(1).remove(); // Keep the first row
+        $('#faq-row-1').find('input').val(''); // Clear first row
+    }
+
+    if (!faqsString || typeof faqsString !== 'string') return;
+
+    // Split by $ to get individual questions
+    const items = faqsString.split('$');
+    items.forEach((item, index) => {
+        if (!item.trim()) return;
+
+        const [question, answer] = item.split(':');
+        if (!question || !answer) return;
+
+        // If it's the first item, fill the first row
+        if (index === 0) {
+            $('#faq-row-1').find('input[name="faqs[question][]"]').val(question.trim());
+            $('#faq-row-1').find('input[name="faqs[answer][]"]').val(answer.trim());
+            return;
+        }
+
+        // For other items, add new rows
+        const next = $('.faq-row').length + 1;
+        const html = `
+            <div class="form-row faq-row" id="faq-row-${next}">
+                <div class="col-md-5">
+                    <input type="text" class="form-control" name="faqs[question][]" placeholder="Question" value="${question.trim()}">
+                </div>
+                <div class="col-md-5">
+                    <input type="text" class="form-control" name="faqs[answer][]" placeholder="Answer" value="${answer.trim()}">
+                </div>
+                <div class="col-md-2 text-right">
+                    <button type="button" class="btn btn-sm btn-danger remove-faq" data-row="${next}">-</button>
+                </div>
+            </div>
+        `;
+        container.append(html);
+    });
+}
+
+
+
+
+function updateSliderImages(imagePaths) {
+    const $input = $('#slider_images_container input[name="images[]"]');
+    const $previewContainer = $('#slider_images_container .images-wrapper ul');
+    const $placeholder = $('#slider_images_container .default-placeholder-object-image');
+
+   
+    
+         
+    if ($input.length && $previewContainer.length) {
+        $previewContainer.empty();
+
+        
+        imagePaths.forEach((path) => {
+       
+            const liHtml = `
+                <li class="object-image-item-handler">
+                    <div class="list-photo-hover-overlay">
+                        <ul class="photo-overlay-actions">
+                            <li>
+                                <a class="mr10 btn-trigger-edit-object-image" data-toggle="tooltip" data-placement="bottom" data-original-title="">
+                                    <i class="fa fa-edit"></i>
+                                </a>
+                            </li>
+                            <li>
+                                <a class="mr10 btn-trigger-remove-object-image" data-toggle="tooltip" data-placement="bottom" data-original-title="">
+                                    <i class="fa fa-trash"></i>
+                                </a>
+                            </li>
+                        </ul>
+                    </div>
+                    <div class="custom-image-box image-box">
+                        <input type="hidden" name="images[]" value="${path}" class="image-data">
+                        <img src="${path}" alt="preview image" class="preview_image">
+                        <div class="image-box-actions">
+                            <a class="btn-images" data-result="images[]" data-action="select-image">
+                                {{ trans('core/base::forms.choose_image') }}
+                            </a> |
+                            <a class="btn_remove_image">
+                                <span></span>
+                            </a>
+                        </div>
+                    </div>
+                </li>
+            `;
+            $previewContainer.append(liHtml);
+        });
+
+        $input.val(JSON.stringify(imagePaths));
+
+        if (imagePaths.length > 0) {
+            $placeholder.hide();
+            $previewContainer.removeClass('hidden');
+        } else {
+            $placeholder.show();
+            $previewContainer.addClass('hidden');
+        }
+    }
+}
+
+
+
 	
+
+function updateHeaderBannerImage(imagePath) {
+    const $input = $('#header_banner_image input[name="header_banner_image"]');
+    const $preview = $('#header_banner_image .preview_image');
+    const $placeholder = $('#header_banner_image .js-btn-trigger-add-image.default-placeholder-object-image');
+    const $imageList = $('#header_banner_image .images-wrapper ul');
+
+    if ($input.length && $preview.length) {
+        // Update hidden input value
+        $input.val(imagePath);
+
+        // Update preview image (adjust URL path as needed)
+        // Use the global placeholder URL from Blade
+        const imageUrl = imagePath 
+            ? `/storage/${imagePath}` 
+            : window.PLACEHOLDER_IMAGE_URL;
+
+        $preview.attr('src', imageUrl);
+
+        // Toggle visibility of placeholder and image list
+        if (imagePath) {
+            $placeholder.hide();
+            $imageList.removeClass('hidden');
+        } else {
+            $placeholder.show();
+            $imageList.addClass('hidden');
+        }
+    }
+}
+
+
+
+function updateLogoImage(imagePath) {
+    const $input = $('#logo_image_container input[name="logo_image"]');
+    const $preview = $('#logo_image_container .preview_image');
+    const $placeholder = $('#logo_image_container .default-placeholder-object-image');
+    const $imageList = $('#logo_image_container .images-wrapper ul');
+
+  
+    if ($input.length && $preview.length) {
+        // Update hidden input value
+        $input.val(imagePath);
+
+        // Set image preview
+        const imageUrl = imagePath 
+            ? `/storage/${imagePath}` 
+            : window.PLACEHOLDER_IMAGE_URL;
+
+        $preview.attr('src', imageUrl);
+
+       
+        // Toggle visibility
+        if (imagePath) {
+            $placeholder.hide();
+            $imageList.removeClass('hidden');
+        } else {
+            $placeholder.show();
+            $imageList.addClass('hidden');
+        }
+    }
+ 
+}
+
 
 	  $(document).on('click', '.js-delete-image', function (e) {
         e.preventDefault();

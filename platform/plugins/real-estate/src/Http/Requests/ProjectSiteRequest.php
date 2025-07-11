@@ -71,7 +71,7 @@ class ProjectSiteRequest extends Request
         'tertiary_title'          => 'required',
         'amenities_title'         => 'required',
         'community_features_title'=> 'required',
-        'property_section_title'  => 'required',
+        'properties_section_title'  => 'required',
         'footer_line'             => 'required',
     ];
 

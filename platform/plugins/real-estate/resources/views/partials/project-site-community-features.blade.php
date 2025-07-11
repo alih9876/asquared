@@ -31,7 +31,7 @@
 
 <div class="community-features-wrapper">
     @php
-        $features = old('community_features', isset($object) ? $object->community_features : []);
+        $features = old('community_features', isset($object) ? json_decode($object->community_features,true) : []);
         $available_features = \Botble\RealEstate\Models\Feature::all();
     @endphp
     <div id="features-container">
@@ -39,7 +39,7 @@
             @foreach($features['feature_id'] as $index => $feature_id)
                 <div class="form-row feature-row" id="feature-row-{{ $index+1 }}">
                     <div class="col-md-2 custom-feature-icon-input">
-                        <img src="{{ asset('storage/' . ($features['icon'][$index] ?? 'placeholder-icon.jpg')) }}" class="custom-feature-icon-preview" id="feature-icon-preview-{{ $index+1 }}">
+                        <img src="{{ asset('community_feature_icons/' . ($features['icon'][$index] ?? 'placeholder-icon.jpg')) }}" class="custom-feature-icon-preview" id="feature-icon-preview-{{ $index+1 }}">
                         <input type="file" name="community_features[icon][]" onchange="previewFeatureIcon(this, {{ $index+1 }})">
                     </div>
                     <div class="col-md-4 custom-feature-dropdown">

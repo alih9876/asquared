@@ -95,7 +95,7 @@ class ProjectSiteController extends BaseController
       
         $checkCase = ProjectSite::where('project_id',$request->input('project_id'))->where('template_id',$request->input('template_id'))->first();
     
-        dd($request->all());
+    
         if($checkCase){
             return $response
              ->setError()
@@ -151,9 +151,9 @@ class ProjectSiteController extends BaseController
 
 
   
-        $secondary_bullets  = $request->input('secondary_bullets');
+        $secondary_bullet_points  = $request->input('secondary_bullet_points');
         // Retrieve uploaded files
-        $uploadedSecondaryBulletFiles = $request->file('secondary_bullets.icon') ?: [];
+        $uploadedSecondaryBulletFiles = $request->file('secondary_bullet_points.icon') ?: [];
       
         // Prepare arrays to match target format
         $finalSecBullets = [
@@ -162,16 +162,16 @@ class ProjectSiteController extends BaseController
             'subtitle'   => [],
           
         ];
-        foreach ($secondary_bullets['title'] as $index => $title) {
-            $subtitleSecBullets = $secondary_bullets['subtitle'][$index] ?? null;
-            $existingFileSecBullets = $secondary_bullets['icon'][$index] ?? null;
+        foreach ($secondary_bullet_points['title'] as $index => $title) {
+            $subtitleSecBullets = $secondary_bullet_points['subtitle'][$index] ?? null;
+            $existingFileSecBullets = $secondary_bullet_points['icon'][$index] ?? null;
             $fileNameSecBullets = $existingFileSecBullets;
 
              // Handle new upload if provided
             if (isset($uploadedSecondaryBulletFiles[$index]) && $uploadedSecondaryBulletFiles[$index]->isValid()) {
                 $file = $uploadedSecondaryBulletFiles[$index];
                 $fileNameSecBullets = \Illuminate\Support\Str::uuid() . '_' . time() . '.' . $file->getClientOriginalExtension();
-                $file->move(public_path('secondary_bullets_icons'), $fileNameSecBullets);
+                $file->move(public_path('secondary_bullet_points_icons'), $fileNameSecBullets);
             }
         
             $finalSecBullets['icon'][]       = $fileNameSecBullets;
@@ -193,9 +193,9 @@ class ProjectSiteController extends BaseController
 
 
 
-        $tertiary_bullets  = $request->input('tertiary_bullets');
+        $tertiary_bullet_points  = $request->input('tertiary_bullet_points');
         // Retrieve uploaded files
-        $uploadedTertiaryBulletFiles = $request->file('tertiary_bullets.icon') ?: [];
+        $uploadedTertiaryBulletFiles = $request->file('tertiary_bullet_points.icon') ?: [];
       
         // Prepare arrays to match target format
         $finalTerBullets = [
@@ -204,9 +204,9 @@ class ProjectSiteController extends BaseController
             'subtitle'   => [],
           
         ];
-        foreach ($tertiary_bullets['title'] as $index => $title) {
-            $subtitleTerBullets = $tertiary_bullets['subtitle'][$index] ?? null;
-            $existingFileTerBullets = $tertiary_bullets['icon'][$index] ?? null;
+        foreach ($tertiary_bullet_points['title'] as $index => $title) {
+            $subtitleTerBullets = $tertiary_bullet_points['subtitle'][$index] ?? null;
+            $existingFileTerBullets = $tertiary_bullet_points['icon'][$index] ?? null;
             $fileNameTerBullets = $existingFileTerBullets;
 
              // Handle new upload if provided
@@ -243,9 +243,9 @@ class ProjectSiteController extends BaseController
 
 
 
-        $quarternary_bullets  = $request->input('quarternary_bullets');
+        $quarternary_bullet_points  = $request->input('quarternary_bullet_points');
         // Retrieve uploaded files
-        $uploadedQuarternaryBulletFiles = $request->file('quarternary_bullets.icon') ?: [];
+        $uploadedQuarternaryBulletFiles = $request->file('quarternary_bullet_points.icon') ?: [];
       
         // Prepare arrays to match target format
         $finalQuarBullets = [
@@ -254,9 +254,9 @@ class ProjectSiteController extends BaseController
             'subtitle'   => [],
           
         ];
-        foreach ($quarternary_bullets['title'] as $index => $title) {
-            $subtitleQuarBullets = $quarternary_bullets['subtitle'][$index] ?? null;
-            $existingFileQuarBullets = $quarternary_bullets['icon'][$index] ?? null;
+        foreach ($quarternary_bullet_points['title'] as $index => $title) {
+            $subtitleQuarBullets = $quarternary_bullet_points['subtitle'][$index] ?? null;
+            $existingFileQuarBullets = $quarternary_bullet_points['icon'][$index] ?? null;
             $fileNameQuarBullets = $existingFileQuarBullets;
 
              // Handle new upload if provided
@@ -345,7 +345,61 @@ class ProjectSiteController extends BaseController
 
    
    
-     
+        // $resultArray  = [
+        //       'project_id'  => $request->input('project_id'),
+        //     'template_id' => $request->input('template_id'),
+        //     'site_url'    => $request->input('site_url'),      // e.g. "codirotech.com"
+        //     'launch_date' => $request->input('launch_date'),
+        //     'heading' => $request->input('heading'),
+        //     'sub_title' => $request->input('sub_title'),
+        //     'end_date'    => $request->input('end_date'),
+        //     'whatsapp_number'    => $request->input('whatsapp_number'),
+        //      'email'    => $request->input('email'),
+        //     'phone_number'    => $request->input('phone_number'),
+        //      'logo_type'    => $request->input('logo_type'),
+        //      'logo_text'    => $logoText,
+        //      'logo_image'    => $logoImage,
+        //     'secondary_title'    => $request->input('secondary_title'),
+        //     'secondary_description'    => $request->input('secondary_description'),
+        //     'amenities_title'    => $request->input('amenities_title'),
+        //     'amenities_description'    => $request->input('amenities_description'),
+        //     'community_features_title'    => $request->input('community_features_title'),
+        //     'community_features_description'    => $request->input('community_features_description'),
+        //     'tertiary_title'    => $request->input('tertiary_title'),
+        //     'tertiary_description'    => $request->input('tertiary_description'),
+        //     'quarternary_title'    => $request->input('quaternary_title'),
+        //     'quarternary_description'    => $request->input('quaternary_description'),
+        //     'footer_description'    => $request->input('footer_description'),
+        //     'footer_line'    => $request->input('footer_line'),
+        //     'facebook'    => $request->input('facebook'),
+        //     'twitter'    => $request->input('twitter'),
+        //     'instagram'    => $request->input('instagram'),
+        //     'linkedin'    => $request->input('linkedin'),
+        //     'address'    => $request->input('address'),
+        //     'video'    => $request->input('video'),
+        //     'secondary_image_one'    => $request->input('secondary_image_one'),
+        //     'secondary_image_two'    => $request->input('secondary_image_two'),
+        //     'secondary_image_three'    => $request->input('secondary_image_three'),
+        //     'secondary_image_four'    => $request->input('secondary_image_four'),
+        //     'tertiary_banner_image'    => $request->input('tertiary_banner_image'),
+        //     'quarternary_banner_image'    => $request->input('quarternary_banner_image'),
+        //     'header_banner_image'    => $request->input('header_banner_image'),
+        //     'community_feature_banner_image'    => $request->input('community_feature_banner_image'),
+        //     'property_section_title'    => $request->input('property_section_title'),
+        //     'property_section_description'    => $request->input('property_section_description'),
+        //      'location_section_title'    => $request->input('location_section_title'),
+        //     'location_section_description'    => $request->input('location_section_description'),
+        //     'amenities'              =>$finalAmenitiesJSON,
+        //     'secondary_bullet_points'              =>$finalSecBulletsJSON,
+        //      'community_features'              =>$finalCommunityFeaturesJSON,
+        //       'tertiary_bullet_points'              =>$finalTerBulletsJSON,
+        //        'quarternary_bullet_points'              =>$finalQuarBulletsJSON,
+        //           'location_section_bullets'              =>$finalLocationBulletsJSON,
+        //         'images'              =>json_encode($request->input('images', [])),
+        //          'faqs'              =>json_encode($request->input('faqs', [])),
+        // ];
+
+        // dd($resultArray);
         $site = ProjectSite::create([
             'project_id'  => $request->input('project_id'),
             'template_id' => $request->input('template_id'),
@@ -368,8 +422,8 @@ class ProjectSiteController extends BaseController
             'community_features_description'    => $request->input('community_features_description'),
             'tertiary_title'    => $request->input('tertiary_title'),
             'tertiary_description'    => $request->input('tertiary_description'),
-            'quarternary_title'    => $request->input('quaternary_title'),
-            'quarternary_description'    => $request->input('quaternary_description'),
+            'quarternary_title'    => $request->input('quarternary_title'),
+            'quarternary_description'    => $request->input('quarternary_description'),
             'footer_description'    => $request->input('footer_description'),
             'footer_line'    => $request->input('footer_line'),
             'facebook'    => $request->input('facebook'),
@@ -386,8 +440,8 @@ class ProjectSiteController extends BaseController
             'quarternary_banner_image'    => $request->input('quarternary_banner_image'),
             'header_banner_image'    => $request->input('header_banner_image'),
             'community_feature_banner_image'    => $request->input('community_feature_banner_image'),
-            'property_section_title'    => $request->input('property_section_title'),
-            'property_section_description'    => $request->input('property_section_description'),
+            'properties_section_title'    => $request->input('properties_section_title'),
+            'properties_section_description'    => $request->input('properties_section_description'),
              'location_section_title'    => $request->input('location_section_title'),
             'location_section_description'    => $request->input('location_section_description'),
             'amenities'              =>$finalAmenitiesJSON,
@@ -509,7 +563,7 @@ class ProjectSiteController extends BaseController
         page_title()->setTitle(trans('Edit Project Site') . ' "' . $projectSite->id . '"');
 
         event(new BeforeEditContentEvent($request, $projectSite));
-
+   
         return $formBuilder->create(ProjectSiteForm::class, ['model' => $projectSite])->renderForm();
     }
 

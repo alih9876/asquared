@@ -2502,9 +2502,7 @@ class HomeController extends Controller
 
             $propertyFeatureIds =  array();
             $propertyAmenties =  array();
-            // $propertyFeatures = DB::table('re_property_features')
-            // ->where('property_id', $property->id)
-            // ->get();
+       
                $propertyFeatures = DB::table('re_project_features')
             ->where('project_id', $property->id)
             ->get();
@@ -5258,11 +5256,48 @@ public function handleTest(){
           $address =setting('theme-flex-home-address');
           $footer_line = $template->name.' . All Rights Reserved';
 
+        $logo = setting('admin_logo');
+        $sliderImages = [];
+        foreach ($project->images as $key => $image) {
+            // $updatedImage =get_image_url($image, 'thumb', false, config('media.default-img'));
+              $updatedImage =get_image_url($image);
+           $sliderImages[] = $updatedImage;
+           
+        }
+        $faqs = null;
+        $faqs = $project->faqs;
+
+
+
+        $propertyFeatureIds =  array();
+        $propertyAmenties =  array();
+    
+         $propertyFeatures = DB::table('re_project_features')
+        ->where('project_id', $project->id)
+        ->get();
+        if(!$propertyFeatures->isEmpty()){
+            foreach ($propertyFeatures as $key => $propFeature) {
+                $propertyFeatureIds[] = $propFeature->feature_id;
+            }
+        }
+        $getPropFeatures = Feature::whereIn('id',$propertyFeatureIds)->where('status','published')->get();
+        if(!$getPropFeatures->isEmpty()){
+            foreach ($getPropFeatures as $key => $valueProp) {
+                $propertyAmenties[] = [
+                    'icon' => get_object_image(json_decode($valueProp->icon)),
+                    'title' => $valueProp->name,
+                    'sub_title' => $valueProp->name,
+                ];
+            }
+        }
+
+
+
         return response()->json([
             'name' => $project->name,
             'id'   => $project->id,
             'video' => $project->video,
-            'main_image' => $project->main_image, // Path like "projects/25H_Heimat/images/image.jpg"
+            'main_image' => $project->banner, // Path like "projects/25H_Heimat/images/image.jpg"
             'whatsapp'   => $whatsApp,
              'email'   => $email,
               'phone'   => $phone,
@@ -5272,6 +5307,10 @@ public function handleTest(){
                'linkedIn'   => $linkedIn,
                'address'   => $address,
                'footer_line' => $footer_line,
+                'logo_image' => $logo,
+                'slider_images' => $sliderImages,
+                'faqs' => $faqs,
+                'amenities' => $propertyAmenties,
         ]);
 
     }
