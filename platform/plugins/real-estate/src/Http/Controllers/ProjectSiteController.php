@@ -95,7 +95,7 @@ class ProjectSiteController extends BaseController
       
         $checkCase = ProjectSite::where('project_id',$request->input('project_id'))->where('template_id',$request->input('template_id'))->first();
     
-    
+      
         if($checkCase){
             return $response
              ->setError()
@@ -116,6 +116,11 @@ class ProjectSiteController extends BaseController
       
         
 
+
+     
+
+
+
         $amenities  = $request->input('amenities');
         // Retrieve uploaded files
         $uploadedAmenitiesFiles = $request->file('amenities.icon') ?: [];
@@ -127,29 +132,70 @@ class ProjectSiteController extends BaseController
             'subtitle'   => [],
           
         ];
-        foreach ($amenities['amenity_id'] as $index => $amenityId) {
-            $subtitleAmenity = $amenities['subtitle'][$index] ?? null;
-            $existingFileAmenity = $amenities['icon'][$index] ?? null;
-            $fileNameAmenity = $existingFileAmenity;
 
-             // Handle new upload if provided
+        foreach ($amenities['amenity_id'] as $index => $amenityId) {
+            $iconPath = null;
+          
             if (isset($uploadedAmenitiesFiles[$index]) && $uploadedAmenitiesFiles[$index]->isValid()) {
                 $file = $uploadedAmenitiesFiles[$index];
-                $fileNameAmenity = \Illuminate\Support\Str::uuid() . '_' . time() . '.' . $file->getClientOriginalExtension();
-                $file->move(public_path('amenities_icons'), $fileNameAmenity);
+                if ($file->isValid()) {
+                    $iconPath = \Illuminate\Support\Str::uuid() . '_' . time() . '.' . $file->getClientOriginalExtension();
+                    $file->move(public_path('amenities_icons'), $iconPath);
+                }
             }
-        
-            $finalAmenities['icon'][]       = $fileNameAmenity;
+            // Use existing icon if no new upload
+            elseif (!empty($amenities['existing_icon'][$index])) {
+                $iconPath = $amenities['existing_icon'][$index];
+            }
+          
+            $finalAmenities['icon'][]       = $iconPath;
             $finalAmenities['amenity_id'][] = $amenityId;
-            $finalAmenities['subtitle'][]   = $subtitleAmenity;
+            $finalAmenities['subtitle'][]   = $amenities['subtitle'][$index] ?? null;
+        }
+         $finalAmenitiesJSON=json_encode($finalAmenities);
+
+     
+
+
+
+
+
+        $communityFeatures  = $request->input('community_features');
+        // Retrieve uploaded files
+        $uploadedCommunityFeatureFiles = $request->file('community_features.icon') ?: [];
+        
+        // Prepare arrays to match target format
+        $finalCommunityFeatures = [
+            'icon'       => [],
+            'feature_id' => [],
+            'subtitle'   => [],
+          
+        ];
+        foreach ($communityFeatures['feature_id'] as $index => $featureId) {
+            $iconPath2 = null;
+
+            if (isset($uploadedCommunityFeatureFiles[$index]) && $uploadedCommunityFeatureFiles[$index]->isValid()) {
+                $file2 = $uploadedCommunityFeatureFiles[$index];
+                if ($file2->isValid()) {
+                    $iconPath2 = \Illuminate\Support\Str::uuid() . '_' . time() . '.' . $file2->getClientOriginalExtension();
+                    $file2->move(public_path('community_feature_icons'), $iconPath2);
+                }
+            }
+            // Use existing icon if no new upload
+            elseif (!empty($communityFeatures['existing_icon'][$index])) {
+                $iconPath2 = $communityFeatures['existing_icon'][$index];
+            }
+
+
+            $finalCommunityFeatures['icon'][]       = $iconPath;
+            $finalCommunityFeatures['feature_id'][] = $featureId;
+            $finalCommunityFeatures['subtitle'][]   = $communityFeatures['subtitle'][$index] ?? null;
          
         }
-        $finalAmenitiesJSON=json_encode($finalAmenities);
+        $finalCommunityFeaturesJSON=json_encode($finalCommunityFeatures);
 
 
-
-
-
+   
   
         $secondary_bullet_points  = $request->input('secondary_bullet_points');
         // Retrieve uploaded files
@@ -313,35 +359,7 @@ class ProjectSiteController extends BaseController
 
 
 
-        $communityFeatures  = $request->input('community_features');
-        // Retrieve uploaded files
-        $uploadedCommunityFeatureFiles = $request->file('community_features.icon') ?: [];
-      
-        // Prepare arrays to match target format
-        $finalCommunityFeatures = [
-            'icon'       => [],
-            'feature_id' => [],
-            'subtitle'   => [],
-          
-        ];
-        foreach ($communityFeatures['feature_id'] as $index => $featureId) {
-            $subtitleCommunityFeature = $communityFeatures['subtitle'][$index] ?? null;
-            $existingFileCommunityFeature = $communityFeatures['icon'][$index] ?? null;
-            $fileNameCommunityFeature = $existingFileCommunityFeature;
-
-             // Handle new upload if provided
-            if (isset($uploadedCommunityFeatureFiles[$index]) && $uploadedCommunityFeatureFiles[$index]->isValid()) {
-                $file = $uploadedCommunityFeatureFiles[$index];
-                $fileNameCommunityFeature = \Illuminate\Support\Str::uuid() . '_' . time() . '.' . $file->getClientOriginalExtension();
-                $file->move(public_path('community_feature_icons'), $fileNameCommunityFeature);
-            }
-        
-            $finalCommunityFeatures['icon'][]       = $fileNameCommunityFeature;
-            $finalCommunityFeatures['feature_id'][] = $featureId;
-            $finalCommunityFeatures['subtitle'][]   = $subtitleCommunityFeature;
-         
-        }
-        $finalCommunityFeaturesJSON=json_encode($finalCommunityFeatures);
+     
 
    
    

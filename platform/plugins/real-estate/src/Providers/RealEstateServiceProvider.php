@@ -243,15 +243,25 @@ class RealEstateServiceProvider extends ServiceProvider
                     'url'         => route('real-estate.settings'),
                     'permissions' => ['real-estate.settings'],
                 ])
-                // ->registerItem([
-                //     'id'          => 'cms-plugins-consult',
-                //     'priority'    => 6,
-                //     'parent_id'   => null,
-                //     'name'        => 'plugins/real-estate::consult.name',
-                //     'icon'        => 'fas fa-headset',
-                //     'url'         => route('consult.index'),
-                //     'permissions' => ['consult.index'],
-                // ])
+                ->registerItem([
+                    'id'          => 'cms-plugins-consult',
+                    'priority'    => 6,
+                    'parent_id'   => null,
+                    'name'        => 'plugins/real-estate::consult.name',
+                    'icon'        => 'fas fa-headset',
+                    'url'         => route('consult.index'),
+                    'permissions' => ['consult.index'],
+                ])
+                 ->registerItem([
+                    'id'          => 'cms-plugins-email-management',
+                    'priority'    => 7,
+                    'parent_id'   => null,
+                    'name'        => 'Email Management',
+                    'icon'        => 'fas fa-headset',
+                    'url'         => route('email_management.index'),
+                    'permissions' => ['email_management.index'],
+                ])
+
                 ->registerItem([
                     'id'          => 'cms-plugins-consult',
                     'priority'    => 6,
@@ -270,6 +280,7 @@ class RealEstateServiceProvider extends ServiceProvider
                     'url'         => route('category.index'),
                     'permissions' => ['category.index'],
                 ]);
+               
 
         });
 

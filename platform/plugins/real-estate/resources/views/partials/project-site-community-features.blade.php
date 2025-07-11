@@ -87,8 +87,106 @@
     </div>
 </div>
 
+
+
+
+
 @once
 <script>
+     // Function to extract storage path from full URL
+    function extractStoragePath(fullUrl) {
+        if (!fullUrl) return '';
+        try {
+            const url = new URL(fullUrl);
+            const path = url.pathname;
+            if (path.startsWith('/storage/')) {
+                return path.substring('/storage/'.length);
+            }
+            return path.startsWith('/') ? path.substring(1) : path;
+        } catch (e) {
+            return '';
+        }
+    }
+
+
+     // Function to find feature ID by title
+    function findFeatureIdByTitle(title, availableFeatures) {
+        const feature = availableFeatures.find(f => f.name === title);
+        return feature ? feature.id : '';
+    }
+
+
+     function updateCommunityFeatures(features) {
+        const container = $('#features-container');
+        container.empty();
+        
+        // Get available features as JS array
+        const availableFeatures = @json($available_features);
+        
+        let optionsHtml = '<option value="">Select Feature</option>';
+        availableFeatures.forEach(feature => {
+            optionsHtml += '<option value="' + feature.id + '">' + feature.name + '</option>';
+        });
+
+        features.forEach((feature, index) => {
+            const rowId = index + 1;
+            const storagePath = extractStoragePath(feature.icon);
+            const previewUrl = feature.icon || "{{ asset('images/placeholder-icon.jpg') }}";
+            const featureId = findFeatureIdByTitle(feature.title, availableFeatures);
+
+            const html = '<div class="form-row feature-row" id="feature-row-' + rowId + '">' +
+                '<div class="col-md-2 custom-feature-icon-input">' +
+                '<img src="' + previewUrl + '" class="custom-feature-icon-preview" id="feature-icon-preview-' + rowId + '">' +
+                '<input type="file" name="community_features[icon][]" onchange="previewFeatureIcon(this, ' + rowId + ')">' +
+                '<input type="hidden" name="community_features[existing_icon][]" value="' + storagePath + '">' +
+                '</div>' +
+                '<div class="col-md-4 custom-feature-dropdown">' +
+                '<select class="form-control" name="community_features[feature_id][]">' +
+                optionsHtml +
+                '</select>' +
+                '</div>' +
+                '<div class="col-md-4">' +
+                '<input type="text" class="form-control" name="community_features[subtitle][]" placeholder="Sub-Title" value="' + (feature.sub_title || '') + '">' +
+                '</div>' +
+                '<div class="col-md-2 text-right">' +
+                (index === 0 ? 
+                    '<button type="button" class="btn btn-sm btn-primary add-feature" data-row="' + rowId + '">+</button>' :
+                    '<button type="button" class="btn btn-sm btn-danger remove-feature" data-row="' + rowId + '">-</button>') +
+                '</div>' +
+                '</div>';
+            
+            container.append(html);
+            
+            // Set selected option - FIXED LINE
+            const select = container.find('#feature-row-' + rowId + ' select');
+            select.val(featureId);
+        });
+
+        if (features.length === 0) {
+            container.append(
+                '<div class="form-row feature-row" id="feature-row-1">' +
+                '<div class="col-md-2 custom-feature-icon-input">' +
+                '<img src="{{ asset('images/placeholder-icon.jpg') }}" class="custom-feature-icon-preview" id="feature-icon-preview-1">' +
+                '<input type="file" name="community_features[icon][]" onchange="previewFeatureIcon(this, 1)">' +
+                '<input type="hidden" name="community_features[existing_icon][]" value="">' +
+                '</div>' +
+                '<div class="col-md-4 custom-feature-dropdown">' +
+                '<select class="form-control" name="community_features[feature_id][]">' +
+                optionsHtml +
+                '</select>' +
+                '</div>' +
+                '<div class="col-md-4">' +
+                '<input type="text" class="form-control" name="community_features[subtitle][]" placeholder="Sub-Title">' +
+                '</div>' +
+                '<div class="col-md-2 text-right">' +
+                '<button type="button" class="btn btn-sm btn-primary add-feature" data-row="1">+</button>' +
+                '</div>' +
+                '</div>'
+            );
+        }
+    }
+
+    
     function previewFeatureIcon(input, index) {
         var file = input.files[0];
         if (file) {
@@ -130,6 +228,11 @@
         var row = $(this).data('row');
         $('#feature-row-' + row).remove();
     });
+
+     // Make function available globally
+    window.updateCommunityFeatures = updateCommunityFeatures;
+
+    
 </script>
 @endonce
 

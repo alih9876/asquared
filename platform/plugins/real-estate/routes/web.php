@@ -123,6 +123,18 @@ Route::group(['namespace' => 'Botble\RealEstate\Http\Controllers', 'middleware' 
             ]);
         });
 
+
+
+        Route::group(['prefix' => 'email_management', 'as' => 'email_management.'], function () {
+            Route::resource('', 'EmailManagementController')->parameters(['' => 'email_management'])->except(['create', 'store']);
+            Route::delete('items/destroy', [
+                'as'         => 'deletes',
+                'uses'       => 'EmailManagementController@deletes',
+                'permission' => 'email_management.destroy',
+            ]);
+        });
+
+
         Route::group(['prefix' => 'categories', 'as' => 'category.'], function () {
             Route::resource('', 'CategoryController')->parameters(['' => 'category']);
             Route::delete('items/destroy', [

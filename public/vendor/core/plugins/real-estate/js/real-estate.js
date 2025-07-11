@@ -94,7 +94,20 @@ $(document).ready(function(){
                      // Update FAQs
                     updateFaqs(response.faqs);
 
+                    // Update amenities
+                     // Update amenities if they exist in response
+                    if (response.amenities && Array.isArray(response.amenities)) {
+                        updateAmenities(response.amenities);
+                    }
+
                    
+
+                     // Update community features if they exist in response
+                    if (response.amenities && Array.isArray(response.amenities)) {
+                        updateCommunityFeatures(response.amenities);
+                    }
+
+
                 }
             },
             error: function (xhr, status, error) {
@@ -103,7 +116,8 @@ $(document).ready(function(){
         });
     });
 
-
+    // Add to global scope for access in Blade template
+    window.updateAmenities = updateAmenities;
 	 $('#project_id').trigger('change');
 
 
