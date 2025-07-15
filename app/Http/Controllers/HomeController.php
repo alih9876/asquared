@@ -5064,8 +5064,8 @@ public function handleTest(){
         $signature = $request->header('X-Bayut-Signature');
       
          // 3. Retrieve secret key
-        $secret_key = env('BAYUT_API_KEY');
-     
+        $secret_key = env('BAYUT_API_SECRET_KEY');
+        
         // 4. Compute expected signature
         $expectedSignature = md5($secret_key . $body,false);
     
