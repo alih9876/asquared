@@ -43,6 +43,7 @@ class DownloadGoogleDriveFiles extends Command
         $driveService = new Google_Service_Drive($client);
 
         $oprFolderId = $this->findOprFolder($driveService);
+      
         if (!$oprFolderId) {
             return;
         }
@@ -203,6 +204,8 @@ class DownloadGoogleDriveFiles extends Command
     private function importExcelData(string $localFilePath, string $subFolderName, Google_Service_Drive $driveService, string $subFolderId, string $imageFolderNameInDrive, \Google_Service_Drive_DriveFile $excelFile): void
     {
         $this->info("Processing Excel file: " . $localFilePath);
+        dd("124");
+        exit;
         $import = new PropertyDataImport($subFolderName, $driveService, $subFolderId, $imageFolderNameInDrive, $excelFile, $this, null, null, $localFilePath);
         Excel::import($import, $localFilePath);
         $this->info("Processing Completed for file: " . $localFilePath);

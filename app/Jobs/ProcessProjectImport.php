@@ -2,395 +2,598 @@
 
 namespace App\Jobs;
 
+use Botble\Base\Events\CreatedContentEvent;
+use Botble\Dashboard\Http\Controllers\DashboardController;
+use Botble\RealEstate\Http\Requests\ProjectRequest;
+use Botble\RealEstate\Models\Categories;
+use Botble\RealEstate\Models\DubaiLocations;
+use Botble\RealEstate\Models\Feature;
+use Botble\RealEstate\Models\Investor;
+use Botble\RealEstate\Models\Project;
+use Botble\RealEstate\Models\ProjectFloorPlan;
+use Botble\RealEstate\Models\ProjectCategories;
+use Botble\RealEstate\Repositories\Interfaces\ProjectInterface;
+use Carbon\Carbon;
+use Botble\Base\Events\UpdatedContentEvent;
 use Illuminate\Bus\Queueable;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Foundation\Bus\Dispatchable;
 use Illuminate\Queue\InteractsWithQueue;
 use Illuminate\Queue\SerializesModels;
-use Botble\RealEstate\Models\Property;
-use Botble\RealEstate\Models\Project;
-use Botble\RealEstate\Models\Investor;
-use Botble\RealEstate\Imports\InvestorImport;
-use Botble\RealEstate\Imports\ProjectImport;
-use Botble\RealEstate\Models\DubaiLocations;
-use Google_Client;
-use Google_Service_Docs;
-use Botble\RealEstate\Models\Categories;
-use Botble\RealEstate\Models\PropertyCategories;
-use Botble\RealEstate\Models\ProjectCategories;
-use Botble\RealEstate\Models\Feature;
-use Botble\RealEstate\Repositories\Interfaces\PropertyInterface;
-use Botble\RealEstate\Repositories\Interfaces\ProjectInterface;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\Storage;
-use Carbon\Carbon;
-use Botble\Dashboard\Http\Controllers\DashboardController;
-use Botble\Base\Events\CreatedContentEvent;
-use Botble\RealEstate\Http\Requests\PropertyRequest;
-use Botble\RealEstate\Http\Requests\ProjectRequest;
+use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Log;
-use File;
+use Illuminate\Support\Facades\Storage;
+
+// use Google\Client;
+use Google\Service\Drive;
+use Illuminate\Support\Str;
+use Google_Client;
+use Google_Service_Drive;
 
 class ProcessProjectImport implements ShouldQueue
 {
     use Dispatchable, InteractsWithQueue, Queueable, SerializesModels;
 
-    protected $row;
-    protected $importId;
-    protected $isEdit = 0;
-    protected $projectRepository;
+    protected array $row;
+    protected $googleDriveCredentialsPath;
+    protected $tokenPath;
+    protected $driveService;
+    protected $subFolderId;
+    protected $subFolderName;
+    protected $projectData;
 
-    /**
-     * Create a new job instance.
-     *
-     * @return void
-     */
-    public function __construct(array $row, string $importId)
+    
+
+    public function __construct(array $row, string $subFolderName, string $subFolderId)
     {
-        $this->row = $row;
-        $this->importId = $importId;
+        $this->subFolderName = $subFolderName;
+        $this->subFolderId = $subFolderId;
+        // $this->row = $row;
+        $this->googleDriveCredentialsPath =  public_path('storage/ccd.json');
+        $this->tokenPath = Storage::path('token.json');
+        $this->projectData = $row;
     }
 
     /**
-     * Execute the job.
+     * Downloads a file from Google Drive if it doesn't already exist locally.
      *
-     * @return void
+     * @param Drive $driveService
+     * @param string $fileId
+     * @param string $subDirectory The subdirectory within storage/app/public to save the file (e.g., 'images', 'brochures').
+     * @return string|null The relative path to the downloaded file (relative to public/storage), or null on failure or if the file already exists.
      */
+    protected function downloadFileFromDrive(Drive $driveService, string $fileId, string $subDirectory): ?string
+    {
+        try {
+            $mimeType = $driveService->files->get($fileId, ['fields' => 'mimeType'])->mimeType;
+            $extension = $this->getExtensionFromMimeType($mimeType);
+            // $fileName = Str::slug($this->projectData['project_title'] ?? 'property') . '_' . $fileId . '.' . $extension;
+               $fileName = Str::slug($this->projectData['project_title'] ?? 'project') . '_' . $fileId . '.' . $extension;
+            $relativePath = 'projects/' . $this->subFolderName . '/' . $subDirectory . '/' . $fileName;
+            $localPath = Storage::disk('public')->path($relativePath);
 
+            // Check if the file already exists
+            if (Storage::disk('public')->exists($relativePath)) {
+                Log::info('File already exists locally: ' . $localPath);
+                return $relativePath;
+            }
 
-   
+            $response = $driveService->files->get($fileId, ['alt' => 'media']);
 
+            // Ensure the directory exists
+            Storage::disk('public')->makeDirectory('projects/' .$this->subFolderName . '/' . $subDirectory, 0755, true);
 
+            Storage::disk('public')->put($relativePath, $response->getBody()->getContents());
+
+            Log::info('Downloaded file from Drive: ' . $fileName . ' to ' . $localPath);
+            return $relativePath; // Return path relative to public/storage
+
+        } catch (\Exception $e) {
+            Log::error('Error downloading file ' . $fileId . ' from Drive: ' . $e->getMessage());
+            return null;
+        }
+    }
+
+   /**
+     * Gets the file extension from the mime type (using switch for PHP < 8.0).
+     *
+     * @param string $mimeType
+     * @return string
+     */
+    protected function getExtensionFromMimeType(string $mimeType): string
+    {
+        switch ($mimeType) {
+            case 'image/jpeg':
+                return 'jpg';
+            case 'image/png':
+                return 'png';
+            case 'application/pdf':
+                return 'pdf';
+            case 'image/gif':
+                return 'gif';
+            case 'application/msword':
+                return 'doc';
+            case 'application/vnd.openxmlformats-officedocument.wordprocessingml.document':
+                return 'docx';
+            case 'application/vnd.ms-excel':
+                return 'xls';
+            case 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet':
+                return 'xlsx';
+            default:
+                return ''; // Add more mime type mappings as needed
+        }
+    }
+
+    private function getGoogleApiClient(string $credentialsPath, string $tokenPath): ?Google_Client
+    {
+        $client = new Google_Client();
+        $client->setApplicationName('Asquared');
+        $client->setAuthConfig($credentialsPath);
+        $client->setAccessType('offline');
+        $client->addScope(Google_Service_Drive::DRIVE_READONLY);
+
+        if (file_exists($tokenPath)) {
+            $accessToken = json_decode(file_get_contents($tokenPath), true);
+            $client->setAccessToken($accessToken);
+        }
+
+        if ($client->isAccessTokenExpired()) {
+            if ($client->getRefreshToken()) {
+                $client->fetchAccessTokenWithRefreshToken($client->getRefreshToken());
+            } else {
+                $authUrl = $client->createAuthUrl();
+                $this->info('Open the following URL in your browser and authorize the application:');
+                $this->line($authUrl);
+                $this->output->newLine();
+                $authCode = $this->ask('Enter the authorization code:');
+                $accessToken = $client->fetchAccessTokenWithAuthCode($authCode);
+                $client->setAccessToken($accessToken);
+
+                if (isset($accessToken['error'])) {
+                    $this->error('Error fetching access token: ' . $accessToken['error']);
+                    return null;
+                }
+
+                if (!file_exists(dirname($tokenPath))) {
+                    mkdir(dirname($tokenPath), 0700, true);
+                }
+                file_put_contents($tokenPath, json_encode($client->getAccessToken()));
+                $this->info('Token stored successfully in ' . $tokenPath);
+            }
+        }
+
+        return $client;
+    }
 
     public function handle()
     {
-       
+        
+
         try {
-            // Skip if developer_name is not set
-            if (!isset($this->row['developer_name'])) {
-                ProjectImport::incrementCounter($this->importId, 'rejected');
-                return;
-            }
 
-            if (!isset($this->row['property_title'])) {
-                ProjectImport::incrementCounter($this->importId, 'rejected');
-                return;
-            }
-            $this->projectRepository = app(ProjectInterface::class);
-            $project = Project::where('name',$this->row['property_title'])->first();
-            if($project == null){
+            
+
+         
+            $project = Project::where('name', $this->projectData['project_title'])->first();
+            $this->isEdit = ($project !== null);
+
+        
+            if (!$project) {
                 $project = app(ProjectInterface::class)->getModel();
-                $this->isEdit = 0;
+                
+            }else{
+                // return;
             }
-            else{
-                $this->isEdit = 1;
-            }    
 
-            $dubaiLocationId = null;
-            $categoryIds = [];
+         
 
-            $imageFolderName = $this->row['images'];
-            $projectFolderName = $this->row['folder'];
+               
+            
+            $credentialsPath = public_path('storage/ccd.json');
+        $tokenPath = Storage::path('token.json');
+         
+            $client = $this->getGoogleApiClient($credentialsPath, $tokenPath);
+          
+        if (!$client) {
+            Log::info('Project already exists' . $this->projectData['project_title']);
+            return;
+        }
 
-            $developer = $this->row['developer_name'];
-            $checkInvestor = Investor::where('name',  $developer)->first();
-            if ($checkInvestor == null) {
-                $addInvestor = new Investor;
-                $addInvestor->name =  $developer;
-                $addInvestor->status = 'published';
-                $addInvestor->created_at = Carbon::now();
-                $addInvestor->save();
-                $investorID = $addInvestor->id;
+             
+
+            $this->driveService = new Google_Service_Drive($client);
+
+            try {
+            $downloadedImagePaths = [];
+            $bannerImagePath = null;
+            $imagePathsFromDrive = json_decode($this->projectData['images'] ?? '[]', true);
+            
+
+            if (!empty($imagePathsFromDrive)) {
+                $isFirstImage = true; 
+                foreach ($imagePathsFromDrive as $imageId) {
+                    Log::info('From Drive: ' . $imageId['name']);
+                    // $imgs = json_decode($imageId);
+                    $downloadedPath = $this->downloadFileFromDrive($this->driveService, $imageId['id'], 'images');
+                    if ($downloadedPath) {
+                        $downloadedImagePaths[] = $downloadedPath;
+                        if ($isFirstImage) {
+                            $bannerImagePath = $downloadedPath;
+                            $isFirstImage = false;
+                        }
+                        // Apply watermark
+                        $watermarkPath = public_path('storage/color-logo-wm.png');
+                        try {
+                            // DashboardController::add_watermark_to_image(public_path('storage/' . str_replace('properties/', '', $downloadedPath)), $watermarkPath, public_path('storage/' . str_replace('properties/', '', $downloadedPath)));
+                              DashboardController::add_watermark_to_image(public_path('storage/' . str_replace('projects/', '', $downloadedPath)), $watermarkPath, public_path('storage/' . str_replace('projects/', '', $downloadedPath)));
+                            Log::info('Watermark added to: ' . $downloadedPath);
+                        } catch (\Exception $ex) {
+                            Log::error('Failed to add watermark to ' . $downloadedPath . ': ' . $ex->getMessage());
+                        }
+                    }
+                }
             }
-            else{
-                $investorID = $checkInvestor->id;
+            $this->projectData['images'] = json_encode(array_values($downloadedImagePaths));
+            $this->projectData['main_image'] = $bannerImagePath;
+            $this->projectData['banner_image'] = $bannerImagePath;
+
+            // Log::info('Project and associated Google Drive images processed: ' . ($project->project_title ?? 'No Title') . ' (ID: ' . $project->id . ')');
+
+        } catch (\Exception $e) {
+            Log::error('Error processing project with Google Drive images: ' . ($this->projectData['project_title'] ?? 'No Title') . ' - ' . $e->getMessage());
+            // Log::error('Project Data: ', $this->row);
+        }
+
+
+        try {
+
+            $downloadedFloorPlanPaths = [];
+            $floorPlansFromDrive = json_decode($this->projectData['floor_plan'] ?? '[]', true);
+
+            if (!empty($floorPlansFromDrive)) {
+                foreach ($floorPlansFromDrive as $floorPlan) {
+                    if (isset($floorPlan['id']) && isset($floorPlan['name'])) {
+                        $downloadedPath = $this->downloadFileFromDrive($this->driveService, $floorPlan['id'], 'floor_plans');
+                        if ($downloadedPath) {
+                            $downloadedFloorPlanPaths[] = $downloadedPath;
+                        }
+                    }
+                }
             }
-            $sr_no = $this->row['srno'];
-            // $project->agent_id = 3;
-            $project->agent_id = 390;
+            $this->projectData['downloaded_floor_plans'] = json_encode($downloadedFloorPlanPaths);
+
+            $downloadedBrochures = [];
+            $brochuresFromDrive = json_decode($this->projectData['brochure'] ?? '[]', true);
+
+            if (!empty($brochuresFromDrive)) {
+                foreach ($brochuresFromDrive as $brochure) {
+                    if (isset($brochure['id']) && isset($brochure['name'])) {
+                        $downloadedPath = $this->downloadFileFromDrive($this->driveService, $brochure['id'], 'brochures');
+                        if ($downloadedPath) {
+                            $downloadedBrochurePaths[] = $downloadedPath;
+                        }
+                    }
+                }
+            }
+            $this->projectData['downloaded_brochures'] = json_encode($downloadedBrochurePaths);
+            Log::info('brochures done');
+
+        } catch (\Exception $e) {
+            Log::error('Error processing brochure files: ' . $e->getMessage());
+            // Log::error('Project Data: ', $this->projectData);
+        }
+        // return;
+
+        // Handle Rest of the Imoport
+        $this->projectRepository = app(ProjectInterface::class);
+
+            // Try to find an existing project by name
+            
+            $developer = $this->projectData['developer_name'];
+            $investorID = $this->findOrCreateInvestor($developer);
+
+            // $project->agent_id = 390; // Assuming this is a fixed agent ID
             $project->investor_id = $investorID;
 
-            $project->location = $this->row['location'];
-            $checkLocation = DubaiLocations::where('city', $this->row['location'])->first();
-
-            if ($checkLocation == null) {
-                $addLocation = new DubaiLocations;
-                $addLocation->city = $this->row['location'];
-                $addLocation->community = $this->row['location'];
-                $addLocation->save();
-                $dubaiLocationId = $addLocation->id;
-            } else {
-                $dubaiLocationId = $checkLocation->id;
-            }
+            $location = $this->projectData['location'];
+            $dubaiLocationId = $this->findOrCreateLocation($location);
             $project->dubai_location_id = $dubaiLocationId;
 
-            $project->currency_id = 1;
-            $project->city_id = 1;
+            $project->currency_id = 1; // Assuming default currency ID
+            $project->city_id = 1;     // Assuming default city ID
 
-            $project->name = $this->row['property_title'];
-            // $project->unit_number = '012';
+            // $project->title = $this->projectData['project_title'];
+            $project->name = $this->projectData['project_title'];
+            $project->Community = $this->projectData['Community'] ?? $this->projectData['project_title'];
+            $project->subcommunity = $this->projectData['subcommunity'] ?? $this->projectData['project_title'];
+            // $project->unit_number = $this->projectData['unit_number'] ?? '012'; // Default if not provided
 
             // Handle categories
-            $category = $this->row['property_type'];
-            if ($category) {
-                $categories = explode(',', $category);
-                foreach ($categories as $keyCat => $cat) {
-                    $cat = trim($cat);
-                    $checkCat = Categories::where("name", $cat)->first();
+            $category = $this->projectData['project_type'];
+            $categoryIds = $this->handleCategories($category, $project);
 
-                    if ($checkCat) {
-                        if ($keyCat == 0) {
-                            $project->category_id = $checkCat->id;
-                        }
-                        $categoryIds[] = $checkCat->id;
-                    } else {
-                        DB::beginTransaction();
-                        $addCat = new Categories;
-                        $addCat->name = $cat;
-                        $addCat->status = 'published';
-                        $addCat->p_type = json_encode(["rent", "buy", "commercial-rent", "commercial-buy"]);
-                        $addCat->save();
-                        DB::commit();
+            // $project->purpose = $this->projectData['purpose'] ?? 'Sale';
+            $project->status = $this->projectData['status'] ?? 'selling';
+            // $project->completion_status = $this->projectData['completion_status'] ?? 'off_plan';
+            $project->completion_status = $this->projectData['completion_status'] ?? 'Offplan';
 
-                        DB::table('language_meta')->insert([
-                            'reference_id' => $addCat->id,
-                            'lang_meta_code' => 'en_US',
-                            'reference_type' => 'Botble\RealEstate\Models\Category',
-                            'lang_meta_origin' => 'df1db3ffb99b7de92e9aae1da37da0a4',
-                        ]);
-
-                        if ($keyCat == 0) {
-                            $project->category_id = $addCat->id;
-                        }
-                        $categoryIds[] = $addCat->id;
-                    }
-                }
-            }
-
-            $project->status = 'selling';
-            $project->completion_status = 'off_plan';
-
-            // Handle banner image
-            $images_array = [];
-            $Banner_Image = $this->row['banner_image'];
-            if ($Banner_Image && $Banner_Image != 'N/A') {
-                $destinationpath = public_path() . "/storage/projects/";
-                $dp = public_path() . "/storage/projects/" . $projectFolderName . "/$imageFolderName/image";
-                $fe = false;
-                if (file_exists($dp . ".jpg")) {
-                    $dp = $dp . ".jpg";
-                    $outputPath = "projects/" . $projectFolderName . "/" . $imageFolderName . "/image.jpg";
-                    $uploadedPath = "storage/projects/" . $projectFolderName . "/" . $imageFolderName . "/image.jpg";
-                    $fe = true;
-                } elseif (file_exists($dp . ".jpeg")) {
-                    $dp = $dp . ".jpeg";
-                    $outputPath = "projects/" . $projectFolderName . "/" . $imageFolderName . "/image.jpeg";
-                    $uploadedPath = "storage/projects/" . $projectFolderName . "/" . $imageFolderName . "/image.jpeg";
-                    $fe = true;
-                } elseif (file_exists($dp . ".png")) {
-                    $dp = $dp . ".png";
-                    $outputPath = "projects/" . $projectFolderName . "/" . $imageFolderName . "/image.png";
-                    $uploadedPath = "storage/projects/" . $projectFolderName . "/" . $imageFolderName . "/image.png";
-                    $fe = true;
-                }
-                if ($fe) {
-                    $picture = $outputPath;
-                    $images_array[] = $picture;
-                    $project->main_image = $picture;
-                    $project->banner_image = $picture;
-                    $uploaded = $uploadedPath;
-                    $new_image_path = $uploadedPath;
-                    $wtrmk = public_path('storage/') . 'color-logo-wm.png';
-
-                    try {
-                        DashboardController::add_watermark_to_image($uploaded, $wtrmk, $new_image_path);
-                    } catch (\Exception $ex) {
-                        Log::error('Failed to add watermark: ' . $ex->getMessage());
-                    }
-                }
+            // Handle banner image from URL
+            $bannerImageUrl = $this->projectData['banner_image'];
+        
+            if ($bannerImageUrl && $bannerImageUrl != 'N/A') {
+                $project->main_image = $this->downloadAndStoreRemoteImage($bannerImageUrl, $this->projectData['folder'], 'banner');
+                $project->banner_image = $project->main_image;
             }
 
             // Handle price
-            $starting_price = str_replace([",", "AED", " "], "", $this->row['starting_price']);
-            if (is_numeric($starting_price)) {
-                $project->price_from = $starting_price;
-                // $project->starting_price = $starting_price;
+            $priceFrom = str_replace([",", "AED", " "], "", $this->projectData['price_from'] ?? '');
+            if (is_numeric($priceFrom)) {
+                $project->price_from = $priceFrom;
             }
-
-            // $project->per_sqft = $this->row['price_per_sqft'];
-            // $project->square = is_numeric($this->row['area_from']) ? $this->row['area_from'] : 0;
-            $project->area_from = $this->row['area_from'];
-
-            $project->bedroom_option = $this->row['bedroom_option'];
-            // $project->dld_waiver = $this->row['dld_waiver'] ?? null;
-            // $project->service_fee_waiver = $this->row['service_fee_waiver'] ?? null;
-
-            $project->date_finish = $this->row['completion_date'];
-            // $project->description = $this->row['description'];
-            $project->content = $this->row['description'];
+            // $project->square = is_numeric($this->projectData['area_from'] ?? 0) ? $this->projectData['area_from'] : 0;
+            $project->area_from = $this->projectData['area_from'];
+            $project->bedroom_option = $this->projectData['bedroom_option'];
+            $project->dld_waiver = $this->projectData['dld_waiver'] ?? null;
+            $project->date_finish = $this->projectData['date_finish'];
+            $project->description = $this->projectData['description'] ?? null; // Assuming description is in all_basic
+            $project->content = $this->projectData['description'] ?? null; // Assuming description is in all_basic
+            // $project->content = $this->projectData['all_basic']['Description'] ?? null;   // Assuming content is in all_basic
 
             // Handle amenities
-            $Amenities = $this->row['amenities'];
-            $am_list = explode(",", $Amenities);
-            if (!is_array($am_list) || count($am_list) == 1) {
-                $am_list = preg_split('/(?=[A-Z])/', $Amenities);
-            }
+            $amenities = $this->projectData['amenities'];
+            $this->handleAmenities($amenities, $project);
 
-            $amids = [];
-            foreach ($am_list as $am) {
-                $am = trim($am);
-                if (!empty($am)) {
-                    $amen = Feature::where('name', $am)->first();
-                    if (!$amen) {
-                        $feat = new Feature();
-                        $feat->name = $am;
-                        $feat->save();
-                        $amids[] = $feat->id;
-                    } else {
-                        $amids[] = $amen->id;
-                    }
-                }
-            }
+            // Handle multiple images downloaded from Google Drive
+            $project->images = $this->projectData['images'];
+            $project->banner_image = $this->projectData['main_image'];
+            $project->main_image = $this->projectData['banner_image'];
 
-            // Handle multiple images
-            $multiImagesFolder = "projects/{$projectFolderName}/images";
-            $combinedImages = $images_array;
+            $project->installments = $this->projectData['total_installments'];
+            $project->installment_details = $this->projectData['installment_details'];
+            // $project->milestones = $this->projectData['milestone'];
+            // $project->milestones_due = $this->projectData['milestone_due_on'];
+            // $project->milestone_payments = $this->projectData['milestone_payment'];
 
-            if (Storage::disk('public')->exists($multiImagesFolder)) {
-                $multiImageFiles = Storage::disk('public')->files($multiImagesFolder);
-                $multiImagePaths = array_filter($multiImageFiles, function ($file) {
-                    $filename = basename($file);
-                    $allowedExtensions = ['jpg', 'jpeg', 'png', 'gif'];
-                    // $excludedFiles = ['image.jpg', 'image.png', 'image.jpeg'];
-                    $excludedFiles = ['image.jpg', 'image.png', 'image.jpeg', 'image-150x150.jpg', 'image-180x180.jpg', 'image-225.jpg', 'image-250.jpg', 'image-261.jpg'];
-                    return in_array(strtolower(pathinfo($file, PATHINFO_EXTENSION)), $allowedExtensions)
-                        && !in_array($filename, $excludedFiles);
-                });
-                $combinedImages = array_unique(array_merge($images_array, $multiImagePaths));
-            } else {
-                Log::warning("Image folder does not exist for project {$projectFolderName}: {$multiImagesFolder}");
-            }
+            // Handle floor plans downloaded from Google Drive
+            $project->floor_plan = $this->projectData['downloaded_floor_plans'] ?? json_encode([]);
 
-            $project->images = empty($combinedImages) ? json_encode([]) : json_encode(array_values($combinedImages));
 
-            $project->installments = $this->row['total_installments'];
-            $project->installment_details = $this->row['installment_details'];
-            // $project->milestones = $this->row['milestone'];
-            // $project->milestones_due = $this->row['milestone_due_on'];
-            // $project->milestone_payments = $this->row['milestone_payment'];
+            // Handle brochures downloaded from Google Drive
+            $project->brochure = $this->projectData['downloaded_brochures'] ?? json_encode([]);
 
-            //Handle floor plans
-            $fps = [];
-            $fp = $this->row['floor_plans'];
-            if ($fp && $fp != 'N/A') {
-                $fp1 = explode(',', $fp);
-                foreach ($fp1 as $fp1Value) {
-                    $fp1Value = trim($fp1Value);
-                    $dp = public_path() . "/storage/projects/" . $projectFolderName . "/$fp1Value";
-                    if (file_exists($dp)) {
-                        $fps[] = "projects/" . $projectFolderName . "/" . $fp1Value;
-                    }
-                }
-            }
-            if (!empty($fps)) {
-                $project->floor_plan = json_encode($fps);
-            }
+            $project->payment_plan = $this->projectData['payment_plan'];
+            $project->video = $this->projectData['video'];
 
-            // Handle brochures
-            $brs = [];
-            $br = $this->row['brochures'];
-            if ($br && $br != 'N/A') {
-                $br1 = explode(',', $br);
-                foreach ($br1 as $br1Value) {
-                    $br1Value = trim($br1Value);
-                    $dp = public_path() . "/storage/projects/" . $projectFolderName . "/$br1Value";
-                    if (file_exists($dp)) {
-                        $brs[] = "projects/" . $projectFolderName . "/" . $br1Value;
-                    }
-                }
-            }
-            if (!empty($brs)) {
-                $project->brochure = json_encode($brs);
-            }
-
-            $project->payment_plans = $this->row['payment_plans'];
-            $project->video = $this->row['video'];
-
-            //Handle latitude and longitude
-            $latLong = $this->row['longitude'];
+            // Handle latitude and longitude
+            $latLong = $this->projectData['longitude'];
             if ($latLong) {
                 $latLongArray = explode(',', $latLong);
-                if (!empty($latLongArray)) {
-                    $project->lat = trim($latLongArray[0]);
-                    $project->long = trim($latLongArray[1]);
+                if (count($latLongArray) == 2) {
+                    $project->lat = trim($latLongArray[1]); // Correct order: Latitude first
+                    $project->long = trim($latLongArray[0]); // Correct order: Longitude second
                 }
             }
 
             // $project->never_expired = 1;
-            // if (empty($images_array) || empty($project->price)) {
-            //     $project->moderation_status = 'pending';
-            // } else {
-            //     $project->moderation_status = 'approved';
-            //     $pref = Property::whereRaw("Property_Ref_No LIKE 'AS-S-%'")->max('Property_Ref_No');
-            //     $project->Property_Ref_No = $pref ? ++$pref : 'AS-S-0001';
-            // }
-
-            $pref = Project::whereRaw("project_ref_number LIKE 'AS-S-%'")->max('project_ref_number');
-            $project->project_ref_number = $pref ? ++$pref : 'AS-S-0001';
-
-            $project->xml_feed = 0;
-            $project->generic_feed = 0;
-            // $project->living_type = 'residential';
-
-            // Save property
-            $request = new ProjectRequest();
-            app(ProjectInterface::class)->createOrUpdate($project);
-
-            if($this->isEdit == 1){
-                ProjectImport::incrementCounter($this->importId, 'updated');
-                event(new UpdatedContentEvent(PROJECT_MODULE_SCREEN_NAME, $request, $project));
-            }
-            else{
-                ProjectImport::incrementCounter($this->importId, 'inserted');
-                event(new CreatedContentEvent(PROJECT_MODULE_SCREEN_NAME, $request, $project));
-            }
-    
-
-            // Insert language meta
-            DB::table('language_meta')->insert([
-                'reference_id' => $project->id,
-                'lang_meta_code' => 'en_US',
-                'reference_type' => 'Botble\RealEstate\Models\Property',
-                'lang_meta_origin' => 'df1db3ffb99b7de92e9aae1da37da0a4',
-            ]);
-
-            // Handle property categories
-            if (!empty($categoryIds)) {
-                ProjectCategories::where('project_id', $project->id)->delete();
-                foreach ($categoryIds as $categoryId) {
-                    DB::table('re_project_categories')->insert([
-                        'project_id' => $project->id,
-                        'category_id' => $categoryId,
-                        'created_at' => Carbon::now(),
-                    ]);
+            if (empty($project->images) || empty($project->price_from)) {
+                // $project->moderation_status = 'pending';
+                 $project->status = 'not_available';
+            } else {
+                // $project->moderation_status = 'approved';
+                 $project->status = $this->projectData['status'] ?? 'selling';
+                if (!$project->project_ref_number) {
+                    $pref = Project::whereRaw("project_ref_number LIKE 'AS-S-%'")->max('project_ref_number');
+                    $project->project_ref_number = $pref ? ++$pref : 'AS-S-0001';
                 }
             }
 
-            // Handle property features
-            if (!empty($amids)) {
-                foreach ($amids as $am) {
-                    DB::table('re_project_features')->insert([
-                        'project_id' => $project->id,
-                        'feature_id' => $am,
-                    ]);
+            $project->xml_feed = $this->projectData['xml_feed'] ?? 0;
+            $project->generic_feed = $this->projectData['generic_feed'] ?? 0;
+            $project->living_type = $this->projectData['living_type'] ?? 'residential';
+
+
+            try {
+            $allPaymentPlans = $this->projectData['all_payment_plans'] ?? null;
+            if ($allPaymentPlans) {
+                $paymentsAndDescriptions = explode('$', $allPaymentPlans);
+                $milestonePayments = [];
+                $milestones = [];
+
+                foreach ($paymentsAndDescriptions as $plan) {
+                    $parts = explode(':', $plan);
+                    if (count($parts) === 2) {
+                        $milestonePayments[] = trim($parts[0]);
+                        $milestones[] = trim($parts[1]); // Extract description
+                    }
                 }
+
+                // $project->milestone_payments = json_encode($milestonePayments);
+                // $project->milestones = json_encode($milestones);
             }
+
+            // ... (rest of your handle() method) ...
         } catch (\Exception $e) {
-            Log::error('Failed to process project import: ' . $e->getMessage());
-            ProjectImport::incrementCounter($this->importId, 'rejected');
+            Log::error('Failed to process project import payment plans: ' . $e->getMessage());
             throw $e;
         }
 
 
+
+            // Save project
+            $project->faqs = isset($this->projectData['faq']) ? $this->projectData['faq'] : NULL;
+            $project->floor_plan_details = isset($this->projectData['floor_plan_details']) ? $this->projectData['floor_plan_details'] : NULL;
+         
+            $request = new ProjectRequest();
+            app(ProjectInterface::class)->createOrUpdate($project);
+
+        
+            if ($this->isEdit) {
+                event(new UpdatedContentEvent(PROJECT_MODULE_SCREEN_NAME, $request, $project));
+            } else {
+                event(new CreatedContentEvent(PROJECT_MODULE_SCREEN_NAME, $request, $project));
+            }
+
+
+            ProjectFloorPlan::where('project_id',$project->id)->delete();
+            $floorPlanDetails =  json_decode($this->projectData['floor_plan_unit_details'] ?? '[]', true);
+              foreach ($floorPlanDetails as $floorPlanDetail) {
+                    $newFloorPlan = new ProjectFloorPlan;
+                    $newFloorPlan->type = $floorPlanDetail['type'];
+                    $newFloorPlan->area = $floorPlanDetail['area'];
+               
+                    $newFloorPlan->floor_plan_url = $floorPlanDetail['floor_plan_url'];
+
+                    if(isset($floorPlanDetail['no_of_beds'])){
+                           $newFloorPlan->no_of_bedrooms = $floorPlanDetail['no_of_beds'];
+                    }
+                 
+                    if(isset($floorPlanDetail['price'])){
+                           $newFloorPlan->price = $floorPlanDetail['price'];
+                    }
+                 
+                    $newFloorPlan->project_id = $project->id;
+                    $newFloorPlan->save();
+              } 
+
+
+
+          
+            
+
+            // Insert language meta (assuming 'en_US' is the default)
+            DB::table('language_meta')->insertOrIgnore([
+                'reference_id' => $project->id,
+                'lang_meta_code' => 'en_US',
+                'reference_type' => 'Botble\RealEstate\Models\Project',
+                'lang_meta_origin' => 'df1db3ffb99b7de92e9aae1da37da0a4',
+            ]);
+
+            // Handle Project categories
+            $this->syncProjectCategories($project, $categoryIds);
+
+            // Handle Project features (amenities)
+            $this->syncProjectFeatures($project, $this->amenityIds);
+        // End Handle Rest of the Import
+
+         
+
+
+        } catch (\Exception $e) {
+            Log::error('Failed to process Project import: ' . $e->getMessage());
+            throw $e;
+        }
+    }
+
+    protected function findOrCreateInvestor(string $name): int
+    {
+        $investor = Investor::where('name', $name)->first();
+        if (!$investor) {
+            $investor = Investor::create(['name' => $name, 'status' => 'published']);
+        }
+        return $investor->id;
+    }
+
+    protected function findOrCreateLocation(string $locationName): ?int
+    {
+        $location = DubaiLocations::where('city', $locationName)->first();
+        if (!$location) {
+            $location = DubaiLocations::create(['city' => $locationName, 'community' => $locationName]);
+        }
+        return $location->id;
+    }
+
+    protected function handleCategories(?string $categoryString, Project $project): array
+    {
+        $categoryIds = [];
+        if ($categoryString) {
+            $categories = explode(',', $categoryString);
+            foreach ($categories as $keyCat => $cat) {
+                $cat = trim($cat);
+                $checkCat = Categories::where("name", $cat)->first();
+
+                if ($checkCat) {
+                    if ($keyCat == 0) {
+                        $project->category_id = $checkCat->id;
+                    }
+                    $categoryIds[] = $checkCat->id;
+                } else {
+                    DB::beginTransaction();
+                    $addCat = Categories::create(['name' => $cat, 'status' => 'published', 'p_type' => json_encode(["rent", "buy", "commercial-rent", "commercial-buy"])]);
+
+                    DB::table('language_meta')->insertOrIgnore([
+                        'reference_id' => $addCat->id,
+                        'lang_meta_code' => 'en_US',
+                        'reference_type' => 'Botble\RealEstate\Models\Category',
+                        'lang_meta_origin' => 'df1db3ffb99b7de92e9aae1da37da0a4',
+                    ]);
+                    DB::commit();
+
+                    if ($keyCat == 0) {
+                        $project->category_id = $addCat->id;
+                    }
+                    $categoryIds[] = $addCat->id;
+                }
+            }
+        }
+        return array_unique($categoryIds);
+    }
+
+    protected function handleAmenities(?string $amenitiesString, Project $project): void
+    {
+       $this->amenityIds = [];
+        if ($amenitiesString) {
+            $amList = explode('$', $amenitiesString); // Split by $
+            foreach ($amList as $am) {
+                $am = trim($am);
+                if (!empty($am)) {
+                    $amenity = Feature::where('name', $am)->first();
+                    if (!$amenity) {
+                        $feat = Feature::create(['name' => $am]);
+                        $this->amenityIds[] = $feat->id;
+                    } else {
+                        $this->amenityIds[] = $amenity->id;
+                    }
+                }
+            }
+        }
+    }
+
+    protected function syncProjectCategories(Project $project, array $categoryIds): void
+    {
+        ProjectCategories::where('project_id', $project->id)->delete();
+        foreach ($categoryIds as $categoryId) {
+            ProjectCategories::insertOrIgnore(['project_id' => $project->id, 'category_id' => $categoryId]);
+        }
+    }
+
+    protected function syncProjectFeatures(Project $project, array $featureIds): void
+    {
+        DB::table('re_project_features')->where('project_id', $project->id)->delete();
+        foreach ($featureIds as $featureId) {
+            DB::table('re_project_features')->insertOrIgnore(['project_id' => $project->id, 'feature_id' => $featureId]);
+        }
+    }
+
+    protected function downloadAndStoreRemoteImage(string $url, string $folderName, string $prefix = 'banner'): ?string
+    {
+        try {
+            $imageContents = file_get_contents($url);
+            if ($imageContents === false) {
+                Log::error("Failed to download remote image: {$url}");
+                return null;
+            }
+
+            $mimeType = finfo_buffer(finfo_open(FILEINFO_MIME_TYPE), $imageContents);
+            $extension = $this->getExtensionFromMimeType($mimeType);
+            $fileName = Str::slug($this->projectData['project_title'] ?? 'project') . '_' . $prefix . '.' . $extension;
+            // $relativePath = 'properties/' . $folderName . '/images/' . $fileName;
+            $relativePath = 'projects/' . $folderName . '/images/' . $fileName;
+            Storage::disk('public')->put($relativePath, $imageContents);
+            return $relativePath;
+        } catch (\Exception $e) {
+            Log::error("Error downloading and storing remote image {$url}: " . $e->getMessage());
+            return null;
+        }
     }
 }
