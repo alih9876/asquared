@@ -482,7 +482,7 @@ public function fetchImagePathsFromDrive($driveService, $projectFolderId, $folde
             $imagePaths[] = [
                 'name' => $imageFile->getName(),
                 'id' => $imageFile->getId(),
-                'path' => 'properties/' . $folderName . '/' . $imageFile->getName(),
+                'path' => 'projects/' . $folderName . '/' . $imageFile->getName(),
             ];
         }
     }

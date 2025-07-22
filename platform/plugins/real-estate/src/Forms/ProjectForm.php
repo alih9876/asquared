@@ -86,10 +86,7 @@ class ProjectForm extends FormAbstract
         ->addScriptsDirectly('vendor/core/plugins/real-estate/js/real-estate.js')
         ->addStylesDirectly('vendor/core/plugins/real-estate/css/real-estate.css');
 
-        // $investors = $this->investorRepository->pluck('re_investors.name', 're_investors.id');
-        // $investors = $this->investorRepository
-        // ->whereNotNull('description')
-        // ->pluck('re_investors.name', 're_investors.id');
+      
 
         $investors = \Botble\RealEstate\Models\Investor::whereNotNull('description')
         // ->whereNotNull('banner_image')
@@ -144,20 +141,45 @@ class ProjectForm extends FormAbstract
             'label_attr'    => ['class' => 'control-label'],
             'default_value' => false,
         ])
-            /*->add('description', 'textarea', [
-                'label'      => trans('core/base::forms.description'),
-                'label_attr' => ['class' => 'control-label'],
-                'attr'       => [
-                    'rows'         => 4,
-                    'placeholder'  => trans('core/base::forms.description_placeholder'),
-                    'data-counter' => 350,
-                ],
-            ])*/
+        
+    
+
+
+        ->add('predefined_tags_section', 'html', [
+            'html' => '
+                <div class="form-group">
+                    <label class="control-label">Predefined Tags</label>
+                    <div class="predefined-tags-container">
+                        <span class="predefined-tag" data-tag="location">location</span>
+                        <span class="predefined-tag" data-tag="amenities">amenities</span>
+                        <span class="predefined-tag" data-tag="area_from">area_from</span>
+                         <span class="predefined-tag" data-tag="area_to">area_to</span>
+                        <span class="predefined-tag" data-tag="video">video</span>
+                        <span class="predefined-tag" data-tag="starting_price">starting_price</span>
+                         <span class="predefined-tag" data-tag="units">units</span>
+                         <span class="predefined-tag" data-tag="bedrooms">bedrooms</span>
+                         <span class="predefined-tag" data-tag="bathrooms">bathrooms</span>
+                         <span class="predefined-tag" data-tag="price">price</span>
+                         <span class="predefined-tag" data-tag="currency">currency</span>
+                         <span class="predefined-tag" data-tag="floor_plan">floor_plan</span>
+                         <span class="predefined-tag" data-tag="bayut">bayut</span>
+                         <span class="predefined-tag" data-tag="dubbizle">dubbizle</span>
+                         <span class="predefined-tag" data-tag="property_finder">property_finder</span>
+                         <span class="predefined-tag" data-tag="faqs">faqs</span>
+                    </div>
+                    <small class="form-text text-muted">Click any tag to insert at cursor position (will add { } automatically)</small>
+                </div>
+            ',
+        ])
+
+
+
             ->add('content', 'editor', [
                 'label'      => trans('core/base::forms.content'),
                 'label_attr' => ['class' => 'control-label required'],
                 'attr'       => [
                     'rows' => 4,
+                    'id' => 'content-editor', // Added ID for easier targeting
                 ],
             ])
             ->add('city_id', 'customSelect', [
@@ -189,16 +211,7 @@ class ProjectForm extends FormAbstract
                     'placeholder' => 'Available Units',
         ],
     ])
-            /*->add('number_floor', 'number', [
-                'label'      => trans('plugins/real-estate::project.form.number_floor'),
-                'label_attr' => ['class' => 'control-label'],
-                'wrapper'    => [
-                    'class' => 'form-group col-md-4',
-                ],
-                'attr'       => [
-                    'placeholder' => trans('plugins/real-estate::project.form.number_floor'),
-                ],
-            ])*/
+       
             ->add('area_from', 'number', [
                 'label'      => 'Area From',
                 'label_attr' => ['class' => 'control-label'],
@@ -289,17 +302,7 @@ class ProjectForm extends FormAbstract
                     'class'       => 'form-control input-mask-number',
                 ],
             ])
-            /*->add('price_to', 'text', [
-                'label'      => trans('plugins/real-estate::project.form.price_to'),
-                'label_attr' => ['class' => 'control-label'],
-                'wrapper'    => [
-                    'class' => 'form-group col-md-4',
-                ],
-                'attr'       => [
-                    'placeholder' => trans('plugins/real-estate::project.form.price_to'),
-                    'class'       => 'form-control input-mask-number',
-                ],
-            ])*/
+        
             ->add('currency_id', 'customSelect', [
                 'label'      => trans('plugins/real-estate::project.form.currency'),
                 'label_attr' => ['class' => 'control-label'],
@@ -501,15 +504,7 @@ class ProjectForm extends FormAbstract
                 ],
                 'choices'    => $communities,
             ])
-            /*->add('date_sell', 'text', [
-                'label'      => trans('plugins/real-estate::project.form.date_sell'),
-                'label_attr' => ['class' => 'control-label'],
-                'attr'       => [
-                    'placeholder'      => trans('plugins/real-estate::project.form.date_sell'),
-                    'class'            => 'form-control datepicker',
-                    'data-date-format' => config('core.base.general.date_format.js.date'),
-                ],
-            ])*/
+         
             ->setBreakFieldPoint('status');
         }
     }

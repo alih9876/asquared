@@ -403,3 +403,81 @@ function updateLogoImage(imagePath) {
     });
 	
 });
+
+
+
+  document.addEventListener("DOMContentLoaded", function() {
+   
+         // Default to the content editor
+        let lastActiveField = document.getElementById("content-editor");
+        
+
+
+
+        // Set up focus tracking for all text fields
+        // document.querySelectorAll("input[type=\'text\'], textarea").forEach(field => {
+        //     field.addEventListener("focus", function() {
+        //         lastFocusedField = this;
+        //     });
+        // });
+
+        // Track cursor position for regular inputs
+        document.addEventListener("click", function(e) {
+            if (e.target.matches("input[type=\'text\'], textarea")) {
+             
+                lastActiveField = e.target;
+            }
+        });
+        
+        // Special handling for CKEditor
+        if (typeof CKEDITOR !== "undefined") {
+            CKEDITOR.on("instanceCreated", function(e) {
+                e.editor.on("focus", function() {
+                    lastActiveField = e.editor;
+                });
+            });
+        }
+
+        
+       // Handle tag clicks
+        document.querySelectorAll(".predefined-tag").forEach(tag => {
+            tag.addEventListener("click", function() {
+                const tagName = this.getAttribute("data-tag");
+                const textToInsert = "{" + tagName + "}";
+                
+                if (!lastActiveField) {
+                    lastActiveField = document.getElementById("content-editor");
+                }
+                
+                // Handle CKEditor
+                if (lastActiveField instanceof CKEDITOR.editor) {
+                    lastActiveField.insertText(textToInsert);
+                    return;
+                }
+                
+                // Handle regular inputs/textareas
+                if (lastActiveField.tagName === "TEXTAREA" || lastActiveField.tagName === "INPUT") {
+                 
+                    const startPos = lastActiveField.selectionStart;
+                    const endPos = lastActiveField.selectionEnd;
+                    
+                    lastActiveField.value = 
+                        lastActiveField.value.substring(0, startPos) + 
+                        textToInsert + 
+                        lastActiveField.value.substring(endPos);
+                    
+                    // Move cursor to after inserted text
+                    const newPos = startPos + textToInsert.length;
+                    lastActiveField.setSelectionRange(newPos, newPos);
+                    
+                    // Trigger change event
+                    const event = new Event("input", { bubbles: true });
+                    lastActiveField.dispatchEvent(event);
+                }
+                
+                // Return focus
+                lastActiveField.focus();
+            });
+});
+    });
+

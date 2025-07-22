@@ -160,13 +160,49 @@ class DownloadDubizzleGoogleDriveFiles extends Command
                 'fields' => 'nextPageToken, files(id, name)',
                 'pageToken' => $pageToken, // Add the pageToken
             ]);
+         
             foreach ($folderResults->getFiles() as $subFolder) {
+                $this->info("Processing folder: " . $subFolder->getName() . " [ID: " . $subFolder->getId() . "]");
                 $subFolderName = $subFolder->getName();
                 $subFolderId = $subFolder->getId();
                 // $excelFileName = $subFolderName . '_details' . '.xlsx';
                 $imageFolderNameInDrive = 'images';
 
-           
+
+
+
+
+                // ////////////////////////////////////////////////////////////////////
+                //     $filePageToken = null;
+                //     do {
+                //         // Query to find all NON-FOLDER files in current subfolder
+                //         $fileQuery = "'" . $subFolder->getId() . "' in parents and " .
+                //                       "mimeType != 'application/vnd.google-apps.folder' and " .
+                //                       "trashed = false";
+                    
+                //         $fileResults = $driveService->files->listFiles([
+                //             'q' => $fileQuery,
+                //             'corpora' => 'allDrives',
+                //             'includeItemsFromAllDrives' => true,
+                //             'supportsAllDrives' => true,
+                //             'fields' => 'nextPageToken, files(id, name, mimeType)',
+                //             'pageToken' => $filePageToken,
+                //         ]);
+                    
+                //         foreach ($fileResults->getFiles() as $file) {
+                //             $this->info(sprintf(
+                //                 "→ Found file: %s (ID: %s, Type: %s)",
+                //                 $file->getName(),
+                //                 $file->getId(),
+                //                 $file->getMimeType()
+                //             ));
+                //         }
+                    
+                //         $filePageToken = $fileResults->getNextPageToken();
+                //     } while ($filePageToken);
+                // /////////////////////////////////////////////////////////////////////
+            
+
                 // Search for ALL Excel files in the subfolder
                 $excelFileResults = $driveService->files->listFiles([
                     'q' => "'$subFolderId' in parents and mimeType = 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' and trashed = false",
@@ -238,6 +274,7 @@ class DownloadDubizzleGoogleDriveFiles extends Command
         $finalProjectData = $import->getfinalProjectData();
      
         if ($finalProjectData) {
+          
             $imagePaths = $import->fetchImagePathsFromDrive($driveService, $subFolderId, $subFolderName);
             $finalProjectData['images'] = json_encode($imagePaths);
             $finalProjectData['folder'] = $subFolderName;
@@ -269,8 +306,6 @@ class DownloadDubizzleGoogleDriveFiles extends Command
 
         
 
-            // $this->info("Data about to be dispatched:");
-        // dump($finalProjectData);
 
         // if (!empty($finalProjectData['project_title']) && !empty($finalProjectData['developer_name'])) {
             $this->info("Dispatching Job for: " . $finalProjectData['project_title']);

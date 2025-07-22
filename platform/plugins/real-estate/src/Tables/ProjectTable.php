@@ -54,7 +54,9 @@ class ProjectTable extends TableAbstract
                 return anchor_link(route('project.edit', $item->id), $item->name);
             })
             ->editColumn('image', function ($item) {
-                return Html::image(get_object_image($item->image, 'thumb'), $item->name, ['width' => 50]);
+                
+                // return Html::image(get_object_image($item->image, 'thumb'), $item->name, ['width' => 50]);
+                return Html::image(get_object_image($item->image), $item->name, ['width' => 50]);
             })
             ->editColumn('checkbox', function ($item) {
                 return table_checkbox($item->id);

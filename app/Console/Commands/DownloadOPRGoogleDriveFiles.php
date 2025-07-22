@@ -162,6 +162,41 @@ class DownloadOPRGoogleDriveFiles extends Command
                 $excelFileName = $subFolderName . '_details' . '.xlsx';
                 $imageFolderNameInDrive = 'images';
 
+
+
+
+                //  ////////////////////////////////////////////////////////////////////
+                //     $filePageToken = null;
+                //     do {
+                //         // Query to find all NON-FOLDER files in current subfolder
+                //         $fileQuery = "'" . $subFolder->getId() . "' in parents and " .
+                //                       "mimeType != 'application/vnd.google-apps.folder' and " .
+                //                       "trashed = false";
+                    
+                //         $fileResults = $driveService->files->listFiles([
+                //             'q' => $fileQuery,
+                //             'corpora' => 'allDrives',
+                //             'includeItemsFromAllDrives' => true,
+                //             'supportsAllDrives' => true,
+                //             'fields' => 'nextPageToken, files(id, name, mimeType)',
+                //             'pageToken' => $filePageToken,
+                //         ]);
+                    
+                //         foreach ($fileResults->getFiles() as $file) {
+                //             $this->info(sprintf(
+                //                 "→ Found file: %s (ID: %s, Type: %s)",
+                //                 $file->getName(),
+                //                 $file->getId(),
+                //                 $file->getMimeType()
+                //             ));
+                //         }
+                    
+                //         $filePageToken = $fileResults->getNextPageToken();
+                //     } while ($filePageToken);
+                // /////////////////////////////////////////////////////////////////////
+           
+
+
                 // $this->info("Searching for Excel file '$excelFileName' inside folder '$subFolderName' (ID: $subFolderId)...");
                 $excelFileResults = $driveService->files->listFiles([
                     'q' => "'$subFolderId' in parents and name = '$excelFileName' and mimeType = 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' and trashed = false",
@@ -211,7 +246,9 @@ class DownloadOPRGoogleDriveFiles extends Command
         // dd($import);
         $finalProjectData = $import->getFinalProjectData();
         if ($finalProjectData) {
+          
             $imagePaths = $import->fetchImagePathsFromDrive($driveService, $subFolderId, $subFolderName);
+        
             $finalProjectData['images'] = json_encode($imagePaths);
             $finalProjectData['folder'] = $subFolderName;
 
@@ -245,7 +282,7 @@ class DownloadOPRGoogleDriveFiles extends Command
 
         
 
-
+        
         // if (!empty($finalProjectData['project_title']) && !empty($finalProjectData['developer_name'])) {
             $this->info("Dispatching Job for: " . $finalProjectData['project_title']);
             ProcessProjectImport::dispatch($finalProjectData,  $subFolderName,$subFolderId);

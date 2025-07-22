@@ -267,20 +267,48 @@ class ProjectDataImportDubizzle implements ToCollection, WithHeadingRow, WithMul
                     $projectData['longitude'] = trim($details['Longitude']) . ',' . trim($details['Latitude']);
                  }
             }
-            $brochureResults = $this->service->files->listFiles([
-                            'q' => "'" . $this->subFolderId . "' in parents and name contains 'file' and (mimeType = 'application/pdf' or mimeType contains 'image/')",
-                            'corpora' => 'allDrives',
-                            'includeItemsFromAllDrives' => true,
-                            'supportsAllDrives' => true,
-                'fields' => 'files(name, id)', // Include 'id'
+            // $floorPlanResults = $this->service->files->listFiles([
+            //                 'q' => "'" . $this->subFolderId . "' in parents and name contains 'file' and (mimeType = 'application/pdf' or mimeType contains 'image/')",
+            //                 'corpora' => 'allDrives',
+            //                 'includeItemsFromAllDrives' => true,
+            //                 'supportsAllDrives' => true,
+            //     'fields' => 'files(name, id)', // Include 'id'
+            // ]);
+
+            
+            // $floorPlanResults = $this->service->files->listFiles([
+            //     'q' => "'" . $this->subFolderId . "' in parents and " .
+            //            "(name contains 'Type ' or name contains 'Tyep ') and " . // Handle potential typo 'Tyep'
+            //            "(mimeType = 'application/pdf' or mimeType contains 'image/') and " .
+            //            "trashed = false",
+            //     'corpora' => 'allDrives',
+            //     'includeItemsFromAllDrives' => true,
+            //     'supportsAllDrives' => true,
+            //     'fields' => 'nextPageToken, files(name, id, mimeType)',
+            // ]);
+
+
+             $floorPlanResults = $this->service->files->listFiles([
+                'q' => "'" . $this->subFolderId . "' in parents and " .
+                      "mimeType contains 'image/' and " .
+                        "not name contains 'important_link_' and " .
+                       "trashed = false",
+                'corpora' => 'allDrives',
+                'includeItemsFromAllDrives' => true,
+                'supportsAllDrives' => true,
+                'fields' => 'nextPageToken, files(name, id, mimeType)',
             ]);
+
+
+         
             $brochureFiles = [];
+            $floorPlans = [];
              
-            foreach ($brochureResults->getFiles() as $file) {
-                $brochureFiles[] = ['name' => $file->getName(), 'id' => $file->getId()];
+            foreach ($floorPlanResults->getFiles() as $file) {
+                $floorPlans[] = ['name' => $file->getName(), 'id' => $file->getId()];
                
             }
-            $projectData['brochure'] = !empty($brochureFiles) ? json_encode($brochureFiles) : null;
+            $projectData['floor_plan'] = !empty($floorPlans) ? json_encode($floorPlans) : null;
 
 
             if(isset($details['Handover'])){
@@ -310,19 +338,31 @@ class ProjectDataImportDubizzle implements ToCollection, WithHeadingRow, WithMul
             $projectData['all_basic'] = json_encode($details);
             // $projectData['purpose'] = 'Sale';
             // $projectData['completion_status'] = 'off_plan';
-              $projectData['completion_status'] = 'Offplan';
-            $floorPlanResults = $this->service->files->listFiles([
-                            'q' => "'" . $this->subFolderId . "' in parents and name contains 'floorplan' and (mimeType = 'application/pdf' or mimeType contains 'image/')",
-                            'corpora' => 'allDrives',
-                            'includeItemsFromAllDrives' => true,
-                            'supportsAllDrives' => true,
-                'fields' => 'files(name, id)', // Include 'id'
-            ]);
+            $projectData['completion_status'] = 'Offplan';
+            // $brochureResults = $this->service->files->listFiles([
+            //                 'q' => "'" . $this->subFolderId . "' in parents and name contains 'floorplan' and (mimeType = 'application/pdf' or mimeType contains 'image/')",
+            //                 'corpora' => 'allDrives',
+            //                 'includeItemsFromAllDrives' => true,
+            //                 'supportsAllDrives' => true,
+            //     'fields' => 'files(name, id)', // Include 'id'
+            // ]);
         
-            foreach ($floorPlanResults->getFiles() as $file) {
-                $floorPlans[] = ['name' => $file->getName(), 'id' => $file->getId()];
+            $brochureResults = $this->service->files->listFiles([
+                'q' => "'" . $this->subFolderId . "' in parents and " .
+                       "name contains 'important_link_' and " .
+                       "(mimeType = 'application/pdf') and " .
+                       "trashed = false",
+                'corpora' => 'allDrives',
+                'includeItemsFromAllDrives' => true,
+                'supportsAllDrives' => true,
+                'fields' => 'nextPageToken, files(name, id, mimeType, webViewLink)',
+            ]);
+
+
+            foreach ($brochureResults->getFiles() as $file) {
+                $brochureFiles[] = ['name' => $file->getName(), 'id' => $file->getId()];
             }
-            $projectData['floor_plan'] = !empty($floorPlans) ? json_encode($floorPlans) : null;
+            $projectData['brochure'] = !empty($brochureFiles) ? json_encode($brochureFiles) : null;
 
             $this->projectData = $projectData; 
         
@@ -591,30 +631,79 @@ public function chunkSize(): int
     return 1000;
 }
 
+
+
+
 public function fetchImagePathsFromDrive($driveService, $projectFolderId, $folderName): array
 {
-  
     $imagePaths = [];
-    $results = $driveService->files->listFiles([
-        'q' => "'" . $projectFolderId . "' in parents and name contains 'media' and mimeType contains 'image/'",
-        'corpora' => 'allDrives',
-        'includeItemsFromAllDrives' => true,
-        'supportsAllDrives' => true,
-        'fields' => 'files(name, id)',
-    ]);
+    $pageToken = null;
     
-    foreach ($results->getFiles() as $imageFile) {
-        if (preg_match('/^media\d+\.jpg$/i', $imageFile->getName())) { // Case-insensitive match for .jpg
-            $imagePaths[] = [
-                'name' => $imageFile->getName(),
-                'id' => $imageFile->getId(),
-                'path' => 'projects/' . $folderName . '/' . $imageFile->getName(),
-            ];
+    do {
+        $results = $driveService->files->listFiles([
+            'q' => "'" . $projectFolderId . "' in parents and " .
+                   "name contains 'important_link_' and " .
+                   "mimeType contains 'image/' and " .
+                   "trashed = false",
+            'corpora' => 'allDrives',
+            'includeItemsFromAllDrives' => true,
+            'supportsAllDrives' => true,
+            'fields' => 'nextPageToken, files(name, id, mimeType)',
+            'pageToken' => $pageToken,
+        ]);
+        
+        foreach ($results->getFiles() as $imageFile) {
+            // Match files with pattern: important_link_<number>_<timestamp>.jpeg
+            if (preg_match('/^important_link_\d+_\d+\.jpe?g$/i', $imageFile->getName())) {
+                $imagePaths[] = [
+                    'name' => $imageFile->getName(),
+                    'id' => $imageFile->getId(),
+                    'mimeType' => $imageFile->getMimeType(),
+                    'path' => 'projects/' . $folderName . '/' . $imageFile->getName(),
+                ];
+            }
         }
-    }
+        
+        $pageToken = $results->getNextPageToken();
+    } while ($pageToken !== null);
+
+    // Optional: Sort images by their number (important_link_1, important_link_2, etc.)
+    usort($imagePaths, function ($a, $b) {
+        preg_match('/important_link_(\d+)_/', $a['name'], $matchesA);
+        preg_match('/important_link_(\d+)_/', $b['name'], $matchesB);
+        $numA = (int)($matchesA[1] ?? 0);
+        $numB = (int)($matchesB[1] ?? 0);
+        return $numA <=> $numB;
+    });
 
     return $imagePaths;
 }
+
+
+// public function fetchImagePathsFromDrive($driveService, $projectFolderId, $folderName): array
+// {
+  
+//     $imagePaths = [];
+//     $results = $driveService->files->listFiles([
+//         'q' => "'" . $projectFolderId . "' in parents and name contains 'media' and mimeType contains 'image/'",
+//         'corpora' => 'allDrives',
+//         'includeItemsFromAllDrives' => true,
+//         'supportsAllDrives' => true,
+//         'fields' => 'files(name, id)',
+//     ]);
+    
+//     foreach ($results->getFiles() as $imageFile) {
+//         if (preg_match('/^media\d+\.jpg$/i', $imageFile->getName())) { // Case-insensitive match for .jpg
+//             $imagePaths[] = [
+//                 'name' => $imageFile->getName(),
+//                 'id' => $imageFile->getId(),
+//                 'path' => 'projects/' . $folderName . '/' . $imageFile->getName(),
+//             ];
+//         }
+//     }
+
+//     return $imagePaths;
+// }
 
 
 public function skipsEmptyRows(): bool

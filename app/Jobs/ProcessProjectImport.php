@@ -3,6 +3,7 @@
 namespace App\Jobs;
 
 use Botble\Base\Events\CreatedContentEvent;
+use Botble\Base\Events\BeforeEditContentEvent;
 use Botble\Dashboard\Http\Controllers\DashboardController;
 use Botble\RealEstate\Http\Requests\ProjectRequest;
 use Botble\RealEstate\Models\Categories;
@@ -167,22 +168,40 @@ class ProcessProjectImport implements ShouldQueue
     }
 
     public function handle()
-    {
+{
         
-
+  
         try {
 
-            
 
-         
-            $project = Project::where('name', $this->projectData['project_title'])->first();
-            $this->isEdit = ($project !== null);
+            $input = array();
+            // Handle Rest of the Imoport
+             $this->projectRepository = app(ProjectInterface::class);
 
+            $request = new ProjectRequest();
+            $projectData = Project::where('name', $this->projectData['project_title'])->first();
+            if($projectData){
+                $project = $this->projectRepository->findOrFail($projectData->id);
+                if($project){
+                    $this->isEdit = 1;
+                }
+                else{
+                    $this->isEdit = 0;
+                    $project = null;
+                }
+            }
+            else{
+                $this->isEdit = 0;
+                $project = null;
+            }
+           
         
             if (!$project) {
-                $project = app(ProjectInterface::class)->getModel();
+                // // $project = app(ProjectInterface::class)->getModel();
+                //  $project = new Project;
                 
             }else{
+                event(new BeforeEditContentEvent($request, $project));
                 // return;
             }
 
@@ -202,11 +221,12 @@ class ProcessProjectImport implements ShouldQueue
 
              
 
-            $this->driveService = new Google_Service_Drive($client);
+        $this->driveService = new Google_Service_Drive($client);
 
-            try {
+        try {
             $downloadedImagePaths = [];
-            $bannerImagePath = null;
+            // $bannerImagePath = null;
+            $bannerImagePath = [];
             $imagePathsFromDrive = json_decode($this->projectData['images'] ?? '[]', true);
             
 
@@ -219,7 +239,7 @@ class ProcessProjectImport implements ShouldQueue
                     if ($downloadedPath) {
                         $downloadedImagePaths[] = $downloadedPath;
                         if ($isFirstImage) {
-                            $bannerImagePath = $downloadedPath;
+                            $bannerImagePath[] = $downloadedPath;
                             $isFirstImage = false;
                         }
                         // Apply watermark
@@ -235,8 +255,10 @@ class ProcessProjectImport implements ShouldQueue
                 }
             }
             $this->projectData['images'] = json_encode(array_values($downloadedImagePaths));
-            $this->projectData['main_image'] = $bannerImagePath;
-            $this->projectData['banner_image'] = $bannerImagePath;
+            $this->projectData['main_image'] = json_encode($bannerImagePath);
+            $this->projectData['banner_image'] = json_encode($bannerImagePath);
+            // $this->projectData['main_image'] = $bannerImagePath;
+            // $this->projectData['banner_image'] = $bannerImagePath;
 
             // Log::info('Project and associated Google Drive images processed: ' . ($project->project_title ?? 'No Title') . ' (ID: ' . $project->id . ')');
 
@@ -285,115 +307,79 @@ class ProcessProjectImport implements ShouldQueue
         }
         // return;
 
-        // Handle Rest of the Imoport
-        $this->projectRepository = app(ProjectInterface::class);
-
+          
             // Try to find an existing project by name
             
             $developer = $this->projectData['developer_name'];
             $investorID = $this->findOrCreateInvestor($developer);
 
-            // $project->agent_id = 390; // Assuming this is a fixed agent ID
-            $project->investor_id = $investorID;
+      
+        
 
             $location = $this->projectData['location'];
             $dubaiLocationId = $this->findOrCreateLocation($location);
-            $project->dubai_location_id = $dubaiLocationId;
 
-            $project->currency_id = 1; // Assuming default currency ID
-            $project->city_id = 1;     // Assuming default city ID
-
+            // $project->agent_id = 390; // Assuming this is a fixed agent ID
             // $project->title = $this->projectData['project_title'];
-            $project->name = $this->projectData['project_title'];
-            $project->Community = $this->projectData['Community'] ?? $this->projectData['project_title'];
-            $project->subcommunity = $this->projectData['subcommunity'] ?? $this->projectData['project_title'];
             // $project->unit_number = $this->projectData['unit_number'] ?? '012'; // Default if not provided
+            // $project->purpose = $this->projectData['purpose'] ?? 'Sale';
+            // $project->completion_status = $this->projectData['completion_status'] ?? 'off_plan';
+              // $project->square = is_numeric($this->projectData['area_from'] ?? 0) ? $this->projectData['area_from'] : 0;
+            // $project->content = $this->projectData['all_basic']['Description'] ?? null;   // Assuming content is in all_basic
+                // $project->milestones = $this->projectData['milestone'];
+            // $project->milestones_due = $this->projectData['milestone_due_on'];
+            // $project->milestone_payments = $this->projectData['milestone_payment'];
+              // $project->never_expired = 1;
+
 
             // Handle categories
-            $category = $this->projectData['project_type'];
-            $categoryIds = $this->handleCategories($category, $project);
-
-            // $project->purpose = $this->projectData['purpose'] ?? 'Sale';
-            $project->status = $this->projectData['status'] ?? 'selling';
-            // $project->completion_status = $this->projectData['completion_status'] ?? 'off_plan';
-            $project->completion_status = $this->projectData['completion_status'] ?? 'Offplan';
-
+        
+          
             // Handle banner image from URL
             $bannerImageUrl = $this->projectData['banner_image'];
         
             if ($bannerImageUrl && $bannerImageUrl != 'N/A') {
-                $project->main_image = $this->downloadAndStoreRemoteImage($bannerImageUrl, $this->projectData['folder'], 'banner');
-                $project->banner_image = $project->main_image;
+                $mainImage = $this->downloadAndStoreRemoteImage($bannerImageUrl, $this->projectData['folder'], 'banner');
+                $bannerImage = json_encode($mainImage);
             }
-
+            
             // Handle price
             $priceFrom = str_replace([",", "AED", " "], "", $this->projectData['price_from'] ?? '');
-            if (is_numeric($priceFrom)) {
-                $project->price_from = $priceFrom;
+            if (!is_numeric($priceFrom)) {
+                $priceFrom = '';
             }
-            // $project->square = is_numeric($this->projectData['area_from'] ?? 0) ? $this->projectData['area_from'] : 0;
-            $project->area_from = $this->projectData['area_from'];
-            $project->bedroom_option = $this->projectData['bedroom_option'];
-            $project->dld_waiver = $this->projectData['dld_waiver'] ?? null;
-            $project->date_finish = $this->projectData['date_finish'];
-            $project->description = $this->projectData['description'] ?? null; // Assuming description is in all_basic
-            $project->content = $this->projectData['description'] ?? null; // Assuming description is in all_basic
-            // $project->content = $this->projectData['all_basic']['Description'] ?? null;   // Assuming content is in all_basic
+          
 
-            // Handle amenities
-            $amenities = $this->projectData['amenities'];
-            $this->handleAmenities($amenities, $project);
-
-            // Handle multiple images downloaded from Google Drive
-            $project->images = $this->projectData['images'];
-            $project->banner_image = $this->projectData['main_image'];
-            $project->main_image = $this->projectData['banner_image'];
-
-            $project->installments = $this->projectData['total_installments'];
-            $project->installment_details = $this->projectData['installment_details'];
-            // $project->milestones = $this->projectData['milestone'];
-            // $project->milestones_due = $this->projectData['milestone_due_on'];
-            // $project->milestone_payments = $this->projectData['milestone_payment'];
-
-            // Handle floor plans downloaded from Google Drive
-            $project->floor_plan = $this->projectData['downloaded_floor_plans'] ?? json_encode([]);
-
-
-            // Handle brochures downloaded from Google Drive
-            $project->brochure = $this->projectData['downloaded_brochures'] ?? json_encode([]);
-
-            $project->payment_plan = $this->projectData['payment_plan'];
-            $project->video = $this->projectData['video'];
 
             // Handle latitude and longitude
             $latLong = $this->projectData['longitude'];
             if ($latLong) {
                 $latLongArray = explode(',', $latLong);
                 if (count($latLongArray) == 2) {
-                    $project->lat = trim($latLongArray[1]); // Correct order: Latitude first
-                    $project->long = trim($latLongArray[0]); // Correct order: Longitude second
+                    $projectLat = trim($latLongArray[1]); // Correct order: Latitude first
+                    $projectLong = trim($latLongArray[0]); // Correct order: Longitude second
+                }
+                else{
+                    $projectLat = null; // Correct order: Latitude first
+                    $projectLong = null; // Correct order: Longitude second
                 }
             }
+            else{
+                 $projectLat = null; // Correct order: Latitude first
+                $projectLong = null; // Correct order: Longitude second
+            }
 
-            // $project->never_expired = 1;
-            if (empty($project->images) || empty($project->price_from)) {
+            if (empty($this->projectData['images']) || empty($priceFrom)) {
                 // $project->moderation_status = 'pending';
-                 $project->status = 'not_available';
-            } else {
+                 $projectStatus = 'not_available';
+            } 
+            else {
                 // $project->moderation_status = 'approved';
-                 $project->status = $this->projectData['status'] ?? 'selling';
-                if (!$project->project_ref_number) {
-                    $pref = Project::whereRaw("project_ref_number LIKE 'AS-S-%'")->max('project_ref_number');
-                    $project->project_ref_number = $pref ? ++$pref : 'AS-S-0001';
-                }
+                $projectStatus = $this->projectData['status'] ?? 'selling';
             }
 
-            $project->xml_feed = $this->projectData['xml_feed'] ?? 0;
-            $project->generic_feed = $this->projectData['generic_feed'] ?? 0;
-            $project->living_type = $this->projectData['living_type'] ?? 'residential';
-
-
-            try {
+       
+        try {
             $allPaymentPlans = $this->projectData['all_payment_plans'] ?? null;
             if ($allPaymentPlans) {
                 $paymentsAndDescriptions = explode('$', $allPaymentPlans);
@@ -418,22 +404,94 @@ class ProcessProjectImport implements ShouldQueue
             throw $e;
         }
 
-
-
-            // Save project
-            $project->faqs = isset($this->projectData['faq']) ? $this->projectData['faq'] : NULL;
-            $project->floor_plan_details = isset($this->projectData['floor_plan_details']) ? $this->projectData['floor_plan_details'] : NULL;
-         
-            $request = new ProjectRequest();
-            app(ProjectInterface::class)->createOrUpdate($project);
-
-        
-            if ($this->isEdit) {
-                event(new UpdatedContentEvent(PROJECT_MODULE_SCREEN_NAME, $request, $project));
-            } else {
-                event(new CreatedContentEvent(PROJECT_MODULE_SCREEN_NAME, $request, $project));
+           $category = $this->projectData['project_type'];
+           $categoryIds = $this->handleCategories($category);
+            if(!empty($categoryIds)){
+                $categoryID = $categoryIds[0];
             }
+            else{
+                $categoryID = 0;
+            }
+            $input = [
+                'investor_id' => $investorID,
+                'dubai_location_id'=> $dubaiLocationId,
+                'curreny_id' => 1,
+                'category_id' => $categoryID,
+                'city_id' => 1,
+                'name' => $this->projectData['project_title'],
+                'Community' => $this->projectData['Community'] ?? $this->projectData['project_title'],
+                'subcommunity' => $this->projectData['subcommunity'] ?? $this->projectData['project_title'],
+                'status' => $this->projectData['status'] ?? 'selling',
+                'completion_status' => $this->projectData['completion_status'] ?? 'Offplan',
+                'price_from' => $priceFrom,
+                'area_from' => $this->projectData['area_from'],
+                'bedroom_option' => $this->projectData['bedroom_option'],
+                'dld_waiver' => $this->projectData['dld_waiver'] ?? null,
+                'date_finish' => $this->projectData['date_finish'],
+                'description' => $this->projectData['description'] ?? null,
+                'content' => $this->projectData['description'] ?? null,
+                 'images' => $this->projectData['images'],
+                 'banner_image' => $this->projectData['banner_image'],
+                 'main_image' => $this->projectData['main_image'],
+                 'installments' => $this->projectData['total_installments'],
+                 'installment_details' => $this->projectData['installment_details'],
+                 'floor_plan' => $this->projectData['downloaded_floor_plans'] ?? json_encode([]),
+                 'brochure' => $this->projectData['downloaded_brochures'] ?? json_encode([]),
+                 'payment_plan' => $this->projectData['payment_plan'],
+                 'video' => $this->projectData['video'],
+                 'lat' => $projectLat,
+                 'long' => $projectLong,
+                 'status' => $projectStatus,
+                 'xml_feed' => $this->projectData['xml_feed'] ?? 0,
+                 'generic_feed' => $this->projectData['generic_feed'] ?? 0,
+                 'living_type' => $this->projectData['living_type'] ?? 'residential',
+                 'faqs' => isset($this->projectData['faq']) ? $this->projectData['faq'] : NULL,
+                 'floor_plan_details' => isset($this->projectData['floor_plan_details']) ? $this->projectData['floor_plan_details'] : NULL       
+            ];
 
+             
+        
+     
+
+         if($this->isEdit == 1){
+            //   $this->projectRepository->createOrUpdate($project);
+            if (!$project->project_ref_number) {
+                $pref = Project::whereRaw("project_ref_number LIKE 'AS-S-%'")->max('project_ref_number');
+                $input['project_ref_number'] = $pref ? ++$pref : 'AS-S-0001';
+            }
+         
+          
+            $project->fill($input);
+            $this->projectRepository->createOrUpdate($project,['id',$project->id]);
+             event(new UpdatedContentEvent(PROJECT_MODULE_SCREEN_NAME, $request, $project));
+         }
+         else{
+            $project = $this->projectRepository->create($input);
+             event(new CreatedContentEvent(PROJECT_MODULE_SCREEN_NAME, $request, $project));
+                if ($project) {
+                    $pref = Project::WhereRaw("project_ref_number LIKE 'AS-S-%'")->max('project_ref_number');
+                if(!empty($pref)){
+                    $pref = ++$pref;
+                }
+                else
+                    $pref = 'AS-S-0001';
+                    if($project->status == 'selling' || $project->status == 'Selling'){
+                    $project->project_ref_number = $pref;
+                    $project->save();
+                }
+        
+                }
+          
+        }
+
+
+         
+
+            // Handle amenities
+            $amenities = $this->projectData['amenities'];
+            $this->handleAmenities($amenities, $project);
+
+            
 
             ProjectFloorPlan::where('project_id',$project->id)->delete();
             $floorPlanDetails =  json_decode($this->projectData['floor_plan_unit_details'] ?? '[]', true);
@@ -454,12 +512,7 @@ class ProcessProjectImport implements ShouldQueue
                  
                     $newFloorPlan->project_id = $project->id;
                     $newFloorPlan->save();
-              } 
-
-
-
-          
-            
+              }  
 
             // Insert language meta (assuming 'en_US' is the default)
             DB::table('language_meta')->insertOrIgnore([
@@ -475,15 +528,12 @@ class ProcessProjectImport implements ShouldQueue
             // Handle Project features (amenities)
             $this->syncProjectFeatures($project, $this->amenityIds);
         // End Handle Rest of the Import
-
-         
-
-
-        } catch (\Exception $e) {
+    
+      } catch (\Exception $e) {
             Log::error('Failed to process Project import: ' . $e->getMessage());
             throw $e;
         }
-    }
+}
 
     protected function findOrCreateInvestor(string $name): int
     {
@@ -503,7 +553,8 @@ class ProcessProjectImport implements ShouldQueue
         return $location->id;
     }
 
-    protected function handleCategories(?string $categoryString, Project $project): array
+
+      protected function handleCategories(?string $categoryString): array
     {
         $categoryIds = [];
         if ($categoryString) {
@@ -514,7 +565,7 @@ class ProcessProjectImport implements ShouldQueue
 
                 if ($checkCat) {
                     if ($keyCat == 0) {
-                        $project->category_id = $checkCat->id;
+                      
                     }
                     $categoryIds[] = $checkCat->id;
                 } else {
@@ -530,7 +581,7 @@ class ProcessProjectImport implements ShouldQueue
                     DB::commit();
 
                     if ($keyCat == 0) {
-                        $project->category_id = $addCat->id;
+                     
                     }
                     $categoryIds[] = $addCat->id;
                 }
@@ -538,6 +589,45 @@ class ProcessProjectImport implements ShouldQueue
         }
         return array_unique($categoryIds);
     }
+
+
+    // protected function handleCategories(?string $categoryString, Project $project): array
+    // {
+    //     $categoryIds = [];
+    //     if ($categoryString) {
+    //         $categories = explode(',', $categoryString);
+    //         foreach ($categories as $keyCat => $cat) {
+    //             $cat = trim($cat);
+    //             $checkCat = Categories::where("name", $cat)->first();
+
+    //             if ($checkCat) {
+    //                 if ($keyCat == 0) {
+    //                     $project->category_id = $checkCat->id;
+    //                     $project->save();
+    //                 }
+    //                 $categoryIds[] = $checkCat->id;
+    //             } else {
+    //                 DB::beginTransaction();
+    //                 $addCat = Categories::create(['name' => $cat, 'status' => 'published', 'p_type' => json_encode(["rent", "buy", "commercial-rent", "commercial-buy"])]);
+
+    //                 DB::table('language_meta')->insertOrIgnore([
+    //                     'reference_id' => $addCat->id,
+    //                     'lang_meta_code' => 'en_US',
+    //                     'reference_type' => 'Botble\RealEstate\Models\Category',
+    //                     'lang_meta_origin' => 'df1db3ffb99b7de92e9aae1da37da0a4',
+    //                 ]);
+    //                 DB::commit();
+
+    //                 if ($keyCat == 0) {
+    //                     $project->category_id = $addCat->id;
+    //                      $project->save();
+    //                 }
+    //                 $categoryIds[] = $addCat->id;
+    //             }
+    //         }
+    //     }
+    //     return array_unique($categoryIds);
+    // }
 
     protected function handleAmenities(?string $amenitiesString, Project $project): void
     {
