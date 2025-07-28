@@ -442,6 +442,8 @@ class HomeController extends Controller
         $DeveloperPage = Page::where('name','Developers')->first();
         if($DeveloperPage){
             $pageBanner = $DeveloperPage->image;
+            $pageTitle = $DeveloperPage->page_title;
+            $pageDescription = $DeveloperPage->page_description;
             $pageBannerImage =  asset('storage/' . $pageBanner);
             $seoMeta = MetaBox::where('reference_id', $DeveloperPage->id)->where('reference_type','Botble\Page\Models\Page')->first();
             if($seoMeta){
@@ -459,6 +461,8 @@ class HomeController extends Controller
                 'page_name' => $DeveloperPage->name,
                 'meta_title' => $metaTitle,
                 'meta_description' => $metaDesc,
+                'page_title' => $pageTitle,
+                'page_description' => $pageDescription,
                 'banner_image' => $pageBannerImage,
                 'page_content' => $DeveloperPage->content,
             ];
@@ -477,6 +481,8 @@ class HomeController extends Controller
         $CommunityPage = Page::where('name','Communities')->first();
         if($CommunityPage){
             $pageBanner = $CommunityPage->image;
+            $pageTitle = $CommunityPage->page_title;
+            $pageDescription = $CommunityPage->page_description;
             $pageBannerImage =  asset('storage/' . $pageBanner);
             $seoMeta = MetaBox::where('reference_id', $CommunityPage->id)->where('reference_type','Botble\Page\Models\Page')->first();
             if($seoMeta){
@@ -494,6 +500,8 @@ class HomeController extends Controller
                 'page_name' => $CommunityPage->name,
                 'meta_title' => $metaTitle,
                 'meta_description' => $metaDesc,
+                 'page_title' => $pageTitle,
+                'page_description' => $pageDescription,
                 'banner_image' => $pageBannerImage,
                 'page_content' => $CommunityPage->content,
             ];
@@ -514,6 +522,8 @@ class HomeController extends Controller
         $AboutPage = Page::where('name','About Us')->first();
         if($AboutPage){
             $pageBanner = $AboutPage->image;
+              $pageTitle = $AboutPage->page_title;
+            $pageDescription = $AboutPage->page_description;
             $pageBannerImage =  asset('storage/' . $pageBanner);
             $seoMeta = MetaBox::where('reference_id', $AboutPage->id)->where('reference_type','Botble\Page\Models\Page')->first();
             if($seoMeta){
@@ -531,6 +541,8 @@ class HomeController extends Controller
                 'page_name' => $AboutPage->name,
                 'meta_title' => $metaTitle,
                 'meta_description' => $metaDesc,
+                   'page_title' => $pageTitle,
+                'page_description' => $pageDescription,
                 'banner_image'=> $pageBannerImage,
                 'page_content' => $AboutPage->content,
             ];
@@ -551,6 +563,8 @@ class HomeController extends Controller
         $ServicePage = Page::where('name','Service')->first();
         if($ServicePage){
             $pageBanner = $ServicePage->image;
+                $pageTitle = $ServicePage->page_title;
+            $pageDescription = $ServicePage->page_description;
             $pageBannerImage =  asset('storage/' . $pageBanner);
             $seoMeta = MetaBox::where('reference_id', $ServicePage->id)->where('reference_type','Botble\Page\Models\Page')->first();
             if($seoMeta){
@@ -568,6 +582,8 @@ class HomeController extends Controller
                 'page_name' => $ServicePage->name,
                 'meta_title' => $metaTitle,
                 'meta_description' => $metaDesc,
+                     'page_title' => $pageTitle,
+                'page_description' => $pageDescription,
                 'banner_image'=> $pageBannerImage,
                 'page_content' => $ServicePage->content,
             ];
@@ -588,6 +604,8 @@ class HomeController extends Controller
         $ContactPage = Page::where('name','Contact')->first();
         if($ContactPage){
             $pageBanner = $ContactPage->image;
+                $pageTitle = $ContactPage->page_title;
+            $pageDescription = $ContactPage->page_description;
             $pageBannerImage =  asset('storage/' . $pageBanner);
             $seoMeta = MetaBox::where('reference_id', $ContactPage->id)->where('reference_type','Botble\Page\Models\Page')->first();
             if($seoMeta){
@@ -605,6 +623,8 @@ class HomeController extends Controller
                 'page_name' => $ContactPage->name,
                 'meta_title' => $metaTitle,
                 'meta_description' => $metaDesc,
+                       'page_title' => $pageTitle,
+                'page_description' => $pageDescription,
                 'banner_image'=> $pageBannerImage,
                 'page_content' => $ContactPage->content,
             ];
@@ -626,6 +646,8 @@ class HomeController extends Controller
         $BlogPage = Page::where('name','Blog')->first();
         if($BlogPage){
             $pageBanner = $BlogPage->image;
+                 $pageTitle = $BlogPage->page_title;
+            $pageDescription = $BlogPage->page_description;
             $pageBannerImage =  asset('storage/' . $pageBanner);
             $seoMeta = MetaBox::where('reference_id', $BlogPage->id)->where('reference_type','Botble\Page\Models\Page')->first();
             if($seoMeta){
@@ -643,6 +665,8 @@ class HomeController extends Controller
                 'page_name' => $BlogPage->name,
                 'meta_title' => $metaTitle,
                 'meta_description' => $metaDesc,
+                        'page_title' => $pageTitle,
+                'page_description' => $pageDescription,
                 'banner_image'=> $pageBannerImage,
                 'page_content' => $BlogPage->content,
             ];
@@ -1309,6 +1333,8 @@ class HomeController extends Controller
         $PrivacyPage = Page::where('name','Privacy Policy')->first();
         if($PrivacyPage){
             $pageBanner = $PrivacyPage->image;
+                  $pageTitle = $PrivacyPage->page_title;
+            $pageDescription = $PrivacyPage->page_description;
             $pageBannerImage =  asset('storage/' . $pageBanner);
             $seoMeta = MetaBox::where('reference_id', $PrivacyPage->id)->where('reference_type','Botble\Page\Models\Page')->first();
             if($seoMeta){
@@ -1326,6 +1352,8 @@ class HomeController extends Controller
                 'page_name' => $PrivacyPage->name,
                 'meta_title' => $metaTitle,
                 'meta_description' => $metaDesc,
+                          'page_title' => $pageTitle,
+                'page_description' => $pageDescription,
                 'banner_image'=> $pageBannerImage,
                 'page_content' => $PrivacyPage->content,
             ];
@@ -1348,6 +1376,8 @@ class HomeController extends Controller
         $TermPage = Page::where('name','Terms And Conditions')->first();
         if($TermPage){
             $pageBanner = $TermPage->image;
+                 $pageTitle = $TermPage->page_title;
+            $pageDescription = $TermPage->page_description;
             $pageBannerImage =  asset('storage/' . $pageBanner);
             $seoMeta = MetaBox::where('reference_id', $TermPage->id)->where('reference_type','Botble\Page\Models\Page')->first();
             if($seoMeta){
@@ -1365,6 +1395,8 @@ class HomeController extends Controller
                 'page_name' => $TermPage->name,
                 'meta_title' => $metaTitle,
                 'meta_description' => $metaDesc,
+                       'page_title' => $pageTitle,
+                'page_description' => $pageDescription,
                 'banner_image'=> $pageBannerImage,
                 'page_content' => $TermPage->content,
             ];
@@ -1386,6 +1418,8 @@ class HomeController extends Controller
         $DisclaimPage = Page::where('name','Disclaimer')->first();
         if($DisclaimPage){
             $pageBanner = $DisclaimPage->image;
+                    $pageTitle = $DisclaimPage->page_title;
+            $pageDescription = $DisclaimPage->page_description;
             $pageBannerImage =  asset('storage/' . $pageBanner);
             $seoMeta = MetaBox::where('reference_id', $DisclaimPage->id)->where('reference_type','Botble\Page\Models\Page')->first();
             if($seoMeta){
@@ -1403,6 +1437,8 @@ class HomeController extends Controller
                 'page_name' => $DisclaimPage->name,
                 'meta_title' => $metaTitle,
                 'meta_description' => $metaDesc,
+                   'page_title' => $pageTitle,
+                'page_description' => $pageDescription,
                 'banner_image'=> $pageBannerImage,
                 'page_content' => $DisclaimPage->content,
             ];
@@ -1781,6 +1817,8 @@ class HomeController extends Controller
         $PropertyPage = Page::where('name','Properties')->first();
         if($PropertyPage){
              $pageBanner = $PropertyPage->image;
+                  $pageTitle = $PropertyPage->page_title;
+            $pageDescription = $PropertyPage->page_description;
             $pageBannerImage =  asset('storage/' . $pageBanner);
             $seoMeta = MetaBox::where('reference_id', $PropertyPage->id)->where('reference_type','Botble\Page\Models\Page')->first();
             if($seoMeta){
@@ -1801,6 +1839,8 @@ class HomeController extends Controller
             'page_name' => $PropertyPage->name,
             'meta_title' => $metaTitle,
             'meta_description' => $metaDesc,
+               'page_title' => $pageTitle,
+                'page_description' => $pageDescription,
             'banner_image'=> $pageBannerImage,
             'sale_properties' => $sale_properties,
         ];
@@ -2027,6 +2067,8 @@ class HomeController extends Controller
         $ProjectPage = Page::where('name','Projects')->first();
         if($ProjectPage){
              $pageBanner = $ProjectPage->image;
+                 $pageTitle = $ProjectPage->page_title;
+            $pageDescription = $ProjectPage->page_description;
             // $pageBannerImage =  asset('storage/' . $pageBanner);
             $pageBannerImage =  get_image_url($pageBanner);
             $seoMeta = MetaBox::where('reference_id', $ProjectPage->id)->where('reference_type','Botble\Page\Models\Page')->first();
@@ -2048,6 +2090,8 @@ class HomeController extends Controller
             'page_name' => $ProjectPage->name,
             'meta_title' => $metaTitle,
             'meta_description' => $metaDesc,
+               'page_title' => $pageTitle,
+                'page_description' => $pageDescription,
             'banner_image'=> $pageBannerImage,
             'sale_properties' => $sale_properties,
         ];

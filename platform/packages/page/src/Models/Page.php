@@ -73,6 +73,8 @@ class Page extends BaseModel
         'description',
         'is_featured',
         'status',
+        'page_title',
+        'page_description',
         'user_id',
     ];
 
