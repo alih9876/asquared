@@ -55,7 +55,14 @@ class ProjectSiteTable extends TableAbstract
         $data = $this->table
             ->eloquent($this->query())
             ->editColumn('project_id', function ($item) {
-                return $item->project->name;
+                if($item->project){
+                    $itemProject = $item->project;
+                    $itemProjectName = $itemProject->name;
+                }
+                else{
+                    $itemProjectName = null;
+                }
+                return $itemProjectName;
             })
             ->editColumn('template_id', function ($item) {
                 return anchor_link(route('project_site.edit', $item->id), $item->template->name);

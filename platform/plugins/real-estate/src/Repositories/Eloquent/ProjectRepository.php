@@ -14,7 +14,7 @@ class ProjectRepository extends RepositoriesAbstract implements ProjectInterface
      * {@inheritdoc}
      */
     public function getProjects($filters = [], $params = [])
-    {
+{
         $filters = array_merge([
             'keyword'   => null,
             'category_id' => null,
@@ -350,7 +350,7 @@ class ProjectRepository extends RepositoriesAbstract implements ProjectInterface
         // dd($this->model);
 
             return $this->advancedGet($params);
-        }
+}
 
     /**
      * {@inheritdoc}

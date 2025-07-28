@@ -8,6 +8,7 @@ use Botble\Dashboard\Http\Controllers\DashboardController;
 use Botble\RealEstate\Http\Requests\ProjectRequest;
 use Botble\RealEstate\Models\Categories;
 use Botble\RealEstate\Models\DubaiLocations;
+use Botble\Language\Models\LanguageMeta;
 use Botble\RealEstate\Models\Feature;
 use Botble\RealEstate\Models\Investor;
 use Botble\RealEstate\Models\Project;
@@ -463,11 +464,12 @@ class ProcessProjectImport implements ShouldQueue
           
             $project->fill($input);
             $this->projectRepository->createOrUpdate($project,['id',$project->id]);
-             event(new UpdatedContentEvent(PROJECT_MODULE_SCREEN_NAME, $request, $project));
+            event(new UpdatedContentEvent(PROJECT_MODULE_SCREEN_NAME, $request, $project));
+            
          }
          else{
             $project = $this->projectRepository->create($input);
-             event(new CreatedContentEvent(PROJECT_MODULE_SCREEN_NAME, $request, $project));
+            event(new CreatedContentEvent(PROJECT_MODULE_SCREEN_NAME, $request, $project));
                 if ($project) {
                     $pref = Project::WhereRaw("project_ref_number LIKE 'AS-S-%'")->max('project_ref_number');
                 if(!empty($pref)){
@@ -485,14 +487,14 @@ class ProcessProjectImport implements ShouldQueue
         }
 
 
-         
 
+    
             // Handle amenities
             $amenities = $this->projectData['amenities'];
             $this->handleAmenities($amenities, $project);
 
             
-
+          
             ProjectFloorPlan::where('project_id',$project->id)->delete();
             $floorPlanDetails =  json_decode($this->projectData['floor_plan_unit_details'] ?? '[]', true);
               foreach ($floorPlanDetails as $floorPlanDetail) {
@@ -514,18 +516,20 @@ class ProcessProjectImport implements ShouldQueue
                     $newFloorPlan->save();
               }  
 
-            // Insert language meta (assuming 'en_US' is the default)
-            DB::table('language_meta')->insertOrIgnore([
-                'reference_id' => $project->id,
-                'lang_meta_code' => 'en_US',
-                'reference_type' => 'Botble\RealEstate\Models\Project',
-                'lang_meta_origin' => 'df1db3ffb99b7de92e9aae1da37da0a4',
-            ]);
 
-            // Handle Project categories
+            $checkMeta=LanguageMeta::where('reference_id',$project->id)->where('reference_type','Botble\RealEstate\Models\Project')->first();
+            if($checkMeta == null){
+                $languageMeta = new LanguageMeta;
+                $languageMeta->reference_id = $project->id;
+                $languageMeta->lang_meta_code = 'en_US';
+                $languageMeta->reference_type = 'Botble\RealEstate\Models\Project';
+                $languageMeta->lang_meta_origin = 'df1db3ffb99b7de92e9aae1da37da0a4';
+                $languageMeta->save();
+            }
+             
             $this->syncProjectCategories($project, $categoryIds);
 
-            // Handle Project features (amenities)
+    
             $this->syncProjectFeatures($project, $this->amenityIds);
         // End Handle Rest of the Import
     
@@ -533,6 +537,7 @@ class ProcessProjectImport implements ShouldQueue
             Log::error('Failed to process Project import: ' . $e->getMessage());
             throw $e;
         }
+       
 }
 
     protected function findOrCreateInvestor(string $name): int
@@ -659,6 +664,7 @@ class ProcessProjectImport implements ShouldQueue
 
     protected function syncProjectFeatures(Project $project, array $featureIds): void
     {
+        
         DB::table('re_project_features')->where('project_id', $project->id)->delete();
         foreach ($featureIds as $featureId) {
             DB::table('re_project_features')->insertOrIgnore(['project_id' => $project->id, 'feature_id' => $featureId]);

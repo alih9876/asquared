@@ -33,6 +33,7 @@ use Symfony\Component\Process\Process;
 use Illuminate\Http\JsonResponse;
 use Botble\RealEstate\Models\Project;
 use Botble\RealEstate\Models\ProjectSite;
+use Illuminate\Support\Facades\Http;
 use Botble\RealEstate\Models\Template;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
@@ -85,6 +86,154 @@ class ProjectSiteController extends BaseController
 
         return $formBuilder->create(ProjectSiteForm::class)->renderForm();
     }
+
+
+
+
+
+    public function generateContent(Request $request)
+{
+    $request->validate([
+        'project_id' => 'required|exists:re_projects,id',
+        'field' => 'required|in:secondary_title,secondary_description,amenities_title,amenities_description,tertiary_title,tertiary_description'
+    ]);
+
+    $project = Project::find($request->input('project_id'));
+      $aiEndpoint= 'https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent';
+        $aiApiKey = env('GEMINI_API_KEY');
+    
+    try {
+        $prompt = '';
+        if ($request->field === 'secondary_title') {
+            $prompt = "Generate a single title in one sentence for a real estate project website based on this project: {$project->name}. Keep it concise under 140 characters.";
+        } else if($request->field === 'secondary_description') {
+            $prompt = "Generate a detailed 1-2 paragraph description for a real estate project website based on this project: {$project->name}. Include key features and benefits.";
+        }
+        else if ($request->field === 'amenities_title') {
+            $prompt = "Generate a single amenities title in one sentence for a real estate project website based on this project: {$project->name}. Keep it concise under 140 characters.";
+        }
+        else if($request->field === 'amenities_description') {
+            $prompt = "Generate a detailed 1-2 amenities related paragraph description for a real estate project website based on this project: {$project->name}. Include key features and benefits.";
+        }
+        else if ($request->field === 'tertiary_title') {
+            $prompt = "Generate a single secondary title in one sentence for a real estate project website based on this project: {$project->name}. Keep it concise under 140 characters.";
+        }
+        else if($request->field === 'tertiary_description') {
+            $prompt = "Generate a detailed 1-2 paragraph secondary description for a real estate project website based on this project: {$project->name}. Include key features and benefits.";
+        }
+
+        $response = Http::withHeaders([
+            'Content-Type' => 'application/json',
+        ])->post("{$aiEndpoint}?key={$aiApiKey}", [
+            "contents" => [
+                "parts" => [
+                     ['text' => $prompt]
+                ]
+            ],
+            "generationConfig" => [
+                "temperature" => 0.7,
+                "topK" => 1,
+                "topP" => 0.95,
+                "maxOutputTokens" => 256,
+            ]
+        ]);
+
+        $content = $response->json()['candidates'][0]['content']['parts'][0]['text'] ?? '';
+        // For title - clean up single line
+        if ($request->field === 'secondary_title') {
+            $content = trim(preg_replace('/\s+/', ' ', $content));
+            $content = str_replace('"', '', $content);
+        }
+        // For description - keep formatting
+        else if($request->field === 'secondary_description') {
+            $content = trim($content);
+        }
+        else if ($request->field === 'amenities_title') {
+            $content = trim(preg_replace('/\s+/', ' ', $content));
+            $content = str_replace('"', '', $content);
+        }
+        else if($request->field === 'amenities_description') {
+            $content = trim($content);
+        }
+        else if ($request->field === 'tertiary_title') {
+            $content = trim(preg_replace('/\s+/', ' ', $content));
+            $content = str_replace('"', '', $content);
+        }
+        else if($request->field === 'tertiary_description') {
+            $content = trim($content);
+        }
+
+    
+        return response()->json([
+            'success' => true,
+            'content' => $content,
+        ]);
+    } catch (\Exception $e) {
+        return response()->json([
+            'success' => false,
+            'message' => $e->getMessage()
+        ], 500);
+    }
+}
+
+
+
+
+    //  public function generateContent(Request $request)
+    // {
+    //     $request->validate([
+    //         'project_id' => 'required|exists:re_projects,id',
+    //         'field' => 'required|in:secondary_title'
+    //     ]);
+     
+    //     $project = Project::find($request->input('project_id'));
+         
+    //     $aiEndpoint= 'https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent';
+    //     $aiApiKey = env('GEMINI_API_KEY');
+      
+    //     try {
+    //         // $response = Http::withHeaders([
+    //         //     'Content-Type' => 'application/json',
+    //         // ])->post('https://generativelanguage.googleapis.com/v1/models/gemini-pro:generateContent?key=YOUR_API_KEY', [
+    //         //     'contents' => [
+    //         //         'parts' => [
+    //         //             ['text' => "Generate a compelling secondary title for a real estate project website based on this project description: {$project->name}. {$project->content}"]
+    //         //         ]
+    //         //     ]
+    //         // ]);
+
+    //         $response = Http::withHeaders([
+    //         'Content-Type' => 'application/json',
+    //         ])->post("{$aiEndpoint}?key={$aiApiKey}", [
+    //             "contents" => [
+    //                 "parts" => [
+    //                      ['text' => "Generate a single title in one sentence for a real estate project website based on this project: {$project->name}. Keep it concise under 140 characters."]
+    //                 ]
+    //             ],
+    //             "generationConfig" => [
+    //                 "temperature" => 0.7,
+    //                 "topK" => 1,
+    //                 "topP" => 0.95,
+    //                 "maxOutputTokens" => 256,
+    //             ]
+    //         ]);
+
+    //          $content = $response->json()['candidates'][0]['content']['parts'][0]['text'] ?? '';
+    //          $singleLineContent = trim(preg_replace('/\s+/', ' ', $content)); // Remove line breaks
+    //         $singleLineContent = str_replace('"', '', $singleLineContent); // Remove quotes
+
+    //         return response()->json([
+    //             'success' => true,
+    //             'content' => $singleLineContent,
+    //         ]);
+    //     } catch (\Exception $e) {
+    //         return response()->json([
+    //             'success' => false,
+    //             'message' => $e->getMessage()
+    //         ], 500);
+    //     }
+    // }
+
 
     /**   
      * @param DubaiLocationRequest $request

@@ -365,28 +365,38 @@ class ProjectSiteForm extends FormAbstract
 
 
 
-        ->add('secondary_title', 'text', [
-            'label'      => 'Secondary Title',
-            'label_attr' => ['class' => 'control-label'],
-            'attr'       => [
-                'placeholder'  => 'Secondary Title',
-                'data-counter' => 120,
-            ],
-             'value'      => old('secondary_title', $this->getModel()->secondary_title),
+        // ->add('secondary_title', 'text', [
+        //     'label'      => 'Secondary Title',
+        //     'label_attr' => ['class' => 'control-label'],
+        //     'attr'       => [
+        //         'placeholder'  => 'Secondary Title',
+        //         'data-counter' => 120,
+        //     ],
+        //      'value'      => old('secondary_title', $this->getModel()->secondary_title),
              
+        // ])
+
+        ->add('secondary_title_group', 'html', [
+            'html' => $this->getSecondaryTitleField(),
         ])
 
 
 
-        ->add('secondary_description', 'editor', [
-                'label'      => trans('Secondary Description'),
-                'label_attr' => ['class' => 'control-label'],
-                'attr'       => [
-                    'rows' => 4,
-                ],
-                'value'      => old('secondary_description', $this->getModel()->secondary_description),
-        ])
 
+        // ->add('secondary_description', 'editor', [
+        //         'label'      => trans('Secondary Description'),
+        //         'label_attr' => ['class' => 'control-label'],
+        //         'attr'       => [
+        //             'rows' => 4,
+        //         ],
+        //         'value'      => old('secondary_description', $this->getModel()->secondary_description),
+        // ])
+
+
+         // Replace the secondary_description field with:
+        ->add('secondary_description_group', 'html', [
+            'html' => $this->getSecondaryDescriptionField(),
+        ])
 
         ->addMetaBoxes([
             'secondary_image_one'    => [
@@ -452,28 +462,39 @@ class ProjectSiteForm extends FormAbstract
 
 
 
-        ->add('amenities_title', 'text', [
-            'label'      => 'Amenities Title',
-            'label_attr' => ['class' => 'control-label'],
-            'attr'       => [
-                'placeholder'  => 'Amenities Title',
-                'data-counter' => 120,
-            ],
-             'value'      => old('amenities_title', $this->getModel()->amenities_title),
+        // ->add('amenities_title', 'text', [
+        //     'label'      => 'Amenities Title',
+        //     'label_attr' => ['class' => 'control-label'],
+        //     'attr'       => [
+        //         'placeholder'  => 'Amenities Title',
+        //         'data-counter' => 120,
+        //     ],
+        //      'value'      => old('amenities_title', $this->getModel()->amenities_title),
              
+        // ])
+
+
+        ->add('amenities_title_group', 'html', [
+            'html' => $this->getAmenityTitleField(),
         ])
 
 
 
-        ->add('amenities_description', 'editor', [
-                'label'      => trans('Amenities Description'),
-                'label_attr' => ['class' => 'control-label'],
-                'attr'       => [
-                    'rows' => 4,
-                ],
-                   'value'      => old('amenities_description', $this->getModel()->amenities_description),
-        ])
 
+        // ->add('amenities_description', 'editor', [
+        //         'label'      => trans('Amenities Description'),
+        //         'label_attr' => ['class' => 'control-label'],
+        //         'attr'       => [
+        //             'rows' => 4,
+        //         ],
+        //            'value'      => old('amenities_description', $this->getModel()->amenities_description),
+        // ])
+
+
+
+          ->add('amenities_description_group', 'html', [
+            'html' => $this->getAmenityDescriptionField(),
+        ])
 
 
 
@@ -540,28 +561,40 @@ class ProjectSiteForm extends FormAbstract
 
 
 
-        ->add('tertiary_title', 'text', [
-            'label'      => 'Tertiary Title',
-            'label_attr' => ['class' => 'control-label'],
-            'attr'       => [
-                'placeholder'  => 'Tertiary Title',
-                'data-counter' => 120,
-            ],
-             'value'      => old('tertiary_title', $this->getModel()->tertiary_title),
+        // ->add('tertiary_title', 'text', [
+        //     'label'      => 'Tertiary Title',
+        //     'label_attr' => ['class' => 'control-label'],
+        //     'attr'       => [
+        //         'placeholder'  => 'Tertiary Title',
+        //         'data-counter' => 120,
+        //     ],
+        //      'value'      => old('tertiary_title', $this->getModel()->tertiary_title),
             
              
+        // ])
+
+
+
+        // ->add('tertiary_description', 'editor', [
+        //         'label'      => trans('Tertiary Description'),
+        //         'label_attr' => ['class' => 'control-label'],
+        //         'attr'       => [
+        //             'rows' => 4,
+        //         ],
+        //           'value'      => old('tertiary_description', $this->getModel()->tertiary_description),
+        // ])
+
+
+          ->add('tertiary_title_group', 'html', [
+            'html' => $this->getTertiaryTitleField(),
         ])
 
 
 
-        ->add('tertiary_description', 'editor', [
-                'label'      => trans('Tertiary Description'),
-                'label_attr' => ['class' => 'control-label'],
-                'attr'       => [
-                    'rows' => 4,
-                ],
-                  'value'      => old('tertiary_description', $this->getModel()->tertiary_description),
+          ->add('tertiary_description_group', 'html', [
+            'html' => $this->getTertiaryDescriptionField(),
         ])
+
 
 
 
@@ -842,6 +875,255 @@ class ProjectSiteForm extends FormAbstract
 
 
 
+        ->add('after_scripts', 'html', [
+            'html' => $this->getScripts(),
+        ])
+
             ->setBreakFieldPoint('status');
         }
+
+
+
+            protected function getSecondaryTitleField(): string
+        {
+            $value = old('secondary_title', $this->getModel()->secondary_title);
+            $projects = Project::where('status', 'selling')
+                ->whereNotNull('content')
+                ->pluck('name', 'id')
+                ->toArray();
+
+            return view('plugins/real-estate::partials.form-project-site-secondary-title', [
+                'value' => $value,
+                'projects' => $projects,
+            ])->render();
+        }
+
+
+              protected function getSecondaryDescriptionField(): string
+        {
+            $value = old('secondary_description', $this->getModel()->secondary_description);
+            return view('plugins/real-estate::partials.form-project-site-secondary-description', [
+                'value' => $value,
+            ])->render();
+        }
+
+
+
+
+              protected function getAmenityTitleField(): string
+        {
+            $value = old('amenities_title', $this->getModel()->amenities_title);
+
+            return view('plugins/real-estate::partials.form-project-site-amenities-title', [
+                'value' => $value,
+            ])->render();
+        }
+
+
+
+               protected function getAmenityDescriptionField(): string
+        {
+            $value = old('amenities_description', $this->getModel()->amenities_description);
+            return view('plugins/real-estate::partials.form-project-site-amenities-description', [
+                'value' => $value,
+            ])->render();
+        }
+
+
+
+
+
+
+               protected function getTertiaryTitleField(): string
+        {
+            $value = old('tertiary_title', $this->getModel()->tertiary_title);
+
+            return view('plugins/real-estate::partials.form-project-site-tertiary-title', [
+                'value' => $value,
+            ])->render();
+        }
+
+
+
+               protected function getTertiaryDescriptionField(): string
+        {
+            $value = old('tertiary_description', $this->getModel()->tertiary_description);
+            return view('plugins/real-estate::partials.form-project-site-tertiary-description', [
+                'value' => $value,
+            ])->render();
+        }
+
+
+
+
+
+   protected function getScripts(): string
+    {
+        $url = route('project-sites.generate-content');
+        
+        return '
+        <script>
+            $(document).ready(function() {
+                // For secondary title
+                $("#generate_secondary_title").click(function() {
+                    generateContent("secondary_title");
+                });
+
+                // For secondary description
+                $("#generate_secondary_description").click(function() {
+                    generateContent("secondary_description");
+                });
+
+
+                // For amenities title
+                $("#generate_amenities_title").click(function() {
+                    generateContent("amenities_title");
+                });
+
+
+                  // For amenities description
+                $("#generate_amenities_description").click(function() {
+                    generateContent("amenities_description");
+                });
+
+
+                 // For tertiary title
+                $("#generate_tertiary_title").click(function() {
+                    generateContent("tertiary_title");
+                });
+
+
+                  // For tertiary description
+                $("#generate_tertiary_description").click(function() {
+                    generateContent("tertiary_description");
+                });
+
+
+
+
+                function generateContent(field) {
+                    const projectId = $("#project_id").val();
+                    if (!projectId) {
+                        alert("Please select a project first");
+                        return;
+                    }
+
+                    const button = $("#generate_" + field);
+                    const originalText = button.html();
+                    
+                    button.html(\'<i class="fa fa-spinner fa-spin"></i> Generating...\');
+                    button.prop("disabled", true);
+
+                    $.ajax({
+                        url: "'.$url.'",
+                        type: "POST",
+                        data: {
+                            project_id: projectId,
+                            field: field,
+                            _token: $("meta[name=\'csrf-token\']").attr("content")
+                        },
+                        success: function(response) {
+                            if (response.success && response.content) {
+                                if (field === "secondary_title") {
+                                    $("#secondary_title").val(response.content);
+                                } else if (field === "secondary_description") {
+                                    // For Botble editor (Summernote)
+                                    const editor = $("#secondary_description").next().find(".note-editable");
+                                    if (editor.length) {
+                                        editor.html(response.content);
+                                    } else {
+                                        $("#secondary_description").val(response.content);
+                                    }
+                                }
+                                else if (field === "amenities_title") {
+                                    $("#amenities_title").val(response.content);
+                                }
+                                else if (field === "amenities_description") {
+                                    // For Botble editor (Summernote)
+                                    const editor = $("#amenities_description").next().find(".note-editable");
+                                    if (editor.length) {
+                                        editor.html(response.content);
+                                    } else {
+                                        $("#amenities_description").val(response.content);
+                                    }
+                                }
+                                else if (field === "tertiary_title") {
+                                    $("#tertiary_title").val(response.content);
+                                }
+                                else if (field === "tertiary_description") {
+                                    // For Botble editor (Summernote)
+                                    const editor = $("#tertiary_description").next().find(".note-editable");
+                                    if (editor.length) {
+                                        editor.html(response.content);
+                                    } else {
+                                        $("#tertiary_description").val(response.content);
+                                    }
+                                }
+                            } else {
+                                alert("Error: " + (response.message || "Failed to generate content"));
+                            }
+                        },
+                        error: function(xhr) {
+                            alert("Error: " + xhr.statusText);
+                        },
+                        complete: function() {
+                            button.html(originalText);
+                            button.prop("disabled", false);
+                        }
+                    });
+                }
+            });
+        </script>
+        ';
+    }
+
+//   protected function getScripts(): string
+// {
+//             $url = route('project-sites.generate-content');
+            
+//             return '
+//             <script>
+//                 $(document).ready(function() {
+//                     $("#generate_secondary_title").click(function() {
+//                         const projectId = $("#project_id").val();
+//                         if (!projectId) {
+//                             alert("Please select a project first");
+//                             return;
+//                         }
+        
+//                         const button = $(this);
+//                         const originalText = button.html();
+                        
+//                         button.html(\'<i class="fa fa-spinner fa-spin"></i> Generating...\');
+//                         button.prop("disabled", true);
+        
+//                         $.ajax({
+//                             url: "'.$url.'",
+//                             type: "POST",
+//                             data: {
+//                                 project_id: projectId,
+//                                 field: "secondary_title",
+//                                 _token: $("meta[name=\'csrf-token\']").attr("content")
+//                             },
+//                             success: function(response) {
+//                                 if (response.success && response.content) {
+//                                     $("#secondary_title").val(response.content);
+//                                 } else {
+//                                     alert("Error: " + (response.message || "Failed to generate content"));
+//                                 }
+//                             },
+//                             error: function(xhr) {
+//                                 alert("Error: " + xhr.statusText);
+//                             },
+//                             complete: function() {
+//                                 button.html(originalText);
+//                                 button.prop("disabled", false);
+//                             }
+//                         });
+//                     });
+//                 });
+//             </script>
+//             ';
+// }
+
     }

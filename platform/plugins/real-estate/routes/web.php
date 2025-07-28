@@ -146,6 +146,14 @@ Route::group(['namespace' => 'Botble\RealEstate\Http\Controllers', 'middleware' 
 
     });
 
+
+    Route::post('/project-sites/generate-content', [
+    'as' => 'project-sites.generate-content',
+    'uses' => 'ProjectSiteController@generateContent',
+    'permission' => 'project-sites.create',
+    ]);
+
+
     Route::post('send-consult', [
         'as'   => 'public.send.consult',
         'uses' => 'PublicController@postSendConsult',

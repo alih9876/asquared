@@ -942,6 +942,9 @@ class HomeController extends Controller
         }
 
 
+        $homeTitle =setting('theme-flex-home-site_title');
+        $homeDesc =setting('theme-flex-home-seo_description');
+
         $result_array = [
             // 'logo_image' => Theme::asset()->url('images/logo.png'),
             // 'banner_image' => Theme::asset()->url('images/banner.jpg'),
@@ -950,6 +953,8 @@ class HomeController extends Controller
             'page_name' => $HomePage->name,
             'meta_title' => $metaTitle,
             'meta_description' => $metaDesc,
+            'home_title' => $homeTitle,
+            'home_description' => $homeDesc,
             'banner_image' => $pageBannerImage,
             'page_content' => $HomePage->content,
             // 'total_published_properties' => $totalPublishedProjects,
