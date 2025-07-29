@@ -3897,6 +3897,8 @@ class HomeController extends Controller
 
             $result_array = [
                 'meta_title' => $metaTitle,
+                   'seo_title' => $investor->seo_title,
+                      'seo_description' => $investor->seo_description,
                 'id' => $investor->id,
                 'name' => $investor->name,
                 'slug' => $developer_slug,

@@ -32,6 +32,22 @@ class InvestorForm extends FormAbstract
                     'data-counter' => 120,
                 ],
             ])
+            ->add('seo_title', 'text', [
+                'label'      => trans('SEO Title'),
+                'label_attr' => ['class' => 'control-label'],
+                'attr'       => [
+                    'placeholder'  => trans('SEO Title'),
+                    'data-counter' => 120,
+                ],
+            ])
+            ->add('seo_description', 'textarea', [
+                'label'      => trans('SEO Description'),
+                'label_attr' => ['class' => 'control-label'],
+                'attr'       => [
+                    'placeholder'  => trans('SEO Description'),
+                    'data-counter' => 120,
+                ],
+            ])
             ->add('description', 'editor', [
                 'label'      => trans('core/base::forms.content'),
                 'label_attr' => ['class' => 'control-label required'],
