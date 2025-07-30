@@ -50,12 +50,13 @@ class PageForm extends FormAbstract
                 ],
             ])
 
-            ->add('page_description', 'text', [
+            ->add('page_description', 'textarea', [
                 'label'      => trans('Page Description'),
                 'label_attr' => ['class' => 'control-label'],
                 'attr'       => [
+                    'row' => 3,
                     'placeholder'  => trans('Page Description'),
-                    'data-counter' => 120,
+                    'data-counter' => 500,
                 ],
             ])
 

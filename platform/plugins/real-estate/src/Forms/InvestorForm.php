@@ -45,7 +45,7 @@ class InvestorForm extends FormAbstract
                 'label_attr' => ['class' => 'control-label'],
                 'attr'       => [
                     'placeholder'  => trans('SEO Description'),
-                    'data-counter' => 120,
+                    'data-counter' => 1000,
                 ],
             ])
             ->add('description', 'editor', [
