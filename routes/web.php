@@ -23,6 +23,10 @@ Route::post('/receive-bayut-leads', 'HomeController@receiveBayutLeads');
 Route::post('/receive-property-finder-leads', 'HomeController@receivePropertyFinderLeads');
 
 
+// Route::post('/receive-created-leads', 'HomeController@receiveCreatedBayutLeads');
+
+
+
 
 Route::get('/run_test_lead_sync', function () {
     // Run the command and capture output

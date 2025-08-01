@@ -87,6 +87,7 @@ class ProjectForm extends FormAbstract
         ->addStylesDirectly('vendor/core/plugins/real-estate/css/real-estate.css');
 
       
+    
 
         $investors = \Botble\RealEstate\Models\Investor::whereNotNull('description')
         // ->whereNotNull('banner_image')
@@ -156,18 +157,15 @@ class ProjectForm extends FormAbstract
                          <span class="predefined-tag" data-tag="area_to">area_to</span>
                         <span class="predefined-tag" data-tag="video">video</span>
                         <span class="predefined-tag" data-tag="starting_price">starting_price</span>
-                         <span class="predefined-tag" data-tag="units">units</span>
                          <span class="predefined-tag" data-tag="bedrooms">bedrooms</span>
                          <span class="predefined-tag" data-tag="bathrooms">bathrooms</span>
-                         <span class="predefined-tag" data-tag="price">price</span>
                          <span class="predefined-tag" data-tag="currency">currency</span>
                          <span class="predefined-tag" data-tag="floor_plan">floor_plan</span>
-                         <span class="predefined-tag" data-tag="bayut">bayut</span>
-                         <span class="predefined-tag" data-tag="dubbizle">dubbizle</span>
-                         <span class="predefined-tag" data-tag="property_finder">property_finder</span>
-                         <span class="predefined-tag" data-tag="faqs">faqs</span>
+                        <span class="predefined-tag" data-tag="banner_image">banner_image</span>
+                         <span class="predefined-tag" data-tag="images">images</span>
+                     
                     </div>
-                    <small class="form-text text-muted">Click any tag to insert at cursor position (will add { } automatically)</small>
+                    <small class="form-text text-muted">Click any tag to insert at cursor position in the content editor</small>
                 </div>
             ',
         ])
@@ -179,7 +177,7 @@ class ProjectForm extends FormAbstract
                 'label_attr' => ['class' => 'control-label required'],
                 'attr'       => [
                     'rows' => 4,
-                    'id' => 'content-editor', // Added ID for easier targeting
+                     'id' => 'main-content-editor', // Specific ID for targeting
                 ],
             ])
             ->add('city_id', 'customSelect', [
