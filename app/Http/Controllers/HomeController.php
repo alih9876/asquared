@@ -2733,6 +2733,7 @@ class HomeController extends Controller
                 'updated_at' => $property->updated_at,
                 // 'type' => $property->type,
                 'description' => $property->content,
+                'description_new' => $property->new_content,
                 'currency_id' => $property->currency_id,
                 'city_id' => $property->city_id,
                 // 'period' => $property->period,
