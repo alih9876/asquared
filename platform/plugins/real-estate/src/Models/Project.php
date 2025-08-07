@@ -435,8 +435,20 @@ class Project extends BaseModel
 
                     case 'developer_name':
                         return $this->investor->name ?: '';
+
+                    case 'category':
+                        return $this->category->name ?: '';
                             
+                    case 'categories':
+                        $categories = $this->project_categories()->with('category')->get()
+                            ->pluck('category.name')
+                            ->filter()
+                            ->implode(',');
+                        return $categories ?: '';
         
+                    case 'completion_date':
+                        return $this->date_finish ?: '';
+
                     case 'currency':
                         return optional($this->currency)->title ?: '';
 

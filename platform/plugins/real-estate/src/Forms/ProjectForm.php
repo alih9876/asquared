@@ -153,6 +153,9 @@ class ProjectForm extends FormAbstract
                     <div class="predefined-tags-container">
                         <span class="predefined-tag" data-tag="title">title</span>
                          <span class="predefined-tag" data-tag="developer_name">developer_name</span>
+                          <span class="predefined-tag" data-tag="category">category</span>
+                           <span class="predefined-tag" data-tag="categories">categories</span>
+                            <span class="predefined-tag" data-tag="completion_date">completion_date</span>
                         <span class="predefined-tag" data-tag="location">location</span>
                         <span class="predefined-tag" data-tag="amenities">amenities</span>
                         <span class="predefined-tag" data-tag="area_from">area_from</span>
@@ -196,6 +199,7 @@ class ProjectForm extends FormAbstract
                 'attr'       => [
                     'placeholder'  => trans('plugins/real-estate::project.form.location'),
                     'data-counter' => 300,
+                    'id'=>'location'
                 ],
             ])
             ->add('rowOpen1', 'html', [
