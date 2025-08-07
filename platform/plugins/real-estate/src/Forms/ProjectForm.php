@@ -151,6 +151,8 @@ class ProjectForm extends FormAbstract
                 <div class="form-group">
                     <label class="control-label">Predefined Tags</label>
                     <div class="predefined-tags-container">
+                        <span class="predefined-tag" data-tag="title">title</span>
+                         <span class="predefined-tag" data-tag="developer_name">developer_name</span>
                         <span class="predefined-tag" data-tag="location">location</span>
                         <span class="predefined-tag" data-tag="amenities">amenities</span>
                         <span class="predefined-tag" data-tag="area_from">area_from</span>

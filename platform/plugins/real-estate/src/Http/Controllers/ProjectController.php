@@ -127,7 +127,7 @@ class ProjectController extends BaseController
     public function edit($id, Request $request, FormBuilder $formBuilder)
     {
         $getProject = Project::where('id',$id)->first();
-        // dd($getProject->new_content);
+        dd($getProject->new_content);
         $project = $this->projectRepository->findOrFail($id);
       
         page_title()->setTitle(trans('plugins/real-estate::project.edit') . ' "' . $project->name . '"');

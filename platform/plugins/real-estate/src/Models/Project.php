@@ -430,7 +430,11 @@ class Project extends BaseModel
                     case 'bathrooms':
                         return $this->number_bathroom ?: '';
 
+                    case 'title':
+                        return $this->name ?: '';
 
+                    case 'developer_name':
+                        return $this->investor->name ?: '';
                             
         
                     case 'currency':
