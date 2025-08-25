@@ -20,9 +20,60 @@ use Throwable;
 
 class DubaiLocationForm extends FormAbstract
 {
+    /**
+     * @var InvestorInterface
+     */
+    protected $investorRepository;
+
+
+    /**
+     * @var AgentInterface
+     */
+    protected $agentRepository;
+
+    /**
+     * @var FeatureInterface
+     */
+    protected $featureRepository;
+
+    /**
+     * @var CurrencyInterface
+     */
+    protected $currencyRepository;
+
+    /**
+     * @var CityInterface
+     */
+    protected $cityRepository;
+
+    /**
+     * @var CategoryInterface
+     */
+    protected $categoryRepository;
+
+    /**
+     * ProjectForm constructor.
+     * @param InvestorInterface $investorRepository
+     * @param FeatureInterface $featureRepository
+     * @param CurrencyInterface $currencyRepository
+     * @param CityInterface $cityRepository
+     * @param CategoryInterface $categoryRepository
+     */
     public function __construct(
+        InvestorInterface $investorRepository,
+        AgentInterface $agentRepository,
+        FeatureInterface $featureRepository,
+        CurrencyInterface $currencyRepository,
+        CityInterface $cityRepository,
+        CategoryInterface $categoryRepository
     ) {
         parent::__construct();
+        $this->investorRepository = $investorRepository;
+        $this->agentRepository = $agentRepository;
+        $this->featureRepository = $featureRepository;
+        $this->currencyRepository = $currencyRepository;
+        $this->cityRepository = $cityRepository;
+        $this->categoryRepository = $categoryRepository;
     }
 
     /**

@@ -2708,12 +2708,117 @@ class HomeController extends Controller
             }
           
 
-            $metaTitle = $property->name. ' By ' .$developerName. ' at ' .$dubaiLocation;
+           
+            $siteTitle =setting('theme-flex-home-site_title');
+            $seoMeta = MetaBox::where('reference_id', $property->id)->where('reference_type','Botble\RealEstate\Models\Project')->first();
+            if($seoMeta){
+                $seoMetaDec = $seoMeta->meta_value;
+                $metaTitle =  $seoMetaDec[0]['seo_title'];
+                $metaDesc =  $seoMetaDec[0]['seo_description'];
+            }
+            else{
+                $metaTitle =  null;
+                $metaDesc =  null;
+            }
+
+            if($metaTitle == null){
+                if($dubaiLocation && $developerName != ''){
+                    $metaTitle = $property->name. ' at ' .$dubaiLocation. ' - ' .$developerName.' | '.$siteTitle;
+                }
+                else if($dubaiLocation){
+                    $metaTitle = $property->name. ' at ' .$dubaiLocation.' | '.$siteTitle;
+                }
+                else if($developerName){
+                    $metaTitle = $property->name. ' - ' .$developerName.' | '.$siteTitle;
+                }
+                else{
+                    $metaTitle = $property->name.' | '.$siteTitle;
+                }
+            }
+    
+            if($dubaiLocation && $developerName != ''){
+                $pageTITLE = $property->name. ' at ' .$dubaiLocation. ' - ' .$developerName;
+            }
+            else if($dubaiLocation){
+                $pageTITLE = $property->name. ' at ' .$dubaiLocation;
+            }
+            else if($developerName){
+                $pageTITLE = $property->name. ' - ' .$developerName;
+            }
+            else{
+                $pageTITLE = $property->name;
+            }
+          
+
+
+            // if($metaDesc == null){
+            //     $metaDesc = 'Explore '.$property->name.' located at '.$dubaiLocation.' by '.$developerName.' offering '
+            //     .$property->number_bedroom.' starting from '.$property->area_from.' to '.$property->area_to.' Sq.Ft. Book a FREE Consulation with A Squared Real State';
+             
+            // }
+            if ($metaDesc == null) {
+                $name = $property->name ?? '';
+                $location = $dubaiLocation ?? '';
+                $developer = $developerName ?? '';
+                $bedrooms = $property->number_bedroom ?? '';
+                $areaFrom = $property->area_from ?? '';
+                $areaTo = $property->area_to ?? '';
+
+                $metaDesc = 'Explore ';
+
+                // Add property name if available
+                if (!empty($name)) {
+                    $metaDesc .= $name . ' ';
+                }
+            
+                // Add location if available
+                if (!empty($location)) {
+                    $metaDesc .= 'located at ' . $location . ' ';
+                }
+            
+                // Add developer if available
+                if (!empty($developer)) {
+                    $metaDesc .= 'by ' . $developer;
+                }
+            
+                // Add bedroom info if available
+                 // Handle number_bedroom with formatting
+                if (!empty($bedrooms)) {
+                    // Clean up leading zeros (e.g., "05" → "5")
+                    $cleanedBedrooms = preg_replace('/\b0+(\d+)\b/', '$1', $bedrooms);
+                
+                    // If it looks like a range or descriptive string (contains letters, commas, &) → keep as-is
+                    if (preg_match('/[a-zA-Z,&]/', $cleanedBedrooms)) {
+                        $metaDesc .= ' offering ' . trim($cleanedBedrooms);
+                    } else {
+                        // Assume it's a single number
+                        $num = (int)$cleanedBedrooms;
+                        $bedroomLabel = $num == 1 ? 'bedroom' : 'bedrooms';
+                        $metaDesc .= ' offering ' . $num . ' ' . $bedroomLabel;
+                    }
+                
+                    $metaDesc .= ' ';
+                }
+            
+                // Add area range if available
+                if (!empty($areaFrom) && !empty($areaTo)) {
+                    $metaDesc .= 'starting from ' . $areaFrom . ' to ' . $areaTo . ' Sq.Ft. ';
+                } elseif (!empty($areaFrom)) {
+                    $metaDesc .= 'starting from ' . $areaFrom . ' Sq.Ft. ';
+                } elseif (!empty($areaTo)) {
+                    $metaDesc .= 'up to ' . $areaTo . ' Sq.Ft. ';
+                }
+            
+                // Final call to action
+                $metaDesc .= 'Book a FREE Consultation with A Squared Real Estate.';
+            }
+
           
             $result_array = [
                 'meta_title' => $metaTitle,
+                'meta_description' => $metaDesc,
                 'id' => $property->id,
-                'name' => $property->name,
+                'name' => $pageTITLE,
                 'location' => $dubaiLocation,
                 'images' => $multiImages,
                 // 'project_id' => $property->project_id,
@@ -4792,6 +4897,48 @@ public function getCommunityDetail(BaseHttpResponse $response , $community_slug)
                     'next' => $paginator->nextPageUrl(),
                 ],
             ];
+
+
+            $siteTitle =setting('theme-flex-home-site_title');
+            $seoMeta = MetaBox::where('reference_id', $community->id)->where('reference_type','Botble\RealEstate\Models\DubaiLocations')->first();
+            if($seoMeta){
+                $seoMetaDec = $seoMeta->meta_value;
+                $metaTitle =  $seoMetaDec[0]['seo_title'];
+                $metaDesc =  $seoMetaDec[0]['seo_description'];
+            }
+            else{
+                $metaTitle =  null;
+                $metaDesc =  null;
+            }
+        
+            if($metaTitle == null){
+                if($dubaiLocation && $developerName != ''){
+                    $metaTitle = $property->name. ' at ' .$dubaiLocation. ' - ' .$developerName.' | '.$siteTitle;
+                }
+                else if($dubaiLocation){
+                    $metaTitle = $property->name. ' at ' .$dubaiLocation.' | '.$siteTitle;
+                }
+                else if($developerName){
+                    $metaTitle = $property->name. ' - ' .$developerName.' | '.$siteTitle;
+                }
+                else{
+                    $metaTitle = $property->name.' | '.$siteTitle;
+                }
+            }
+    
+            if($dubaiLocation && $developerName != ''){
+                $pageTITLE = $property->name. ' at ' .$dubaiLocation. ' - ' .$developerName;
+            }
+            else if($dubaiLocation){
+                $pageTITLE = $property->name. ' at ' .$dubaiLocation;
+            }
+            else if($developerName){
+                $pageTITLE = $property->name. ' - ' .$developerName;
+            }
+            else{
+                $pageTITLE = $property->name;
+            }
+
 
         $result_array = [
             'id' => $community->id,
