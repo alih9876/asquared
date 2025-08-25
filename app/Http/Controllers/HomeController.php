@@ -4910,42 +4910,49 @@ public function getCommunityDetail(BaseHttpResponse $response , $community_slug)
                 $metaTitle =  null;
                 $metaDesc =  null;
             }
-        
+
             if($metaTitle == null){
-                if($dubaiLocation && $developerName != ''){
-                    $metaTitle = $property->name. ' at ' .$dubaiLocation. ' - ' .$developerName.' | '.$siteTitle;
-                }
-                else if($dubaiLocation){
-                    $metaTitle = $property->name. ' at ' .$dubaiLocation.' | '.$siteTitle;
-                }
-                else if($developerName){
-                    $metaTitle = $property->name. ' - ' .$developerName.' | '.$siteTitle;
+                if($community->city){
+                    $metaTitle = $community->community.' in '.$community->city.' : Area Guide | '.$siteTitle;
                 }
                 else{
-                    $metaTitle = $property->name.' | '.$siteTitle;
+                    $metaTitle = $community->community.' : Area Guide | '.$siteTitle;
                 }
+               
             }
     
-            if($dubaiLocation && $developerName != ''){
-                $pageTITLE = $property->name. ' at ' .$dubaiLocation. ' - ' .$developerName;
-            }
-            else if($dubaiLocation){
-                $pageTITLE = $property->name. ' at ' .$dubaiLocation;
-            }
-            else if($developerName){
-                $pageTITLE = $property->name. ' - ' .$developerName;
+            if($community->city){
+                $pageTitle = $community->community.', '.$community->city;
             }
             else{
-                $pageTITLE = $property->name;
+                $pageTitle = $community->community;
             }
+          
+
+
+            if($metaDesc == null){
+                if($community->city){
+                    $metaDesc = 'Explore '.$community->community.' community in '.$community->city.' with '.$siteTitle.', Providing properties for sale / rent, off plan projects, apartments, villa, townhouses, market overview, area & school guide';
+                }
+                else{
+                    $metaDesc = 'Explore '.$community->community.' community with '.$siteTitle.', Providing properties for sale / rent, off plan projects, apartments, villa, townhouses, market overview, area & school guide';
+                }
+               
+             
+            }
+         
+
 
 
         $result_array = [
+            'meta_title' => $metaTitle,
+            'meta_description' => $metaDesc,
             'id' => $community->id,
             'slug' => $community_slug,
             // 'image' => asset('storage/community_image.png'),
             'image' => $CommunityImage,
-            'community' => $community->community,
+            // 'community' => $community->community,
+            'community' => $pageTitle,
             'lat' => $community->lat,
             'long' => $community->long,
             'location' => $community->location,
