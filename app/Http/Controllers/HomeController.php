@@ -232,7 +232,7 @@ class HomeController extends Controller
                 }
                 if($value->dubai_location){
                     $getDubaiLocation = $value->dubai_location;
-                    $dubaiLocation=$getDubaiLocation->city;
+                    $dubaiLocation=$getDubaiLocation->community;
                 }
                 else{
                     $dubaiLocation= $value->location;
@@ -749,7 +749,7 @@ class HomeController extends Controller
 
                 if($value->dubai_location){
                     $getDubaiLocation = $value->dubai_location;
-                    $dubaiLocation3=$getDubaiLocation->city;
+                    $dubaiLocation3=$getDubaiLocation->community;
                 }
                 else{
                     $dubaiLocation3= $value->location;
@@ -1064,7 +1064,7 @@ class HomeController extends Controller
 
                 if($value->dubai_location){
                     $getDubaiLocation = $value->dubai_location;
-                    $dubaiLocation=$getDubaiLocation->city;
+                    $dubaiLocation=$getDubaiLocation->community;
                 }
                 else{
                     $dubaiLocation= $value->location;
@@ -1140,7 +1140,7 @@ class HomeController extends Controller
                 }
                 if($value->dubai_location){
                     $getDubaiLocation = $value->dubai_location;
-                    $dubaiLocation2=$getDubaiLocation->city;
+                    $dubaiLocation2=$getDubaiLocation->community;
                 }
                 else{
                     $dubaiLocation2= $value->location;
@@ -1224,7 +1224,7 @@ class HomeController extends Controller
 
                 if($value->dubai_location){
                     $getDubaiLocation = $value->dubai_location;
-                    $dubaiLocation3=$getDubaiLocation->city;
+                    $dubaiLocation3=$getDubaiLocation->community;
                 }
                 else{
                     $dubaiLocation3= $value->location;
@@ -1529,7 +1529,7 @@ class HomeController extends Controller
 
                 if($value->dubai_location){
                     $getDubaiLocation = $value->dubai_location;
-                    $dubaiLocation=$getDubaiLocation->city;
+                    $dubaiLocation=$getDubaiLocation->community;
                 }
                 else{
                     $dubaiLocation= $value->location;
@@ -1621,7 +1621,7 @@ class HomeController extends Controller
 
                 if($value->dubai_location){
                     $getDubaiLocation = $value->dubai_location;
-                    $dubaiLocation2=$getDubaiLocation->city;
+                    $dubaiLocation2=$getDubaiLocation->community;
                 }
                 else{
                     $dubaiLocation2= $value->location;
@@ -1726,7 +1726,7 @@ class HomeController extends Controller
 
                 if($value->dubai_location){
                     $getDubaiLocation = $value->dubai_location;
-                    $dubaiLocation3=$getDubaiLocation->city;
+                    $dubaiLocation3=$getDubaiLocation->community;
                 }
                 else{
                     $dubaiLocation3= $value->location;
@@ -1983,7 +1983,7 @@ class HomeController extends Controller
 
                 if($value->dubaiLocation){
                     $getDubaiLocation = $value->dubaiLocation;
-                    $dubaiLocation3=$getDubaiLocation->city;
+                    $dubaiLocation3=$getDubaiLocation->community;
                     $dubai_location_id = $getDubaiLocation->id;
                 }
                 else{
@@ -2271,7 +2271,7 @@ class HomeController extends Controller
 
             if($property->dubai_location){
                 $getDubaiLocation = $property->dubai_location;
-                $dubaiLocation=$getDubaiLocation->city;
+                $dubaiLocation=$getDubaiLocation->community;
             }
             else{
                 $dubaiLocation= $property->location;
@@ -2597,7 +2597,7 @@ class HomeController extends Controller
 
             if($property->dubaiLocation){
                 $getDubaiLocation = $property->dubaiLocation;
-                $dubaiLocation=$getDubaiLocation->city;
+                $dubaiLocation=$getDubaiLocation->community;
             }
             else{
                 $dubaiLocation= $property->location;
@@ -3947,7 +3947,7 @@ class HomeController extends Controller
                 $devPropName = $getDevProp->name;
                 if($getDevProp->dubaiLocation){
                     $getDubaiLocation = $getDevProp->dubaiLocation;
-                    $devPropLocation=$getDubaiLocation->city;
+                    $devPropLocation=$getDubaiLocation->community;
                 }
                 else{
                     $devPropLocation= $getDevProp->location;
