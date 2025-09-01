@@ -72,7 +72,11 @@ class InvestorController extends BaseController
     public function store(InvestorRequest $request, BaseHttpResponse $response)
     {
          $request->merge(['developer_logo' => json_encode($request->input('developer_logo'))]);
-         $request->merge(['banner_image' => json_encode($request->input('banner_image'))]);
+         
+         if($request->input('banner_image')){
+             $request->merge(['banner_image' => json_encode($request->input('banner_image'))]);
+         }
+        
         $investor = $this->investorRepository->createOrUpdate($request->input());
         $checkSlug = Slug::where('reference_id',$investor->id)->where('reference_type','Botble\RealEstate\Models\Investor')->first();
         if($checkSlug){

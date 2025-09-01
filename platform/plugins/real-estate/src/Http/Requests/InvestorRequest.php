@@ -18,7 +18,7 @@ class InvestorRequest extends Request
     {
         return [
             'name'   => 'required',
-            'banner_image'   => 'required',
+            // 'banner_image'   => 'required',
             'status' => Rule::in(BaseStatusEnum::values()),
         ];
     }
