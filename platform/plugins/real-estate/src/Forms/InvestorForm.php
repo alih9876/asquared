@@ -20,6 +20,41 @@ class InvestorForm extends FormAbstract
         Assets::addStyles(['datetimepicker'])
             ->addScriptsDirectly('vendor/core/plugins/real-estate/js/real-estate.js')
             ->addStylesDirectly('vendor/core/plugins/real-estate/css/real-estate.css');
+
+        if ($this->getModel() && $this->getModel()->id) {
+            $model = $this->getModel();
+            if($model->slug == null){
+                 $permalinkHtml = '
+                    <div class="form-group">
+                        <label class="control-label">Permalink:</label>
+                        <div style="display: flex; gap: 10px; align-items: center; margin: 8px 0;">
+                            No Slug Available For Link
+                        </div>
+                    </div>';
+            }
+            else{
+                $slug = $model->slug ?: "investor-{$model->id}";
+                $baseUrl = env('FRONTEND_LINK_DEVELOPER');
+                $url = "{$baseUrl}{$slug->key}";
+
+                $permalinkHtml = '
+                    <div class="form-group">
+                        <label class="control-label">Permalink:</label>
+                        <div style="display: flex; gap: 10px; align-items: center; margin: 8px 0;">
+                            <a href="' . e($url) . '" target="_blank" class="text-primary" style="font-size: 14px;">
+                                ' . e($url) . '
+                            </a>
+
+                        </div>
+                    </div>';
+            }
+          
+        }
+        else{
+            $permalinkHtml = '';
+        }
+
+
         $this
             ->setupModel(new Investor)
             ->setValidatorClass(InvestorRequest::class)
@@ -32,6 +67,12 @@ class InvestorForm extends FormAbstract
                     'data-counter' => 120,
                 ],
             ])
+          
+             // Inject the permalink (only visible when editing)
+            ->add('frontend', 'html', [
+                'html' => $permalinkHtml,
+            ])
+
             ->add('seo_title', 'text', [
                 'label'      => trans('SEO Title'),
                 'label_attr' => ['class' => 'control-label'],

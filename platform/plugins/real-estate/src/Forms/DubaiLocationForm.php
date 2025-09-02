@@ -87,6 +87,40 @@ class DubaiLocationForm extends FormAbstract
         ->addStylesDirectly('vendor/core/plugins/real-estate/css/real-estate.css');
 
 
+           if ($this->getModel() && $this->getModel()->id) {
+            $model = $this->getModel();
+            if($model->slug == null){
+                 $permalinkHtml = '
+                    <div class="form-group">
+                        <label class="control-label">Permalink:</label>
+                        <div style="display: flex; gap: 10px; align-items: center; margin: 8px 0;">
+                            No Slug Available For Link
+                        </div>
+                    </div>';
+            }
+            else{
+                $slug = $model->slug ?: "dubai_locations-{$model->id}";
+                $baseUrl = env('FRONTEND_LINK_LOCATION');
+                $url = "{$baseUrl}{$slug->key}";
+
+                $permalinkHtml = '
+                    <div class="form-group">
+                        <label class="control-label">Permalink:</label>
+                        <div style="display: flex; gap: 10px; align-items: center; margin: 8px 0;">
+                            <a href="' . e($url) . '" target="_blank" class="text-primary" style="font-size: 14px;">
+                                ' . e($url) . '
+                            </a>
+
+                        </div>
+                    </div>';
+            }
+          
+        }
+        else{
+            $permalinkHtml = '';
+        }
+
+
         $this
         ->setupModel(new DubaiLocations)
         ->setValidatorClass(DubaiLocationRequest::class)
@@ -100,6 +134,12 @@ class DubaiLocationForm extends FormAbstract
                 'data-counter' => 120,
             ],
         ])
+
+           // Inject the permalink (only visible when editing)
+            ->add('frontend', 'html', [
+                'html' => $permalinkHtml,
+            ])
+            
         ->add('community', 'text', [
             'label'      => trans('Community'),
             'label_attr' => ['class' => 'control-label required'],
