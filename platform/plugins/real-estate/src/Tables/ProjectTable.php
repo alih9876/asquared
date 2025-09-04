@@ -272,24 +272,44 @@ class ProjectTable extends TableAbstract
                 'validate' => 'required|' . Rule::in(ProjectStatusEnum::values()),
             ],
             'investor_id' => [
-                'title'   => trans('Investor'),
+                'title'   => trans('Developer'),
                 'type'    => 'select',
-                'choices' => Investor::orderBy('name')->pluck('name', 'id')->all(),
+                'choices' => Investor::where('status', 'published')
+                    ->orderBy('name')
+                    ->pluck('name', 'id')
+                    ->unique()
+                    ->all(),
             ],
             'dubai_location_id' => [
-                'title'   => trans('Dubai Location'),
+                'title'   => trans('Community'),
                 'type'    => 'select',
-                'choices' => DubaiLocations::orderBy('city')->pluck('city', 'id')->all(),
+                // 'choices' => DubaiLocations::orderBy('city')->pluck('city', 'id')->all(),
+                'choices' => DubaiLocations::whereNotNull('community')
+                    ->where('community', '!=', '')
+                    ->orderBy('community')
+                    ->pluck('community', 'id')
+                    ->unique()
+                    ->all(),
             ],
             'category_id' => [
                 'title'   => trans('Category'),
                 'type'    => 'select',
-                'choices' => Category::orderBy('name')->pluck('name', 'id')->all(),
+                // 'choices' => Category::orderBy('name')->pluck('name', 'id')->all(),
+                'choices' => Category::where('status', 'published')
+                    ->orderBy('name')
+                    ->pluck('name', 'id')
+                    ->unique()
+                    ->all(),
             ],
             'agent_id' => [
                 'title'   => trans('Agent'),
                 'type'    => 'select',
-                'choices' => Agent::orderBy('name')->pluck('name', 'id')->all(),
+                // 'choices' => Agent::orderBy('name')->pluck('name', 'id')->all(),
+                'choices' => Agent::where('status', 'published')
+                    ->orderBy('name')
+                    ->pluck('name', 'id')
+                    ->unique()
+                    ->all(),
             ],
             'price_from' => [
                 'title' => trans('Price (Min)'),
