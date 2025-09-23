@@ -4208,6 +4208,7 @@ public function postConsult(ConsultRequestApi $request, BaseHttpResponse $respon
 ProjectInterface $projectRepository)
 {
     try {
+     
         $consultRepository = app(ConsultInterface::class);
         $consult = $consultRepository->getModel();
 
@@ -4258,6 +4259,7 @@ ProjectInterface $projectRepository)
             $request->merge(['template_id' => $request->input('template_id')]);
         }
         
+       
         if($request->input('project_site_id')){
           
             $checkProjSite = ProjectSite::where('id',$request->input('project_site_id'))->first();
@@ -4270,7 +4272,7 @@ ProjectInterface $projectRepository)
         }
     
        $consult->fill($request->input());
-    
+        
         EmailHandler::setModule(REAL_ESTATE_MODULE_SCREEN_NAME)
             ->setVariableValues([
                 'consult_name'    => $consult->name ?? 'N/A',
@@ -4287,9 +4289,11 @@ ProjectInterface $projectRepository)
      
      
         $consultRepository->createOrUpdate($consult);
-
+                  
         $mapped = $this->mapLead($consult);
-        $mapped['COMMENTS'] .= "\n\nInternal Lead ID: " . $consult->id;
+     
+        // $mapped['COMMENTS'] .= "\n\nInternal Lead ID: " . $consult->id;
+     
         // dd($mapped);
         $this->pushToBitrix($mapped);
 
@@ -4319,18 +4323,37 @@ protected function mapLead($lead)
         $propertyReference ='No Ref'; 
     }
  
-    return [
-        'TITLE' => 'Lead from Portal - ' . ($propertyReference),
-        'NAME' => $lead->name ?? 'Unknown',
-        'PHONE' => [
-            ['VALUE' => $lead->phone ?? '', 'VALUE_TYPE' => 'MOBILE']
-        ],
-        'EMAIL' => [
-            ['VALUE' => $lead->email ?? '', 'VALUE_TYPE' => 'WORK']
-        ],
-        'COMMENTS' => $lead->content ?? '',
-        'SOURCE_ID' => 'WEB',
-    ];
+    if($propertyReference == 'No Ref'){
+         return [
+            'TITLE' => 'New Lead from Website',
+            'SOURCE_ID' => 'WEB',
+            'NAME' => $lead->name ?? 'Unknown',
+            'EMAIL' => [
+                ['VALUE' => $lead->email ?? '', 'VALUE_TYPE' => 'WORK']
+            ],
+            'PHONE' => [
+                ['VALUE' => $lead->phone ?? '', 'VALUE_TYPE' => 'WORK']
+            ],
+            // 'COMMENTS' => $lead->content ?? '',
+      
+        ];
+    }
+    else{
+         return [
+            'TITLE' => 'New Lead from Website - ' . ($propertyReference),
+            'SOURCE_ID' => 'WEB',
+            'NAME' => $lead->name ?? 'Unknown',
+            'EMAIL' => [
+                ['VALUE' => $lead->email ?? '', 'VALUE_TYPE' => 'WORK']
+            ],
+            'PHONE' => [
+                ['VALUE' => $lead->phone ?? '', 'VALUE_TYPE' => 'WORK']
+            ],
+            // 'COMMENTS' => $lead->content ?? '',
+      
+        ];
+    }
+   
 }
 
 
@@ -4339,6 +4362,7 @@ protected function mapLead($lead)
 
 protected function pushToBitrix(array $fields)
 {
+    
     $response = Http::post(env('BITRIX_WEBHOOK_URL'), [
         'fields' => $fields,
     ]);

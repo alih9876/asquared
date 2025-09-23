@@ -100,7 +100,8 @@ class LeadSyncService
         
         return [
             // 'TITLE' => 'Lead from Portal - ' . ($propertyReference),
-            'TITLE' => 'Lead from ' . ucfirst($source) . ' - ' .  ($propertyReference),
+            'TITLE' => 'New Lead from ' . ucfirst($source) . ' - ' .  ($propertyReference),
+            'SOURCE_ID' => strtoupper($source),
             'NAME' => $lead['client_name'] ?? 'Unknown',
             'PHONE' => [
                 ['VALUE' => $lead['client_phone'] ?? '', 'VALUE_TYPE' => 'MOBILE']
@@ -110,7 +111,7 @@ class LeadSyncService
             ],
             'COMMENTS' => $comments,
             'ASSIGNED_BY_ID' => 1,
-            'SOURCE_ID' => strtoupper($source),
+          
         ];
     }
 

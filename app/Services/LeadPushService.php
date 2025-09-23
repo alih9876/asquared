@@ -15,11 +15,7 @@ class LeadPushService
     public function PushFromPortal(array $config)
     {
      
-      
-      
-
-
-        Log::info("Started Push Service For Portal: ".$config['portal']);
+       Log::info("Started Push Service For Portal: ".$config['portal']);
      
         $data = $config;
         $leads = is_array($data) ? $data : [];
@@ -97,7 +93,8 @@ class LeadPushService
         
         return [
             // 'TITLE' => 'Lead from Portal - ' . ($propertyReference),
-            'TITLE' => 'Push Lead from ' . ucfirst($source) . ' - ' .  ($propertyReference),
+            'TITLE' => 'New Push Lead from ' . ucfirst($source) . ' - ' .  ($propertyReference),
+            'SOURCE_ID' => strtoupper($source),
             'NAME' => $lead['agent']['name'] ?? 'Unknown',
             'PHONE' => [
                 ['VALUE' => $lead['agent']['phone'] ?? '', 'VALUE_TYPE' => 'MOBILE']
@@ -107,7 +104,7 @@ class LeadPushService
             ],
             'COMMENTS' => $comments,
             'ASSIGNED_BY_ID' => 1,
-            'SOURCE_ID' => strtoupper($source),
+            
         ];
     }
 
