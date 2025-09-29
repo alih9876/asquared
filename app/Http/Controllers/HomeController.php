@@ -2666,12 +2666,30 @@ class HomeController extends Controller
 
 
             if($property->dubaiLocation){
-                $getDubaiLocation = $property->dubaiLocation;
-                $dubaiLocation=$getDubaiLocation->community;
-                $locationID = $property->dubai_location_id;
+                    $community = \Botble\RealEstate\Models\DubaiLocations::where('id',$property->dubai_location_id)
+                    ->whereNull('subcommunity')
+                    ->whereNull('property')
+                    ->whereNotNull('content')
+                    ->whereNotNull('banner_image')
+                    ->whereHas('slug', function ($query) {
+                            $query->where('reference_type', 'Botble\RealEstate\Models\DubaiLocations')
+                                  ->where('prefix', 'communities');
+                    })
+                    ->first();
+                if($community){
+                    $getDubaiLocation = $property->dubaiLocation;
+                    $dubaiLocation=$getDubaiLocation->community;
+                    $locationID = $property->dubai_location_id;
+                }
+                else{
+                    // $dubaiLocation= $property->location;
+                    $dubaiLocation=null;
+                    $locationID = null;
+                }
             }
             else{
-                $dubaiLocation= $property->location;
+                // $dubaiLocation= $property->location;
+                $dubaiLocation=null;
                 $locationID = null;
             }
 
@@ -4673,8 +4691,12 @@ public function getCommunities(Request $request, BaseHttpResponse $response)
         // ) as developers_count')
     )
     ->whereNotNull('dl.content')
-    ->whereNotNull('dl.banner_image');
+    ->whereNotNull('dl.banner_image')
+    ->whereNull('dl.property')
+    ->whereNull('dl.subcommunity');
 
+
+    
 
 $LocationsRaw = DB::table(DB::raw("({$subQuery->toSql()}) as sub"))
     ->mergeBindings($subQuery)
