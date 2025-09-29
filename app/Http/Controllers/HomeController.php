@@ -408,10 +408,80 @@ class HomeController extends Controller
         
         $banner = get_image_url(setting('theme-flex-home-vi-home_banner'));
   
+        $generalBreadCumbData = array();
+        $contactPointData = array();
+        $decodedAddress = explode(',',$address);
+        $decPostalCode = null;
+        $decLocality = null;
+        $decStreetAddress = null;
+        $decRegion = null;
+        $decCountry = null;
+        if(!empty($decodedAddress)){
+            if(isset($decodedAddress[0])){
+                 $decPostalCode = $decodedAddress[0];
+            }
+            else{
+                $decPostalCode = null;
+            }
+
+            if(isset($decodedAddress[1])){
+                 $decLocality = $decodedAddress[1];
+            }
+            else{
+                $decLocality = null;
+            }
+
+            if(isset($decodedAddress[2])){
+                 $decStreetAddress = $decodedAddress[2];
+            }
+            else{
+                $decStreetAddress = null;
+            }
+
+            if(isset($decodedAddress[3])){
+                 $decRegion = $decodedAddress[3];
+            }
+            else{
+                $decRegion = null;
+            }
+
+            if(isset($decodedAddress[4])){
+                 $decCountry = $decodedAddress[4];
+            }
+            else{
+                $decCountry = null;
+            }
+        }
       
+        $rawPhone = $phone;
+        $updatedPhone = preg_replace('/[^+\d]/', '', $rawPhone); // Removes everything except + and 0-9
+        $updatedPhone = trim($updatedPhone); // Just in case
+        $contactPointData = [
+            'type' => 'ContactPoint',
+            'telephone' =>  $updatedPhone,
+            'contactType' => "Sales",
+            'email' => $email,
+            'areaServed' => $decCountry,
+        ];
+        $addressData = [
+            'type' => 'PostalAddress',
+            'addressCountry' => $decCountry,
+            'addressLocality' => $decLocality,
+            'addressRegion' => $decRegion,
+            'postalCode' => $decPostalCode,
+            'streetAddress' => $decStreetAddress,
+        ];
+        $generalBreadCumbData = [
+            'name' => 'A Squared',
+            'logo' =>  $logo2,
+            'url' => 'https://asquared.ae',
+            'contactPoint' => $contactPointData,
+            'address' => $addressData,
+        ];
         $result_array = [
             // 'logo_image' => Theme::asset()->url('images/logo.png'),
             // 'banner_image' => Theme::asset()->url('images/banner.jpg'),
+            'general_breadcumb' => $generalBreadCumbData,
             'analytics_id' => $google_analytics,
             'logo_image' => $logo2,
             'banner_image' => $banner,
@@ -419,7 +489,7 @@ class HomeController extends Controller
             'meta_title' => $seoTitle,
             'meta_description' => $seoDesc,
             'address' => $address,
-            'phone' => $phone,
+            'phone' =>  $updatedPhone,
             'email' => $email,
             'whatsapp' => $whatsapp,
             'top_developers' => $developers,
