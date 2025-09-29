@@ -2598,9 +2598,11 @@ class HomeController extends Controller
             if($property->dubaiLocation){
                 $getDubaiLocation = $property->dubaiLocation;
                 $dubaiLocation=$getDubaiLocation->community;
+                $locationID = $property->dubai_location_id;
             }
             else{
                 $dubaiLocation= $property->location;
+                $locationID = null;
             }
 
             $brochureLink = null;
@@ -2675,7 +2677,7 @@ class HomeController extends Controller
 
 
 
-
+            $developerBreadCumb = array();
             if ($investorProj) {
                 $slugDev = $slugRepository->getFirstBy(['slugs.reference_id' => $property->investor_id, 'prefix' => 'investors']);
                 if($slugDev){
@@ -2701,9 +2703,20 @@ class HomeController extends Controller
                     'total_projects' => $investorProj->total_projects_count,
                     'description' => $investorProj->description,
                 ];
+                    $URL = env('FRONTEND_LINK_DEVELOPER');
+                        if($devSlug){
+                            $slugDat= $devSlug;
+                            $developerBreadCumb = [
+                                'type' => 'Brand',
+                                'name' => $developerName,
+                                'url' => $URL.$slugDat,
+                            ];
+                        }
+
             }
             else{
-                $developerName = '';
+                // $developerName = '';
+                $developerName = null;
                 $developerDetails = [];
             }
           
@@ -2814,7 +2827,45 @@ class HomeController extends Controller
             }
 
           
+            $breadcumbData = array();
+            $locationBreadCumb = array();
+            $projectBreadCumb = array();
+          
+            $homePageBreadCumb = [
+                'type' => 'Home',
+                'name' => 'Home',
+                'url' => 'https://asquared.ae/',
+            ];
+
+            if($dubaiLocation){
+                $URL = env('FRONTEND_LINK_LOCATION');
+                if($locationID){
+                    $checkSlug = Slug::where('reference_id',$locationID)->where('prefix','communities')->first();
+                    if($checkSlug){
+                        $slugDat= $checkSlug->key;
+                        $locationBreadCumb = [
+                            'type' => 'Place',
+                            'name' => $dubaiLocation,
+                            'url' => $URL.$slugDat,
+                        ];
+                    }
+                } 
+            }
+        
+            $URL = env('FRONTEND_LINK_PROJECT');
+            $projectBreadCumb = [
+                'type' => 'House',
+                'name' => $property->name,
+                'url' => $URL.$project_slug,
+            ];
+            $breadcumbData = [
+                $homePageBreadCumb,
+                $locationBreadCumb,
+                $developerBreadCumb,
+                $projectBreadCumb
+            ];
             $result_array = [
+                'breadcumb' => $breadcumbData,
                 'meta_title' => $metaTitle,
                 'meta_description' => $metaDesc,
                 'id' => $property->id,
