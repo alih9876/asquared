@@ -361,14 +361,14 @@ class ProjectForm extends FormAbstract
                     'priority' => 0,
                 ]
             ])
-            ->addMetaBoxes([
-                'payment_plan'    => [
-                    'title'    => 'Payment Plans',
-                    'content'  => view('plugins/real-estate::partials.form-payment-plans',
-                        ['object' => $this->getModel()])->render(),
-                    'priority' => 0,
-                ]
-            ])
+            // ->addMetaBoxes([
+            //     'payment_plan'    => [
+            //         'title'    => 'Payment Plans',
+            //         'content'  => view('plugins/real-estate::partials.form-payment-plans',
+            //             ['object' => $this->getModel()])->render(),
+            //         'priority' => 0,
+            //     ]
+            // ])
             ->addMetaBoxes([
                 'payment_plan'    => [
                     'title'    => 'Payment Plans',

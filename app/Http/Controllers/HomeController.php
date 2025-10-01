@@ -2665,6 +2665,8 @@ class HomeController extends Controller
 
 
 
+            $dubaiLocationLat = null;
+            $dubaiLocationLng = null;
             if($property->dubaiLocation){
                     $community = \Botble\RealEstate\Models\DubaiLocations::where('id',$property->dubai_location_id)
                     ->whereNull('subcommunity')
@@ -2680,17 +2682,23 @@ class HomeController extends Controller
                     $getDubaiLocation = $property->dubaiLocation;
                     $dubaiLocation=$getDubaiLocation->community;
                     $locationID = $property->dubai_location_id;
+                    $dubaiLocationLat = $getDubaiLocation->lat;
+                    $dubaiLocationLng = $getDubaiLocation->long;
                 }
                 else{
                     // $dubaiLocation= $property->location;
                     $dubaiLocation=null;
                     $locationID = null;
+                    $dubaiLocationLat = null;
+                    $dubaiLocationLng = null;
                 }
             }
             else{
                 // $dubaiLocation= $property->location;
                 $dubaiLocation=null;
                 $locationID = null;
+                $dubaiLocationLat = null;
+                $dubaiLocationLng = null;
             }
 
             $brochureLink = null;
@@ -2952,6 +2960,19 @@ class HomeController extends Controller
                 $developerBreadCumb,
                 $projectBreadCumb
             ];
+
+            // $paymentPlanData = array();
+            // $getPaymentPlans = $property->payment_plans;
+          
+            // if($getPaymentPlans){
+            //     foreach ($getPaymentPlans as $key => $plan) {
+            //              dd($getPaymentPlans->milestone);
+            //         $paymentPlanData[] =[
+
+            //         ];
+            //     }
+            // }
+        
             $result_array = [
                 'breadcumb' => $breadcumbData,
                 'meta_title' => $metaTitle,
@@ -2959,6 +2980,8 @@ class HomeController extends Controller
                 'id' => $property->id,
                 'name' => $pageTITLE,
                 'location' => $dubaiLocation,
+                'long' => $dubaiLocationLng,
+                'lat' => $dubaiLocationLat,
                 'images' => $multiImages,
                 // 'project_id' => $property->project_id,
                 'number_bedroom' => $property->number_bedroom,
@@ -3002,8 +3025,7 @@ class HomeController extends Controller
                 // 'Property_Ref_No' => $property->Property_Ref_No,
                 // 'Unit_Ref_No' => $property->Unit_Ref_No,
                 // 'No_of_Rooms' => $property->No_of_Rooms,
-                'long' => $property->long,
-                'lat' => $property->lat,
+             
                 // 'title' => $property->title,
                 // 'purpose' => $property->purpose,
                 'completion_status' => $property->completion_status,
@@ -3043,7 +3065,7 @@ class HomeController extends Controller
                 // 'per_sqft' => $property->per_sqft,
                 // 'service_fee_waiver' => $property->service_fee_waiver,
                 'completion_date' => $property->date_finish,
-                'payment_plans' => $property->payment_plan,
+                'payment_plans' => $property->payment_plans,
               
                 // 'starting_price' => $property->starting_price,
              
