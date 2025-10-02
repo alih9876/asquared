@@ -203,6 +203,15 @@ class ProjectForm extends FormAbstract
                     'id'=>'location'
                 ],
             ])
+            // Add hidden lat/long fields
+            ->add('lat', 'hidden', [
+                'default_value' => null,
+                'attr'          => ['id' => 'project-lat']
+            ])
+            ->add('long', 'hidden', [
+                'default_value' => null,
+                'attr'          => ['id' => 'project-long']
+            ])
             ->add('rowOpen1', 'html', [
                 'html' => '<div class="row">',
             ])

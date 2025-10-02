@@ -85,9 +85,38 @@
                 } else {
                     bounds.extend(place.geometry.location);
                 }
+                // 👉 Update hidden lat/long inputs
+                document.getElementById('project-lat').value = place.geometry.location.lat();
+                document.getElementById('project-long').value = place.geometry.location.lng();
+
+                // Optional: log for debugging
+                console.log("Location updated:", {
+                    lat: place.geometry.location.lat(),
+                    lng: place.geometry.location.lng(),
+                    address: place.formatted_address
+                });
+
             });
             map.fitBounds(bounds);
         });
+
+         // Optional: Pre-fill map if location already exists
+        // var currentAddress = document.getElementById('location').value;
+        // if (currentAddress && (document.getElementById('project-lat').value || document.getElementById('project-long').value)) {
+        //     var lat = parseFloat(document.getElementById('project-lat').value);
+        //     var lng = parseFloat(document.getElementById('project-long').value);
+
+        //     if (!isNaN(lat) && !isNaN(lng)) {
+        //         var position = new google.maps.LatLng(lat, lng);
+        //         map.setCenter(position);
+        //         map.setZoom(15);
+
+        //         new google.maps.Marker({
+        //             map: map,
+        //             position: position
+        //         });
+        //     }
+        // }
     }
 </script>
 <script src="https://maps.googleapis.com/maps/api/js?key={{ setting('google_map_api_key') }}&libraries=places&callback=initMap"

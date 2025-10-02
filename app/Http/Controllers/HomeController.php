@@ -2686,19 +2686,18 @@ class HomeController extends Controller
                     $dubaiLocationLng = $getDubaiLocation->long;
                 }
                 else{
-                    // $dubaiLocation= $property->location;
-                    $dubaiLocation=null;
+                    $dubaiLocation= $property->location;
                     $locationID = null;
-                    $dubaiLocationLat = null;
-                    $dubaiLocationLng = null;
+                    $dubaiLocationLat = $property->lat;
+                    $dubaiLocationLng = $property->long;
                 }
             }
             else{
                 // $dubaiLocation= $property->location;
-                $dubaiLocation=null;
+                $dubaiLocation= $property->location;
                 $locationID = null;
-                $dubaiLocationLat = null;
-                $dubaiLocationLng = null;
+                $dubaiLocationLat = $property->lat;
+                $dubaiLocationLng = $property->long;
             }
 
             $brochureLink = null;
@@ -2973,6 +2972,10 @@ class HomeController extends Controller
             //     }
             // }
         
+            $dubaiLocation= $property->location;
+            $dubaiLocationLat = $property->lat;
+            $dubaiLocationLng = $property->long;
+
             $result_array = [
                 'breadcumb' => $breadcumbData,
                 'meta_title' => $metaTitle,
@@ -2980,8 +2983,8 @@ class HomeController extends Controller
                 'id' => $property->id,
                 'name' => $pageTITLE,
                 'location' => $dubaiLocation,
-                'long' => $dubaiLocationLng,
-                'lat' => $dubaiLocationLat,
+                'long' => $property->long,
+                'lat' => $property->lat,
                 'images' => $multiImages,
                 // 'project_id' => $property->project_id,
                 'number_bedroom' => $property->number_bedroom,
