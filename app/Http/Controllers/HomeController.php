@@ -2976,7 +2976,71 @@ class HomeController extends Controller
             $dubaiLocationLat = $property->lat;
             $dubaiLocationLng = $property->long;
 
+
+             if(!empty($propertyAmenties)){
+                $isAmenities = true;
+            }
+            else{
+                $isAmenities = false;
+            }
+
+            if(!empty($propertyFloorPlans)){
+                $isFloor = true;
+            }
+            else{
+                $isFloor = false;
+            }
+
+
+            if(!empty($property->payment_plans)){
+                $isPayment = true;
+            }
+            else{
+                $isPayment = false;
+            }
+
+
+            if($property->long != null && $property->lat != null){
+                $isLoc = true;
+            }
+            else{
+                $isLoc = false;
+            }
+
+            if(!empty($multiImages)){
+                $isImage = true;
+            }
+            else{
+                $isImage = false;
+            }
+
+
+            if($property->video){
+                $isVideo = true;
+            }
+            else{
+                $isVideo = false;
+            }
+
+            if($brochureLink != null){
+                $isBro = true;
+            }
+            else{
+                $isBro = false;
+            }
+            $section_status = [
+                'amenties' => $isAmenities,
+                'floor-plans' => $isFloor,
+                'payment-plan' => $isPayment,
+                'location-map' => $isLoc,
+                'imagesgallery' => $isImage,
+                'videos' => $isVideo,
+                'download-brochure' => $isBro,
+            ];
+
+
             $result_array = [
+                'sections_status' => $section_status,
                 'breadcumb' => $breadcumbData,
                 'meta_title' => $metaTitle,
                 'meta_description' => $metaDesc,
@@ -3726,6 +3790,7 @@ class HomeController extends Controller
             }
             else{
                 $result_array = [
+                    'sections_status' => $section_status,
                     'breadcumb' => $breadcumbData,
                     'meta_title' => $metaTitle,
                     'meta_description' => $metaDesc,
