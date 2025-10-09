@@ -3613,12 +3613,7 @@ class HomeController extends Controller
                 'name' => $property->name,
                 'url' => $URL.$project_slug,
             ];
-            $breadcumbData = [
-                $homePageBreadCumb,
-                $locationBreadCumb,
-                $developerBreadCumb,
-                $projectBreadCumb
-            ];
+         
 
             // $paymentPlanData = array();
             // $getPaymentPlans = $property->payment_plans;
@@ -3698,6 +3693,30 @@ class HomeController extends Controller
             ];
             if($section){
                 if($section == 'amenities'){
+                    $amentiesBreadCumb = [
+                        'type' => 'amenities',
+                        'name' => 'Amenities',
+                        'url' => $URL.$project_slug.'/amenities',
+                    ];
+                    $breadcumbData = [
+                        $homePageBreadCumb,
+                        $locationBreadCumb,
+                        $developerBreadCumb,
+                        $projectBreadCumb,
+                        $amentiesBreadCumb,
+                    ];
+                    if($metaTitle != null){
+                        $metaTitle .= ' - Amenities';
+                    }
+                    else{
+                        $metaTitle = 'Project Amenities';
+                    }
+                    if($metaDesc != null){
+                        $metaDesc .= ' Amenities.';
+                    }
+                    else{
+                        $metaDesc = 'Project Amenities Meta Description.';
+                    }
                     $result_array = [
                         'sections_status' => $section_status,
                         'meta_title' => $metaTitle,
@@ -3710,6 +3729,30 @@ class HomeController extends Controller
                     ];
                 }
                 else if($section == 'floor-plans'){
+                    $floorPlansBreadCumb = [
+                        'type' => 'floor-plans',
+                        'name' => 'Floor Plans',
+                        'url' => $URL.$project_slug.'/floor-plans',
+                    ];
+                    $breadcumbData = [
+                        $homePageBreadCumb,
+                        $locationBreadCumb,
+                        $developerBreadCumb,
+                        $projectBreadCumb,
+                        $floorPlansBreadCumb,
+                    ];
+                    if($metaTitle != null){
+                        $metaTitle .= ' - Floor Plans';
+                    }
+                    else{
+                        $metaTitle = 'Project Floor Plans';
+                    }
+                    if($metaDesc != null){
+                        $metaDesc .= ' Floor Plans.';
+                    }
+                    else{
+                        $metaDesc = 'Project Floor Plans Meta Description.';
+                    }
                     $result_array = [
                         'sections_status' => $section_status,
                         'meta_title' => $metaTitle,
@@ -3723,6 +3766,30 @@ class HomeController extends Controller
                     ];
                 }
                 else if($section == 'payment-plan'){
+                    $paymentPlanBreadCumb = [
+                        'type' => 'payment-plan',
+                        'name' => 'Payment Plan',
+                        'url' => $URL.$project_slug.'/payment-plan',
+                    ];
+                    $breadcumbData = [
+                        $homePageBreadCumb,
+                        $locationBreadCumb,
+                        $developerBreadCumb,
+                        $projectBreadCumb,
+                        $paymentPlanBreadCumb,
+                    ];
+                    if($metaTitle != null){
+                        $metaTitle .= ' - Payment Plan';
+                    }
+                    else{
+                        $metaTitle = 'Project Payment Plan';
+                    }
+                    if($metaDesc != null){
+                        $metaDesc .= ' Payment Plan.';
+                    }
+                    else{
+                        $metaDesc = 'Project Payment Plan Meta Description.';
+                    }
                     $result_array = [
                         'sections_status' => $section_status,
                         'meta_title' => $metaTitle,
@@ -3735,6 +3802,30 @@ class HomeController extends Controller
                     ];
                 }
                 else if($section == 'location-map'){
+                    $locationMapBreadCumb = [
+                        'type' => 'location-map',
+                        'name' => 'Location Map',
+                        'url' => $URL.$project_slug.'/location-map',
+                    ];
+                    $breadcumbData = [
+                        $homePageBreadCumb,
+                        $locationBreadCumb,
+                        $developerBreadCumb,
+                        $projectBreadCumb,
+                        $locationMapBreadCumb,
+                    ];
+                    if($metaTitle != null){
+                        $metaTitle .= ' - Location Map';
+                    }
+                    else{
+                        $metaTitle = 'Project Location Map';
+                    }
+                    if($metaDesc != null){
+                        $metaDesc .= ' Location Map.';
+                    }
+                    else{
+                        $metaDesc = 'Project Location Map Meta Description.';
+                    }
                     $result_array = [
                         'sections_status' => $section_status,
                         'meta_title' => $metaTitle,
@@ -3749,6 +3840,30 @@ class HomeController extends Controller
                     ];
                 }
                 else if($section == 'imagesgallery'){
+                    $imagesGalleryBreadCumb = [
+                        'type' => 'imagesgallery',
+                        'name' => 'Images Gallery',
+                        'url' => $URL.$project_slug.'/imagesgallery',
+                    ];
+                    $breadcumbData = [
+                        $homePageBreadCumb,
+                        $locationBreadCumb,
+                        $developerBreadCumb,
+                        $projectBreadCumb,
+                        $imagesGalleryBreadCumb,
+                    ];
+                    if($metaTitle != null){
+                        $metaTitle .= ' - Images Gallery';
+                    }
+                    else{
+                        $metaTitle = 'Project Images Gallery';
+                    }
+                    if($metaDesc != null){
+                        $metaDesc .= ' Images Gallery.';
+                    }
+                    else{
+                        $metaDesc = 'Project Images Gallery Meta Description.';
+                    }
                     $result_array = [
                         'sections_status' => $section_status,
                         'meta_title' => $metaTitle,
@@ -3761,6 +3876,30 @@ class HomeController extends Controller
                     ];
                 }
                 else if($section == 'videos'){
+                    $videosBreadCumb = [
+                        'type' => 'videos',
+                        'name' => 'Videos',
+                        'url' => $URL.$project_slug.'/videos',
+                    ];
+                    $breadcumbData = [
+                        $homePageBreadCumb,
+                        $locationBreadCumb,
+                        $developerBreadCumb,
+                        $projectBreadCumb,
+                        $videosBreadCumb,
+                    ];
+                    if($metaTitle != null){
+                        $metaTitle .= ' - Videos';
+                    }
+                    else{
+                        $metaTitle = 'Project Videos';
+                    }
+                    if($metaDesc != null){
+                        $metaDesc .= ' Videos.';
+                    }
+                    else{
+                        $metaDesc = 'Project Videos Meta Description.';
+                    }
                     $result_array = [
                         'sections_status' => $section_status,
                         'meta_title' => $metaTitle,
@@ -3772,7 +3911,31 @@ class HomeController extends Controller
                         'video' => $property->video,
                     ];
                 }
-                 else if($section == 'download-brochure'){
+                else if($section == 'download-brochure'){
+                    $brochureBreadCumb = [
+                        'type' => 'download-brochure',
+                        'name' => 'Brochures',
+                        'url' => $URL.$project_slug.'/download-brochure',
+                    ];
+                    $breadcumbData = [
+                        $homePageBreadCumb,
+                        $locationBreadCumb,
+                        $developerBreadCumb,
+                        $projectBreadCumb,
+                        $brochureBreadCumb,
+                    ];
+                    if($metaTitle != null){
+                        $metaTitle .= ' - Brochures';
+                    }
+                    else{
+                        $metaTitle = 'Project Brochures';
+                    }
+                    if($metaDesc != null){
+                        $metaDesc .= ' Brochures.';
+                    }
+                    else{
+                        $metaDesc = 'Project Brochures Meta Description.';
+                    }
                     $result_array = [
                         'sections_status' => $section_status,
                         'meta_title' => $metaTitle,
