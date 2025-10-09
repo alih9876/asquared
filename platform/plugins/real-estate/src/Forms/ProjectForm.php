@@ -129,6 +129,11 @@ class ProjectForm extends FormAbstract
         ->setValidatorClass(ProjectRequest::class)
         ->withCustomFields()
         ->addCustomField('location', LocationField::class)
+        ->add('post_to_property_finder', 'onOff', [
+            'label'         => 'Post to Property Finder',
+            'label_attr'    => ['class' => 'control-label'],
+            'default_value' => false,
+        ])
         ->add('name', 'text', [
             'label'      => trans('plugins/real-estate::project.form.name'),
             'label_attr' => ['class' => 'control-label required'],

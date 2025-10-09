@@ -115,6 +115,12 @@ class Project extends BaseModel
 
  
 
+
+       public function pfApiLogs(): HasMany
+    {
+        return $this->hasMany(PfApiLog::class, 'project_id');
+    }
+
     
 
     /**

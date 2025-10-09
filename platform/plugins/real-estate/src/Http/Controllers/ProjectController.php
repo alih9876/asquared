@@ -9,6 +9,7 @@ use Botble\Base\Events\UpdatedContentEvent;
 use Botble\Base\Forms\FormBuilder;
 use Botble\Base\Http\Controllers\BaseController;
 use Botble\Base\Http\Responses\BaseHttpResponse;
+use App\Services\PropertyFinderService;
 use Botble\RealEstate\Forms\ProjectForm;
 use Botble\RealEstate\Http\Requests\ProjectRequest;
 use Botble\RealEstate\Repositories\Interfaces\FeatureInterface;
@@ -17,6 +18,7 @@ use Botble\RealEstate\Tables\ProjectTable;
 use Exception;
 
 use Botble\RealEstate\Models\Project;
+use Botble\RealEstate\Models\PFApiLog;
 use Illuminate\Http\JsonResponse;
 use Botble\RealEstate\Models\UsersActivityLog;
 use Illuminate\Http\Request;
@@ -29,6 +31,7 @@ class ProjectController extends BaseController
      * @var ProjectInterface
      */
     protected $projectRepository;
+    protected $propertyFinder;
 
     /**
      * @var FeatureInterface
@@ -40,10 +43,11 @@ class ProjectController extends BaseController
      * @param ProjectInterface $projectRepository
      * @param FeatureInterface $featureRepository
      */
-    public function __construct(ProjectInterface $projectRepository, FeatureInterface $featureRepository)
+    public function __construct(ProjectInterface $projectRepository, FeatureInterface $featureRepository, PropertyFinderService $propertyFinder)
     {
         $this->projectRepository = $projectRepository;
         $this->featureRepository = $featureRepository;
+        $this->propertyFinder = $propertyFinder;
     }
 
     /**
@@ -87,8 +91,23 @@ class ProjectController extends BaseController
         $request->merge(['banner_image' => json_encode($request->input('banner_image', null))]);
         $request->merge(['main_image' => json_encode($request->input('banner_image', null))]);
 
-        $project = $this->projectRepository->create($request->input());
-
+        // $project = $this->projectRepository->create($request->input());
+        $project = Project::where('id',268)->first();
+        $post_to_pf = $request->post_to_property_finder;
+        if($post_to_pf){
+            $publicProfile = $this->propertyFinder->getPublicProfile($project->id);
+            $publicProfileId = $publicProfile['data'][0]['publicProfile']['id'] ?? null;
+            if($publicProfileId){
+                // Get location ID for Dubai Marina
+                $locations = $this->propertyFinder->searchLocations('Dubai Marina');
+                $locationId = $locations['data'][0]['id'] ?? null;
+            }
+            // if (!$publicProfileId) {
+            //     return response()->json(['error' => 'No public profile found'], 400);
+            // }
+               dd($publicProfileId);
+        }
+     
         if ($project) {
             $pref = Project::WhereRaw("project_ref_number LIKE 'AS-S-%'")->max('project_ref_number');
             if(!empty($pref)){

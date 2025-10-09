@@ -41,6 +41,8 @@ Route::group([
     Route::get('property_detail/{id}', 'HomeController@getPropertyDetail');
     
     Route::get('project_detail/{id}', 'HomeController@getProjectDetail');
+    Route::get('project_detail/{id}/{section?}', 'HomeController@getProjectDetailSection');
+
     Route::get('blogs', 'HomeController@getBlogs');
     Route::get('developer_detail/{id}', 'HomeController@getDeveloperDetail');
     Route::get('community/{id}', 'HomeController@getCommunityDetail');
