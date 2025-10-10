@@ -95,17 +95,76 @@ class ProjectController extends BaseController
         $project = Project::where('id',268)->first();
         $post_to_pf = $request->post_to_property_finder;
         if($post_to_pf){
-            $publicProfile = $this->propertyFinder->getPublicProfile($project->id);
+              // Inject project_id context into PropertyFinderService
+            $propertyFinder = app(PropertyFinderService::class);
+            $publicProfile = $propertyFinder->getPublicProfile($project->id);
             $publicProfileId = $publicProfile['data'][0]['publicProfile']['id'] ?? null;
             if($publicProfileId){
+                  dd($publicProfileId);
                 // Get location ID for Dubai Marina
-                $locations = $this->propertyFinder->searchLocations('Dubai Marina');
-                $locationId = $locations['data'][0]['id'] ?? null;
+                // $locations = $this->propertyFinder->searchLocations('Dubai Marina');
+                // $locationId = $locations['data'][0]['id'] ?? null;
+                // Map your project data to Property Finder listing format
+                $listingData = [
+                    'publicProfileId' => $publicProfileId,
+                    'type' => $project->property_type ?? 'Villa', // e.g., Apartment, Villa, Compound
+                    // 'category' => lcfirst($project->living_type) ?? 'residential',
+                    'category' => 'residential',
+                    'price' => [
+                        'type' => $project->purpose === 'Sale' ? 'sale' : 'yearly',
+                        'amounts' => [
+                            'sale' => $project->price ?? 0,
+                        ],
+                    ],
+                    'size' => (float)$project->area_size,
+                    'rooms' => (int)($project->bedrooms ?? 0),
+                    'bathrooms' => (int)($project->bathrooms ?? 1),
+                    'title' => [
+                        'en' => $project->name_en ?? $project->name,
+                        'ar' => $project->name_ar ?? ''
+                    ],
+                    'description' => [
+                        'en' => clean($project->description_en ?? $project->description),
+                        'ar' => clean($project->description_ar ?? '')
+                    ],
+                    'developer' => $project->developer_name ?? 'Unknown Developer',
+                    'locationId' => $this->getLocationId($propertyFinder, $project), // Implement below
+                    'compliance' => [
+                        'type' => 'rera',
+                        'issuingClientLicenseNumber' => env('RERA_LICENSE_NUMBER'), // From .env
+                        'userConfirmedDataIsCorrect' => true
+                    ],
+                    'amenities' => $this->formatAmenities($project->amenities ?? []),
+                    'media' => [
+                        'images' => $this->formatImages($project->images) // Parse and format
+                    ],
+                    'reference' => $project->reference_no ?? 'REF-' . $project->id,
+                    'uaeEmirate' => strtolower($project->emirate ?? 'dubai'),
+                    'project' => [
+                        'id' => $project->id,
+                        'name' => $project->name_en,
+                        'developerName' => $project->developer_name
+                    ]
+                ];
+            
+                // Create listing on Property Finder
+                $createdListing = $propertyFinder->createListing($listingData);
+            
+                // Optional: Publish immediately
+                // $published = $propertyFinder->publishListing($createdListing['id']);
+            
+                return response()->json([
+                    'message' => 'Project successfully synced with Property Finder',
+                    'project_id' => $project->id,
+                    'pf_listing_id' => $createdListing['id'],
+                    'listing' => $createdListing
+                ], 201);
+
             }
             // if (!$publicProfileId) {
             //     return response()->json(['error' => 'No public profile found'], 400);
             // }
-               dd($publicProfileId);
+             
         }
      
         if ($project) {
@@ -136,6 +195,73 @@ class ProjectController extends BaseController
             ->setNextUrl(route('project.edit', $project->id))
             ->setMessage(trans('core/base::notices.create_success_message'));
     }
+
+
+
+
+
+    protected function formatAmenities($amenities): array
+    {
+       $mapped = [];
+       $amenityMap = [
+           'swimming_pool' => 'pool',
+           'gym' => 'gym',
+           'parking' => 'parking',
+           'security' => 'security',
+           // Add more mappings based on PF allowed values
+       ];
+
+       foreach ((array)$amenities as $amenity) {
+           $key = is_string($amenity) ? $amenity : ($amenity['name'] ?? null);
+           if ($key && isset($amenityMap[$key])) {
+               $mapped[] = $amenityMap[$key];
+           }
+       }
+
+       return array_unique($mapped);
+    }
+
+
+    protected function formatImages($imagesJson): array
+    {
+        $images = json_decode($imagesJson, true);
+        if (!is_array($images)) return [];
+
+        $formatted = [];
+        foreach ($images as $img) {
+            $url = $img['url'] ?? $img;
+            if ($url) {
+                $formatted[] = [
+                    'original' => ['url' => $url],
+                    'thumbnail' => ['url' => $url]
+                ];
+            }
+        }
+
+        return $formatted;
+    }
+
+    protected function getLocationId($propertyFinder, $project): ?int
+    {
+        $locationName = $project->location ?? 'Dubai';
+
+        try {
+            $locations = $propertyFinder->searchLocations($locationName);
+
+            // Try to match exact or fallback
+            foreach ($locations['data'] ?? [] as $loc) {
+                if (stripos($loc['name'], $locationName) !== false) {
+                    return $loc['id'];
+                }
+            }
+
+            return $locations['data'][0]['id'] ?? null;
+        } catch (\Exception $e) {
+            \Log::warning("Location not found on PF: {$locationName}");
+            return null;
+        }
+    }
+
 
     /**
      * @param $id

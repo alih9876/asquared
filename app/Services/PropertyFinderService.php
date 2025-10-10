@@ -15,13 +15,19 @@ class PropertyFinderService
 
     public function __construct()
     {
-        $this->baseUrl = config('services.property_finder.base_url', 'https://atlas.propertyfinder.com');
-        $this->apiKey = config('services.property_finder.api_key');
-        $this->apiSecret = config('services.property_finder.api_secret');
+        // $this->baseUrl = config('services.property_finder.base_url', 'https://atlas.propertyfinder.com');
+        // $this->apiKey = config('services.property_finder.api_key');
+        // $this->apiSecret = config('services.property_finder.api_secret');
         
+        $this->baseUrl = env('PROPERTY_FINDER_BASE_URL', 'https://atlas.propertyfinder.com');
+        $this->apiKey = env('PROPERTY_FINDER_API_KEY');
+        $this->apiSecret = env('PROPERTY_FINDER_API_SECRET');
+       
+
         if (empty($this->apiKey) || empty($this->apiSecret)) {
             throw new Exception('Property Finder API credentials are not configured properly.');
         }
+        
     }
 
     /**
@@ -128,6 +134,214 @@ class PropertyFinderService
         return $response->json();
     }
 
+
+
+     /*                          LISTING MANAGEMENT                            */
+    /* ====================================================================== */
+    
+    /**
+     * Search listings with filters
+     * 
+     * @param array $filters
+     * @param int $page
+     * @param int $perPage
+     * @return array
+     */
+    public function searchListings(array $filters = [], $page = 1, $perPage = 50, $projectId =  null)
+    {
+        $queryParams = [
+            'page' => $page,
+            'perPage' => $perPage
+        ];
+        
+        // Process filters
+        foreach ($filters as $key => $value) {
+            if (is_array($value)) {
+                $queryParams["filter[{$key}]"] = implode(',', $value);
+            } else {
+                $queryParams["filter[{$key}]"] = $value;
+            }
+        }
+        
+        return $this->request('get', '/v1/listings?' . http_build_query($queryParams), $projectId);
+    }
+    
+    /**
+     * Create a new listing
+     * 
+     * @param array $listingData
+     * @return array
+     */
+    public function createListing(array $listingData, $projectId = null)
+    {
+        return $this->request('post', '/v1/listings', $listingData, $projectId);
+    }
+    
+    /**
+     * Get listing details
+     * 
+     * @param string $listingId
+     * @return array
+     */
+    public function getListing(string $listingId, $projectId = null)
+    {
+        return $this->request('get', "/v1/listings/{$listingId}",[], $projectId);
+    }
+    
+    /**
+     * Update an existing listing
+     * 
+     * @param string $listingId
+     * @param array $listingData
+     * @return array
+     */
+    public function updateListing(string $listingId, array $listingData, $projectId = null)
+    {
+        return $this->request('put', "/v1/listings/{$listingId}", $listingData, $projectId);
+    }
+    
+    /**
+     * Publish a listing
+     * 
+     * @param string $listingId
+     * @return array
+     */
+    public function publishListing(string $listingId, $projectId = null)
+    {
+        return $this->request('post', "/v1/listings/{$listingId}/publish",[],$projectId);
+    }
+    
+    /**
+     * Unpublish a listing
+     * 
+     * @param string $listingId
+     * @return array
+     */
+    public function unpublishListing(string $listingId, $projectId = null)
+    {
+        return $this->request('post', "/v1/listings/{$listingId}/unpublish",[],$projectId);
+    }
+    
+    /**
+     * Get publish prices for a listing
+     * 
+     * @param string $listingId
+     * @return array
+     */
+    public function getPublishPrices(string $listingId, $projectId = null)
+    {
+        return $this->request('get', "/v1/listings/{$listingId}/publish/prices",[],$projectId);
+    }
+    
+
+
+    /* ====================================================================== */
+    /*                          COMPLIANCE & VERIFICATION                     */
+    /* ====================================================================== */
+    
+    /**
+     * Retrieve permit details for DLD compliance
+     * 
+     * @param string $permitNumber
+     * @param string $permitType
+     * @param string $licenseNumber
+     * @param string $language
+     * @return array
+     */
+    public function getComplianceDetails(string $permitNumber, string $permitType, string $licenseNumber, string $language = 'en', $projectId = null)
+    {
+        $queryParams = http_build_query([
+            'permitNumber' => $permitNumber,
+            'permitType' => $permitType,
+            'licenseNumber' => $licenseNumber,
+            'Accept-Language' => $language
+        ]);
+        
+        return $this->request('get', "/v1/compliances/?{$queryParams}",[],$projectId);
+    }
+
+
+     /**
+     * Check if a listing is eligible for verification
+     * 
+     * @param string $listingId
+     * @return array
+     */
+    public function checkListingEligibility(string $listingId, $projectId = null)
+    {
+        return $this->request('post', '/v1/listing-eligibility-check', [
+            'listingId' => $listingId
+        ],$projectId);
+    }
+
+
+
+     /**
+     * Submit listing verification
+     * 
+     * @param string $listingId
+     * @param int $publicProfileId
+     * @param array $documents
+     * @return array
+     */
+    public function submitListingVerification(string $listingId, int $publicProfileId, array $documents = [], $projectId = null)
+    {
+        $data = [
+            'listingId' => $listingId,
+            'publicProfileId' => $publicProfileId,
+            'documents' => $documents
+        ];
+        
+        return $this->request('post', '/v1/listing-verification-submissions', $data, $projectId);
+    }
+
+
+
+    /**
+     * Resubmit a rejected listing verification
+     * 
+     * @param int $submissionId
+     * @return array
+     */
+    public function resubmitListingVerification(int $submissionId, $projectId = null)
+    {
+        return $this->request('put', "/v1/listing-verification-submissions/{$submissionId}/resubmit",[],$projectId);
+    }
+
+
+    /**
+     * Get listing verification submissions
+     * 
+     * @param array $filters
+     * @param int $page
+     * @param int $perPage
+     * @param array $include
+     * @return array
+     */
+    public function getVerificationSubmissions(array $filters = [], $page = 1, $perPage = 50, array $include = [], $projectId = null)
+    {
+        $queryParams = [
+            'page' => $page,
+            'perPage' => $perPage
+        ];
+        
+        // Process filters
+        foreach ($filters as $key => $value) {
+            if (is_array($value)) {
+                $queryParams["filter[{$key}]"] = implode(',', $value);
+            } else {
+                $queryParams["filter[{$key}]"] = $value;
+            }
+        }
+        
+        if (!empty($include)) {
+            $queryParams['include'] = implode(',', $include);
+        }
+        
+        return $this->request('get', '/v1/listing-verification-submissions?' . http_build_query($queryParams),[],$projectId);
+    }
+
+
     public function getPublicProfile($projectId = null)
     {
       
@@ -139,5 +353,21 @@ class PropertyFinderService
         
         return $this->request('get', '/v1/users?' . http_build_query($queryParams),[],$projectId);
     }
+
+
+
+    /**
+     * Search locations
+     * 
+     * @param string $searchTerm
+     * @param int $page
+     * @param int $perPage
+     * @return array
+     */
+    public function searchLocations(string $searchTerm, $page = 1, $perPage = 50, $projectId = null)
+    {
+        return $this->request('get', "/v1/locations?search={$searchTerm}&page={$page}&perPage={$perPage}",[],$projectId);
+    }
+
 
 }
