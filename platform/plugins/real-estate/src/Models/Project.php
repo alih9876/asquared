@@ -159,15 +159,58 @@ class Project extends BaseModel
      */
     public function getImagesAttribute($value)
     {
+        // try {
+        //     if ($value === '[null]' || $value === '[]' || $value === null) {
+        //         return [];
+        //     }
+
+        //     return json_decode($value) ?: [];
+        // } catch (Exception $exception) {
+        //     return [];
+        // }
+
+
         try {
-            if ($value === '[null]') {
+            if (empty($value) || $value === '[null]' || $value === '[]') {
                 return [];
             }
+            // Case 2: already an array
+            if (is_array($value)) {
+                return $value;
+            }
 
+           
+             // Case 3: string → clean slashes then decode
+            if (is_string($value)) {
+                $cleaned = $value;
+             
+                if (
+                    strlen($cleaned) > 2 &&
+                    str_starts_with($cleaned, '"') &&
+                    str_ends_with($cleaned, '"') &&
+                    (strpos($cleaned, '[', 1) !== false || strpos($cleaned, '{', 1) !== false)
+                ) 
+                {
+                    $cleaned = trim($cleaned, '"');
+                }
+                
+                // 🔹 Remove escape slashes
+                $cleaned = stripslashes($cleaned);
+                 
+                // Decode JSON
+                $decoded = json_decode($cleaned, true);
+                // If decoding still gives a string (double-encoded JSON), decode again
+                if (is_string($decoded)) {
+                    $decoded = json_decode($decoded, true);
+                }
+
+                return is_array($decoded) ? $decoded : [];
+            }
             return json_decode($value) ?: [];
         } catch (Exception $exception) {
             return [];
         }
+
     }
 
 

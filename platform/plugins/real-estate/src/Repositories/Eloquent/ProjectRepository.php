@@ -185,7 +185,9 @@ class ProjectRepository extends RepositoriesAbstract implements ProjectInterface
 
                 if ($filters['isArea'] !== 0) {
                     $this->model = $this->model->where('re_projects.area_from','>', 0);
-                    $this->model = $this->model->where('re_projects.content','<>', null);
+
+
+                    // $this->model = $this->model->where('re_projects.content','<>', null);
                 }
 
 
@@ -237,7 +239,8 @@ class ProjectRepository extends RepositoriesAbstract implements ProjectInterface
                     $this->model = $this->model->whereNested(function($query) use ($filters){
                         return $query->where('re_projects.status', 'selling');
                     });
-                }else{
+                }
+                else{
                     $this->model = $this->model->where(function($query) use ($filters){
                         return $query->where('re_projects.status', 'selling');
                     });

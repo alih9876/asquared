@@ -91,8 +91,8 @@ class ProjectController extends BaseController
         $request->merge(['banner_image' => json_encode($request->input('banner_image', null))]);
         $request->merge(['main_image' => json_encode($request->input('banner_image', null))]);
 
-        // $project = $this->projectRepository->create($request->input());
-        $project = Project::where('id',268)->first();
+        $project = $this->projectRepository->create($request->input());
+        // $project = Project::where('id',268)->first();
         $post_to_pf = $request->post_to_property_finder;
         if($post_to_pf){
               // Inject project_id context into PropertyFinderService
@@ -100,11 +100,12 @@ class ProjectController extends BaseController
             $publicProfile = $propertyFinder->getPublicProfile($project->id);
             $publicProfileId = $publicProfile['data'][0]['publicProfile']['id'] ?? null;
             if($publicProfileId){
-                  dd($publicProfileId);
+                 
                 // Get location ID for Dubai Marina
                 // $locations = $this->propertyFinder->searchLocations('Dubai Marina');
                 // $locationId = $locations['data'][0]['id'] ?? null;
                 // Map your project data to Property Finder listing format
+                     
                 $listingData = [
                     'publicProfileId' => $publicProfileId,
                     'type' => $project->property_type ?? 'Villa', // e.g., Apartment, Villa, Compound
@@ -146,10 +147,11 @@ class ProjectController extends BaseController
                         'developerName' => $project->developer_name
                     ]
                 ];
-            
+              
+                  
                 // Create listing on Property Finder
                 $createdListing = $propertyFinder->createListing($listingData);
-            
+                //   dd($createdListing);
                 // Optional: Publish immediately
                 // $published = $propertyFinder->publishListing($createdListing['id']);
             
@@ -217,20 +219,28 @@ class ProjectController extends BaseController
                $mapped[] = $amenityMap[$key];
            }
        }
-
+     
        return array_unique($mapped);
     }
 
 
     protected function formatImages($imagesJson): array
     {
-        $images = json_decode($imagesJson, true);
+        if(is_string($imagesJson)){
+            $images = json_decode($imagesJson, true);
+        }
+        else{
+            $images = $imagesJson;
+        }
+
         if (!is_array($images)) return [];
 
         $formatted = [];
         foreach ($images as $img) {
+          
             $url = $img['url'] ?? $img;
             if ($url) {
+                $url = get_image_url($url);
                 $formatted[] = [
                     'original' => ['url' => $url],
                     'thumbnail' => ['url' => $url]
@@ -238,6 +248,7 @@ class ProjectController extends BaseController
             }
         }
 
+      
         return $formatted;
     }
 

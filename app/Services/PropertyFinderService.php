@@ -99,8 +99,12 @@ class PropertyFinderService
                   'method' => $methodUpper,
               ]);
             }
-            
-
+             
+            // if($endpoint == '/v1/listings' && $method == 'post'){
+            //       dd($responseJson);
+            //        dd(json_decode($responseJson,true));
+            // }
+         
             if ($response->failed()) {
                 throw new Exception("Property Finder API request failed ({$response->status()}): {$responseJson}");
             }
@@ -122,16 +126,19 @@ class PropertyFinderService
                 ]);
             }
         }
-        $response = Http::withHeaders($headers)->$method($url, $data);
+
+
+
+        // $response = Http::withHeaders($headers)->$method($url, $data);
         
-        if ($response->failed()) {
-            $errorBody = $response->body();
-            $statusCode = $response->status();
+        // if ($response->failed()) {
+        //     $errorBody = $response->body();
+        //     $statusCode = $response->status();
             
-            throw new Exception("Property Finder API request failed ({$statusCode}): {$errorBody}");
-        }
+        //     throw new Exception("Property Finder API request failed ({$statusCode}): {$errorBody}");
+        // }
         
-        return $response->json();
+        // return $response->json();
     }
 
 
