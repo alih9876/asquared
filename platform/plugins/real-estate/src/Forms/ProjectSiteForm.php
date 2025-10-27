@@ -1059,8 +1059,9 @@ class ProjectSiteForm extends FormAbstract
 
                 function generateContent(field) {
                     const projectId = $("#project_id").val();
-                    if (!projectId) {
-                        alert("Please select a project first");
+                    const dubaiLocationId = $("#dubai_location_id").val(); // ensure this exists in your view if you want to use it
+                    if (!projectId && !dubaiLocationId) {
+                        alert("Please select a project or Community first");
                         return;
                     }
 
@@ -1070,14 +1071,21 @@ class ProjectSiteForm extends FormAbstract
                     button.html(\'<i class="fa fa-spinner fa-spin"></i> Generating...\');
                     button.prop("disabled", true);
 
+                    // Build payload: prefer project_id when present
+                    const data = {
+                        field: field,
+                        _token: $("meta[name=\'csrf-token\']").attr("content")
+                    };
+                    if (projectId) {
+                        data.project_id = projectId;
+                    } else {
+                        data.dubai_location_id = dubaiLocationId;
+                    }
                     $.ajax({
                         url: "'.$url.'",
                         type: "POST",
-                        data: {
-                            project_id: projectId,
-                            field: field,
-                            _token: $("meta[name=\'csrf-token\']").attr("content")
-                        },
+                        data: data,
+        
                         success: function(response) {
                             if (response.success && response.content) {
                                 if (field === "secondary_title") {
