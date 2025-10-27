@@ -45,8 +45,9 @@ class ProjectSiteForm extends FormAbstract
          
         
         ];
-         // 1) Fetch domains from Hostinger API
-        $bearerToken = 'kjz8F68v0JdtKzQQPVfxyT6VhX40XhmJGzKmSQCJ12b5dcf9';
+     
+        $bearerToken = env('HPANEL_API_KEY');
+      
         $ch = curl_init('https://developers.hostinger.com/api/domains/v1/portfolio');
         curl_setopt_array($ch, [
             CURLOPT_RETURNTRANSFER => true,
@@ -56,9 +57,9 @@ class ProjectSiteForm extends FormAbstract
             ],
             CURLOPT_TIMEOUT        => 10,
         ]);
-
+       
         $response = curl_exec($ch);
- 
+      
         if (curl_errno($ch)) {
             
             // handle error as needed; for now just set empty list
