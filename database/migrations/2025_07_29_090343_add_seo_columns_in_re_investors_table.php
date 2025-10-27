@@ -15,7 +15,7 @@ class AddSeoColumnsInReInvestorsTable extends Migration
     {
         Schema::table('re_investors', function (Blueprint $table) {
             $table->string('seo_title')->nullable();
-           $table->text('seo_description')->nullable();
+            $table->text('seo_description')->nullable();
         });
     }
 

@@ -360,9 +360,10 @@ class HomeController extends Controller
     
         
         // $getTopCommunities = DubaiLocations::where('is_featured',1)->orderBy('id','DESC')->limit(10)->get();
-        $getTopCommunities = DubaiLocations::whereNotNull('content')
-        ->whereNotNull('banner_image')
-        ->whereHas('slug', function ($query) {
+        $getTopCommunities = DubaiLocations::
+        // whereNotNull('content')
+        // ->whereNotNull('banner_image')
+        whereHas('slug', function ($query) {
             $query->where('reference_type', 'Botble\RealEstate\Models\DubaiLocations')
                   ->where('prefix', 'communities');
         })
@@ -972,9 +973,10 @@ class HomeController extends Controller
 
 
         // $getTopCommunities = DubaiLocations::where('is_featured',1)->orderBy('id','DESC')->limit(10)->get();
-        $getTopCommunities = DubaiLocations::whereNotNull('content')
-        ->whereNotNull('banner_image')
-        ->whereHas('slug', function ($query) {
+        $getTopCommunities = DubaiLocations::
+        // whereNotNull('content')
+        // ->whereNotNull('banner_image')
+        whereHas('slug', function ($query) {
             $query->where('reference_type', 'Botble\RealEstate\Models\DubaiLocations')
                   ->where('prefix', 'communities');
         })
@@ -2671,8 +2673,8 @@ class HomeController extends Controller
                     $community = \Botble\RealEstate\Models\DubaiLocations::where('id',$property->dubai_location_id)
                     ->whereNull('subcommunity')
                     ->whereNull('property')
-                    ->whereNotNull('content')
-                    ->whereNotNull('banner_image')
+                    // ->whereNotNull('content')
+                    // ->whereNotNull('banner_image')
                     ->whereHas('slug', function ($query) {
                             $query->where('reference_type', 'Botble\RealEstate\Models\DubaiLocations')
                                   ->where('prefix', 'communities');
@@ -2728,8 +2730,8 @@ class HomeController extends Controller
 
 
                $communityProj = DubaiLocations::where('id',$property->dubai_location_id)
-                ->whereNotNull('content')
-                ->whereNotNull('banner_image')
+                // ->whereNotNull('content')
+                // ->whereNotNull('banner_image')
                 ->whereHas('slug', function ($query) {
                     $query->where('reference_type', 'Botble\RealEstate\Models\DubaiLocations')
                           ->where('prefix', 'communities');
@@ -3331,8 +3333,8 @@ class HomeController extends Controller
                     $community = \Botble\RealEstate\Models\DubaiLocations::where('id',$property->dubai_location_id)
                     ->whereNull('subcommunity')
                     ->whereNull('property')
-                    ->whereNotNull('content')
-                    ->whereNotNull('banner_image')
+                    // ->whereNotNull('content')
+                    // ->whereNotNull('banner_image')
                     ->whereHas('slug', function ($query) {
                             $query->where('reference_type', 'Botble\RealEstate\Models\DubaiLocations')
                                   ->where('prefix', 'communities');
@@ -3388,8 +3390,8 @@ class HomeController extends Controller
 
 
                $communityProj = DubaiLocations::where('id',$property->dubai_location_id)
-                ->whereNotNull('content')
-                ->whereNotNull('banner_image')
+                // ->whereNotNull('content')
+                // ->whereNotNull('banner_image')
                 ->whereHas('slug', function ($query) {
                     $query->where('reference_type', 'Botble\RealEstate\Models\DubaiLocations')
                           ->where('prefix', 'communities');

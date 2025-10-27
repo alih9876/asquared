@@ -57,7 +57,7 @@ class DubaiLocationController extends BaseController
     public function index(DubaiLocationTable $dataTable)
     {
         // page_title()->setTitle(trans('plugins/real-estate::project.name'));
-        page_title()->setTitle(trans('Dubai Locations'));
+        page_title()->setTitle(trans('Communities'));
 
         return $dataTable->renderTable();
     }

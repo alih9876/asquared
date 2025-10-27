@@ -54,6 +54,10 @@ class ProjectSiteTable extends TableAbstract
     {
         $data = $this->table
             ->eloquent($this->query())
+            ->editColumn('site_type', function ($item) {
+                // 0 => Project, 1 => Community
+                return ((int)$item->site_type === 0) ? 'Project' : 'Community';
+            })
             ->editColumn('project_id', function ($item) {
                 if($item->project){
                     $itemProject = $item->project;
@@ -63,6 +67,31 @@ class ProjectSiteTable extends TableAbstract
                     $itemProjectName = null;
                 }
                 return $itemProjectName;
+            })
+            ->editColumn('project_id', function ($item) {
+             
+                // If site_type == 0 show project name, if site_type == 1 show dubai location community
+                if ((int)$item->site_type === 0) {
+                    if($item->project){
+                        $itemProject = $item->project;
+                        $itemProjectName = $itemProject->name;
+                    }
+                    else{
+                        $itemProjectName = null;
+                    }
+                    return $itemProjectName;
+                }
+               
+                // For community (site_type == 1) try multiple possible relation/property names
+                if($item->dubaiLocation){
+                  
+                    $itemDubaiLocation = $item->dubaiLocation;
+                    $community = $itemDubaiLocation->community;
+                }
+                else{
+                    $community = null;
+                }
+                return $community;
             })
             ->editColumn('template_id', function ($item) {
                 return anchor_link(route('project_site.edit', $item->id), $item->template->name);
@@ -75,12 +104,6 @@ class ProjectSiteTable extends TableAbstract
 
             ->editColumn('site_url', function ($item) {
                 return $item->site_url;
-            })
-            ->editColumn('launch_date', function ($item) {
-                return $item->launch_date;
-            })
-            ->editColumn('end_date', function ($item) {
-                return $item->end_date;
             });
          
 
@@ -103,11 +126,11 @@ class ProjectSiteTable extends TableAbstract
         $model = $this->repository->getModel();
         $query = $model->select([
             're_project_sites.id',
+            're_project_sites.site_type',
             're_project_sites.project_id',
             're_project_sites.template_id',
             're_project_sites.site_url',
-            're_project_sites.launch_date',
-            're_project_sites.end_date',
+             're_project_sites.dubai_location_id',
         ]);
 
         return $this->applyScopes(apply_filters(BASE_FILTER_TABLE_QUERY, $query, $model));
@@ -125,9 +148,14 @@ class ProjectSiteTable extends TableAbstract
                 'title' => trans('core/base::tables.id'),
                 'width' => '20px',
             ],
+            'site_type' => [
+                'name'  => 're_project_sites.site_type',
+                'title' => 'Site Type',
+                'width' => '80px',
+            ],
             'project_id'  => [
                 'name'  => 're_project_sites.project_id',
-                'title' => 'Project',
+                'title' => 'Title',
                 'width' => '60px',
             ],
             'template_id'  => [
@@ -138,16 +166,6 @@ class ProjectSiteTable extends TableAbstract
             'site_url'  => [
                 'name'  => 're_project_sites.site_url',
                 'title' => 'Site URL',
-                'width' => '60px',
-            ],
-            'launch_date'  => [
-                'name'  => 're_project_sites.launch_date',
-                'title' => 'Launch Date',
-                'width' => '60px',
-            ],
-           'end_date'  => [
-                'name'  => 're_project_sites.end_date',
-                'title' => 'End Date',
                 'width' => '60px',
             ],
         
@@ -187,11 +205,7 @@ class ProjectSiteTable extends TableAbstract
                 'type'     => 'text',
                 'validate' => 'required|max:120',
             ],
-            're_project_sites.launch_date'   => [
-                'title'    => trans('Launch Date'),
-                'type'     => 'text',
-                'validate' => 'required|max:120',
-            ],
+        
         ];
     }
 }

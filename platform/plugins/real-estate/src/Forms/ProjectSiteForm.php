@@ -58,7 +58,7 @@ class ProjectSiteForm extends FormAbstract
         ]);
 
         $response = curl_exec($ch);
-     
+ 
         if (curl_errno($ch)) {
             
             // handle error as needed; for now just set empty list
@@ -93,6 +93,16 @@ class ProjectSiteForm extends FormAbstract
 
 
 
+        $communities = \Botble\RealEstate\Models\DubaiLocations::whereNull('subcommunity')
+        ->whereNull('property')
+        ->whereHas('slug', function ($query) {
+                $query->where('reference_type', 'Botble\RealEstate\Models\DubaiLocations')
+                      ->where('prefix', 'communities');
+        })
+        ->distinct()
+        ->pluck('community', 'id')
+        ->toArray();
+
 
         $templates = \Botble\RealEstate\Models\Template::distinct()
         ->pluck('name', 'id')
@@ -117,6 +127,7 @@ class ProjectSiteForm extends FormAbstract
                 'label_attr' => ['class' => 'control-label'],
                 'attr'       => [
                     'class' => 'form-control select-search-full',
+                    'id'    => 'project_id',
                 ],
                  'wrapper'    => [
                 'class' => 'form-group col-md-6',
@@ -131,6 +142,7 @@ class ProjectSiteForm extends FormAbstract
                 'label_attr' => ['class' => 'control-label'],
                 'attr'       => [
                     'class' => 'form-control select-search-full',
+                    'id'    => 'template_id',
                 ],
                  'wrapper'    => [
                 'class' => 'form-group col-md-6',
@@ -144,6 +156,45 @@ class ProjectSiteForm extends FormAbstract
       
 
 
+
+
+
+         // NEW ROW: Site Type + Community dropdown
+        ->add('rowOpen1b', 'html', [
+            'html' => '<div class="row">',
+        ])
+        ->add('site_type', 'customSelect', [
+            'label'      => 'Site Type',
+            'label_attr' => ['class' => 'control-label'],
+            'wrapper'    => [
+                'class' => 'form-group col-md-6',
+            ],
+            'attr'       => [
+                'class' => 'form-control select-full',
+                'id'    => 'site_type',
+            ],
+            'choices'    => [
+                0 => 'Project',
+                1 => 'Community',
+            ],
+            'selected'   => old('site_type', $this->getModel()->site_type ?? 0),
+        ])
+        ->add('dubai_location_id', 'customSelect', [
+            'label'      => 'Community',
+            'label_attr' => ['class' => 'control-label'],
+            'attr'       => [
+                'class' => 'form-control select-search-full',
+                'id'    => 'dubai_location_id',
+            ],
+            'wrapper'    => [
+                'class' => 'form-group col-md-6',
+            ],
+            'choices'    => $communities,
+            'selected'   => old('dubai_location_id', $this->getModel()->dubai_location_id),
+        ])
+        ->add('rowClose1b', 'html', [
+            'html' => '</div>',
+        ])
 
 
 
@@ -1072,6 +1123,10 @@ class ProjectSiteForm extends FormAbstract
                         }
                     });
                 }
+
+
+           
+                
             });
         </script>
         ';

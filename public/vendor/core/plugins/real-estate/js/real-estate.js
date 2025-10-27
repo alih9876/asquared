@@ -9,6 +9,7 @@ $("#purpose").on('change', function(){
 	}
 });
 $(document).ready(function(){
+  
 	if($("#purpose").val() == 'buy' || $("#purpose").val() == 'commercial buy' || $("#purpose").val() == 'sale' ){
 		$("#rent_cycle").closest(".form-group").addClass("hidden");
 		$("#Cheques").closest(".form-group").addClass("hidden");
@@ -402,6 +403,47 @@ function updateLogoImage(imagePath) {
         $input.trigger('change');
     });
 	
+
+     // Cache your fields
+    const siteTypeSelect = $('select[name="site_type"]');
+    const projectDropdown = $('select[name="project_id"]').closest('.form-group');
+    const dubaiLocationDropdown = $('select[name="dubai_location_id"]').closest('.form-group');
+
+    // Function to toggle dropdowns
+    function toggleSiteTypeFields() {
+       
+        const selectedType = siteTypeSelect.val();
+
+        if (selectedType == '0') {
+            // Project type
+            projectDropdown.show();
+            dubaiLocationDropdown.hide();
+
+            // Clear value of hidden field
+            $('select[name="dubai_location_id"]').val('');
+        } else if (selectedType == '1') {
+            // Community type
+            dubaiLocationDropdown.show();
+            projectDropdown.hide();
+
+            // Clear value of hidden field
+            // $('select[name="project_id"]').val('');
+            fetchProjectData($('select[name="project_id"]').val(''));
+            // If you have an event function for community
+            // Example: trigger change or custom event
+            $('select[name="dubai_location_id"]').trigger('change');
+        }
+    }
+
+    // Run on load (for edit forms)
+    toggleSiteTypeFields();
+
+    // Run when user changes Site Type
+    siteTypeSelect.on('change', function() {
+    
+        toggleSiteTypeFields();
+    });
+
 });
 
 

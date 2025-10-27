@@ -22,8 +22,10 @@ class ProjectSite extends BaseModel
      */
     protected $fillable = [
         'project_id',
+        'dubai_location_id',
         'template_id',
         'site_url',
+        'site_type',
         'launch_date',
         'end_date',
         'heading',
@@ -84,6 +86,11 @@ class ProjectSite extends BaseModel
     }
 
 
+     public function dubaiLocation()
+    {
+        return $this->belongsTo(DubaiLocations::class);
+    }
+    
 
        public function project()
     {

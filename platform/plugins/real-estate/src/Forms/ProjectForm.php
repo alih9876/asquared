@@ -106,8 +106,8 @@ class ProjectForm extends FormAbstract
 
         $communities = \Botble\RealEstate\Models\DubaiLocations::whereNull('subcommunity')
         ->whereNull('property')
-        ->whereNotNull('content')
-        ->whereNotNull('banner_image')
+        // ->whereNotNull('content')
+        // ->whereNotNull('banner_image')
         ->whereHas('slug', function ($query) {
                 $query->where('reference_type', 'Botble\RealEstate\Models\DubaiLocations')
                       ->where('prefix', 'communities');

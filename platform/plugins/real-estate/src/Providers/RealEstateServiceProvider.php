@@ -229,7 +229,7 @@ class RealEstateServiceProvider extends ServiceProvider
                     'id'          => 'cms-plugins-project-sites',
                     'priority'    => 990,
                     'parent_id'   => 'cms-plugins-real-estate',
-                    'name'        => 'Project Sites',
+                    'name'        => 'Micro Sites',
                     'icon'        => null,
                     'url'         => route('project_site.index'),
                     'permissions' => ['project_site.index'],

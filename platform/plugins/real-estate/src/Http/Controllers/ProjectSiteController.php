@@ -32,6 +32,7 @@ use Symfony\Component\Process\Exception\ProcessFailedException;
 use Symfony\Component\Process\Process;
 use Illuminate\Http\JsonResponse;
 use Botble\RealEstate\Models\Project;
+use Botble\RealEstate\Models\DubaiLocations;
 use Botble\RealEstate\Models\ProjectSite;
 use Illuminate\Support\Facades\Http;
 use Botble\RealEstate\Models\Template;
@@ -70,7 +71,7 @@ class ProjectSiteController extends BaseController
     public function index(ProjectSiteTable $dataTable)
     {
         // page_title()->setTitle(trans('plugins/real-estate::project.name'));
-        page_title()->setTitle(trans('Project Sites'));
+        page_title()->setTitle(trans('Micro Sites'));
 
         return $dataTable->renderTable();
     }
@@ -650,18 +651,42 @@ class ProjectSiteController extends BaseController
 {
     return DB::transaction(function () use ($request, $response) {
         try {
-            $checkCase = ProjectSite::where('project_id', $request->input('project_id'))
-                ->where('template_id', $request->input('template_id'))
-                ->first();
+            $siteType = $request->input('site_type'); // 0 = Project, 1 = Community
+            $projectId = $siteType == 0 ? $request->input('project_id') : null;
+            $dubaiLocationId = $siteType == 1 ? $request->input('dubai_location_id') : null;
+
+             // Validate unique combination depending on type
+            $checkCaseQuery = ProjectSite::where('template_id', $request->input('template_id'));
+
+            if ($siteType == 0 && $projectId) {
+                $checkCaseQuery->where('project_id', $projectId);
+            } elseif ($siteType == 1 && $dubaiLocationId) {
+                $checkCaseQuery->where('dubai_location_id', $dubaiLocationId);
+            }
+
+            $checkCase = $checkCaseQuery->first();
+            // $checkCase = ProjectSite::where('project_id', $request->input('project_id'))
+            //     ->where('template_id', $request->input('template_id'))
+            //     ->first();
+
 
             if ($checkCase) {
+                $duplicateName = $siteType == 0 ? 'Project' : 'Community';
                 return $response
                     ->setError()
-                     ->withInput() // Add this line to flash input data
+                    ->withInput()
                     ->setPreviousUrl(route('project_site.create'))
                     ->setNextUrl(route('project_site.create'))
-                    ->setMessage(trans('Given Project Already Added For Current Template'));
+                    ->setMessage(trans("Given {$duplicateName} Already Added For Current Template"));
             }
+            // if ($checkCase) {
+            //     return $response
+            //         ->setError()
+            //          ->withInput() // Add this line to flash input data
+            //         ->setPreviousUrl(route('project_site.create'))
+            //         ->setNextUrl(route('project_site.create'))
+            //         ->setMessage(trans('Given Project Already Added For Current Template'));
+            // }
 
             // Handle logo type
             if ($request->input('logo_type') == 1) {
@@ -820,9 +845,12 @@ class ProjectSiteController extends BaseController
 
             // Create the project site record
             $site = ProjectSite::create([
-                'project_id' => $request->input('project_id'),
+                'site_type' => $siteType, // <-- add this line
+                'project_id' => $projectId,
+                'dubai_location_id' => $dubaiLocationId,
                 'template_id' => $request->input('template_id'),
                 'site_url' => $request->input('site_url'),
+                // 'site_url' => 'https://mail.hostinger.com/',
                 'launch_date' => $request->input('launch_date'),
                 'heading' => $request->input('heading'),
                 'sub_title' => $request->input('sub_title'),
@@ -873,19 +901,40 @@ class ProjectSiteController extends BaseController
                 'faqs' => json_encode($request->input('faqs', [])),
             ]);
 
+            // DB::commit();
+
             $template = Template::findOrFail($site->template_id);
             $templateRoot = base_path("public/{$template->directory}");
             $envFile = $templateRoot . '/.env';
 
-            $project = Project::findOrFail($site->project_id);
-            $slug = Slug::where('reference_id', $project->id)
-                ->where('reference_type', 'Botble\RealEstate\Models\Project')
-                ->where('prefix', 'projects')
-                ->value('key');
-
-            $slug = $slug ?? $project->id;
+              // For BASE_URL, pick slug depending on site type
+            if ($siteType == 0) {
+                $project = Project::findOrFail($site->project_id);
+                $slug = Slug::where('reference_id', $project->id)
+                    ->where('reference_type', 'Botble\RealEstate\Models\Project')
+                    ->where('prefix', 'projects')
+                    ->value('key');
+            } 
+            else {
+                $community = DubaiLocations::findOrFail($site->dubai_location_id);
+                $slug = Slug::where('reference_id', $community->id)
+                    ->where('reference_type', 'Botble\RealEstate\Models\DubaiLocations')
+                    ->where('prefix', 'communities')
+                    ->value('key');
+            }
+            $slug = $slug ?? ($siteType == 0 ? $project->id : $community->id);
             $baseUrl = config('app.url') . '/api/project_site/' . $site->template_id . '/' . $slug;
             $line = "BASE_URL={$baseUrl}";
+
+            // $project = Project::findOrFail($site->project_id);
+            // $slug = Slug::where('reference_id', $project->id)
+            //     ->where('reference_type', 'Botble\RealEstate\Models\Project')
+            //     ->where('prefix', 'projects')
+            //     ->value('key');
+
+            // $slug = $slug ?? $project->id;
+            // $baseUrl = config('app.url') . '/api/project_site/' . $site->template_id . '/' . $slug;
+            // $line = "BASE_URL={$baseUrl}";
 
             try {
                 if (!File::exists($envFile)) {
@@ -1073,6 +1122,7 @@ class ProjectSiteController extends BaseController
             }
 
 
+            DB::commit();
             // If everything succeeds, the transaction will automatically commit
             return $response
                 ->setPreviousUrl(route('project-site.index'))

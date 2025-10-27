@@ -26,6 +26,12 @@ class DubaiLocations extends BaseModel
 
 
 
+  public function projectSites(): HasMany
+    {
+        return $this->hasMany(ProjectSite::class, 'project_id');
+    }
+
+    
 
 
     public function developers()

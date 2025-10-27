@@ -57,7 +57,7 @@ class ProjectSiteRequest extends Request
     public function rules()
 {
     $rules = [
-        'project_id'              => 'required',
+        // 'project_id'              => 'required',
         'template_id'             => 'required',
         'site_url'                => 'required',
         'heading'                 => 'required',
@@ -67,6 +67,7 @@ class ProjectSiteRequest extends Request
         'phone_number'            => 'required',
         'whatsapp_number'         => 'required',
         'logo_type'               => 'required|in:1,2',
+        'site_type'               => 'required|in:0,1',
         'secondary_title'         => 'required',
         'tertiary_title'          => 'required',
         'amenities_title'         => 'required',
@@ -80,6 +81,12 @@ class ProjectSiteRequest extends Request
         $rules['logo_text'] = 'required|string|max:255';
     } elseif ($this->input('logo_type') == 2) {
         $rules['logo_image'] = 'required|file|mimes:jpg,jpeg,png|max:2048';
+    }
+
+    if ($this->input('site_type') == 0) {
+        $rules['project_id'] = 'required';
+    } elseif ($this->input('site_type') == 1) {
+        $rules['dubai_location_id'] = 'required';
     }
 
     return $rules;
