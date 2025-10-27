@@ -39,12 +39,17 @@ class MediaFileController extends Controller
      */
     public function postUpload(Request $request)
     {
+       
+           
         if (!config('core.media.media.chunk.enabled')) {
+               
             $result = RvMedia::handleUpload(Arr::first($request->file('file')), $request->input('folder_id', 0));
+             
 
             return $this->handleUploadResponse($result);
         }
 
+ 
         try {
             // Create the file receiver
             $receiver = new FileReceiver('file', $request, DropZoneUploadHandler::class);
