@@ -92,7 +92,7 @@ class ProjectSiteController extends BaseController
 
 
 
-    public function generateContent(Request $request)
+public function generateContent(Request $request)
 {
     $request->validate([
         'project_id' => 'required|exists:re_projects,id',
@@ -100,71 +100,106 @@ class ProjectSiteController extends BaseController
     ]);
 
     $project = Project::find($request->input('project_id'));
-      $aiEndpoint= 'https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent';
-        $aiApiKey = env('GEMINI_API_KEY');
-    
-    try {
-        $prompt = '';
-        if ($request->field === 'secondary_title') {
-            $prompt = "Generate a single title in one sentence for a real estate project website based on this project: {$project->name}. Keep it concise under 140 characters.";
-        } else if($request->field === 'secondary_description') {
-            $prompt = "Generate a detailed 1-2 paragraph description for a real estate project website based on this project: {$project->name}. Include key features and benefits.";
-        }
-        else if ($request->field === 'amenities_title') {
-            $prompt = "Generate a single amenities title in one sentence for a real estate project website based on this project: {$project->name}. Keep it concise under 140 characters.";
-        }
-        else if($request->field === 'amenities_description') {
-            $prompt = "Generate a detailed 1-2 amenities related paragraph description for a real estate project website based on this project: {$project->name}. Include key features and benefits.";
-        }
-        else if ($request->field === 'tertiary_title') {
-            $prompt = "Generate a single secondary title in one sentence for a real estate project website based on this project: {$project->name}. Keep it concise under 140 characters.";
-        }
-        else if($request->field === 'tertiary_description') {
-            $prompt = "Generate a detailed 1-2 paragraph secondary description for a real estate project website based on this project: {$project->name}. Include key features and benefits.";
-        }
 
-        $response = Http::withHeaders([
-            'Content-Type' => 'application/json',
-        ])->post("{$aiEndpoint}?key={$aiApiKey}", [
-            "contents" => [
-                "parts" => [
-                     ['text' => $prompt]
+    // Use your OpenAI key here (set in .env as OPENAI_API_KEY)
+    $openaiKey = env('OPENAI_API_KEY');
+    if (empty($openaiKey)) {
+        return response()->json([
+            'success' => false,
+            'message' => 'OpenAI API key not configured.'
+        ], 500);
+    }
+
+    // Build user prompt based on requested field
+    $userPrompt = '';
+    $projectContext = "Project name: {$project->name}";
+    // If you have more project fields you can append them for richer prompts:
+    if (!empty($project->dubaiLocation)) {
+        $projectContext .= " | Location: {$project->dubaiLocation->community}";
+    }
+    if (!empty($project->investor)) {
+        $projectContext .= " | Developer: {$project->investor->name}";
+    }
+    // Add any other fields you find useful here, e.g. $project->project_type, $project->features, etc.
+
+    switch ($request->field) {
+        case 'secondary_title':
+            $userPrompt = "Based on this real estate project, generate a single concise title (one sentence) suitable for a project's secondary header. Keep it under 140 characters. {$projectContext}";
+            break;
+        case 'secondary_description':
+            $userPrompt = "Based on this real estate project, generate a detailed 1-2 paragraph description for the project's website. Include key features and benefits that would appeal to buyers/renters. {$projectContext}";
+            break;
+        case 'amenities_title':
+            $userPrompt = "Based on this real estate project, generate a single concise amenities title (one sentence) for the amenities section. Keep it under 140 characters. {$projectContext}";
+            break;
+        case 'amenities_description':
+            $userPrompt = "Based on this real estate project, generate a 1-2 paragraph amenities description highlighting available amenities and benefits for residents. {$projectContext}";
+            break;
+        case 'tertiary_title':
+            $userPrompt = "Based on this real estate project, generate a single concise tertiary title (one sentence) suitable for a secondary heading. Keep it under 140 characters. {$projectContext}";
+            break;
+        case 'tertiary_description':
+            $userPrompt = "Based on this real estate project, generate a 1-2 paragraph secondary description for the project's website that includes features and benefits. {$projectContext}";
+            break;
+        default:
+            return response()->json([
+                'success' => false,
+                'message' => 'Invalid field'
+            ], 422);
+    }
+
+    try {
+        // Map Gemini generation settings -> ChatGPT params
+        $payload = [
+            'model' => 'gpt-3.5-turbo',
+            'messages' => [
+                [
+                    'role' => 'system',
+                    'content' => 'You are a creative copywriter who writes short, persuasive, and clear marketing copy for real estate websites.'
+                ],
+                [
+                    'role' => 'user',
+                    'content' => $userPrompt
                 ]
             ],
-            "generationConfig" => [
-                "temperature" => 0.7,
-                "topK" => 1,
-                "topP" => 0.95,
-                "maxOutputTokens" => 256,
-            ]
-        ]);
+            'temperature' => 0.7,
+            'top_p' => 0.95,
+            'max_tokens' => 256,
+        ];
 
-        $content = $response->json()['candidates'][0]['content']['parts'][0]['text'] ?? '';
-        // For title - clean up single line
-        if ($request->field === 'secondary_title') {
-            $content = trim(preg_replace('/\s+/', ' ', $content));
-            $content = str_replace('"', '', $content);
-        }
-        // For description - keep formatting
-        else if($request->field === 'secondary_description') {
-            $content = trim($content);
-        }
-        else if ($request->field === 'amenities_title') {
-            $content = trim(preg_replace('/\s+/', ' ', $content));
-            $content = str_replace('"', '', $content);
-        }
-        else if($request->field === 'amenities_description') {
-            $content = trim($content);
-        }
-        else if ($request->field === 'tertiary_title') {
-            $content = trim(preg_replace('/\s+/', ' ', $content));
-            $content = str_replace('"', '', $content);
-        }
-        else if($request->field === 'tertiary_description') {
-            $content = trim($content);
+        $response = Http::withHeaders([
+            'Authorization' => 'Bearer ' . $openaiKey,
+            'Content-Type' => 'application/json',
+        ])->post('https://api.openai.com/v1/chat/completions', $payload);
+
+        dd($response->json());
+        if ($response->failed()) {
+            // Provide the remote response body as message for easier debugging
+            $body = $response->body();
+            return response()->json([
+                'success' => false,
+                'message' => 'OpenAI API request failed',
+                'details' => $body
+            ], 500);
         }
 
-    
+        $json = $response->json();
+        $content = $json['choices'][0]['message']['content'] ?? '';
+
+        // Post-processing: clean up titles (single line, remove extra quotes), keep descriptions intact
+        if (in_array($request->field, ['secondary_title', 'amenities_title', 'tertiary_title'])) {
+            $content = trim(preg_replace('/\s+/', ' ', $content)); // single line
+            $content = str_replace('"', '', $content); // remove quotes
+            // enforce 140 char limit if present (optional)
+            if (mb_strlen($content) > 140) {
+                // try to trim gracefully
+                $content = mb_substr($content, 0, 137) . '...';
+            }
+        } else {
+            // descriptions: trim but preserve paragraphs
+            $content = trim($content);
+        }
+
         return response()->json([
             'success' => true,
             'content' => $content,
@@ -176,6 +211,95 @@ class ProjectSiteController extends BaseController
         ], 500);
     }
 }
+
+
+
+
+//     public function generateContent(Request $request)
+// {
+//     $request->validate([
+//         'project_id' => 'required|exists:re_projects,id',
+//         'field' => 'required|in:secondary_title,secondary_description,amenities_title,amenities_description,tertiary_title,tertiary_description'
+//     ]);
+
+//     $project = Project::find($request->input('project_id'));
+//       $aiEndpoint= 'https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent';
+//         $aiApiKey = env('GEMINI_API_KEY');
+    
+//     try {
+//         $prompt = '';
+//         if ($request->field === 'secondary_title') {
+//             $prompt = "Generate a single title in one sentence for a real estate project website based on this project: {$project->name}. Keep it concise under 140 characters.";
+//         } else if($request->field === 'secondary_description') {
+//             $prompt = "Generate a detailed 1-2 paragraph description for a real estate project website based on this project: {$project->name}. Include key features and benefits.";
+//         }
+//         else if ($request->field === 'amenities_title') {
+//             $prompt = "Generate a single amenities title in one sentence for a real estate project website based on this project: {$project->name}. Keep it concise under 140 characters.";
+//         }
+//         else if($request->field === 'amenities_description') {
+//             $prompt = "Generate a detailed 1-2 amenities related paragraph description for a real estate project website based on this project: {$project->name}. Include key features and benefits.";
+//         }
+//         else if ($request->field === 'tertiary_title') {
+//             $prompt = "Generate a single secondary title in one sentence for a real estate project website based on this project: {$project->name}. Keep it concise under 140 characters.";
+//         }
+//         else if($request->field === 'tertiary_description') {
+//             $prompt = "Generate a detailed 1-2 paragraph secondary description for a real estate project website based on this project: {$project->name}. Include key features and benefits.";
+//         }
+
+//         $response = Http::withHeaders([
+//             'Content-Type' => 'application/json',
+//         ])->post("{$aiEndpoint}?key={$aiApiKey}", [
+//             "contents" => [
+//                 "parts" => [
+//                      ['text' => $prompt]
+//                 ]
+//             ],
+//             "generationConfig" => [
+//                 "temperature" => 0.7,
+//                 "topK" => 1,
+//                 "topP" => 0.95,
+//                 "maxOutputTokens" => 256,
+//             ]
+//         ]);
+
+//         $content = $response->json()['candidates'][0]['content']['parts'][0]['text'] ?? '';
+//         // For title - clean up single line
+//         if ($request->field === 'secondary_title') {
+//             $content = trim(preg_replace('/\s+/', ' ', $content));
+//             $content = str_replace('"', '', $content);
+//         }
+//         // For description - keep formatting
+//         else if($request->field === 'secondary_description') {
+//             $content = trim($content);
+//         }
+//         else if ($request->field === 'amenities_title') {
+//             $content = trim(preg_replace('/\s+/', ' ', $content));
+//             $content = str_replace('"', '', $content);
+//         }
+//         else if($request->field === 'amenities_description') {
+//             $content = trim($content);
+//         }
+//         else if ($request->field === 'tertiary_title') {
+//             $content = trim(preg_replace('/\s+/', ' ', $content));
+//             $content = str_replace('"', '', $content);
+//         }
+//         else if($request->field === 'tertiary_description') {
+//             $content = trim($content);
+//         }
+
+    
+//         return response()->json([
+//             'success' => true,
+//             'content' => $content,
+//         ]);
+//     } catch (\Exception $e) {
+//         return response()->json([
+//             'success' => false,
+//             'message' => $e->getMessage()
+//         ], 500);
+//     }
+// }
+
 
 
 

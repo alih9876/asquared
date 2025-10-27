@@ -123,6 +123,23 @@ class ProjectSiteForm extends FormAbstract
         ->add('rowOpen1', 'html', [
                 'html' => '<div class="row">',
         ])
+        ->add('site_type', 'customSelect', [
+            'label'      => 'Site Type',
+            'label_attr' => ['class' => 'control-label required'],
+            'wrapper'    => [
+                'class' => 'form-group col-md-6',
+            ],
+            'attr'       => [
+                'class' => 'form-control select-full',
+                'id'    => 'site_type',
+            ],
+            'choices'    => [
+                0 => 'Project',
+                1 => 'Community',
+            ],
+            'selected'   => old('site_type', $this->getModel()->site_type ?? 0),
+        ])
+
         ->add('project_id', 'customSelect', [
                 'label'      => 'Project',
                 'label_attr' => ['class' => 'control-label'],
@@ -138,9 +155,23 @@ class ProjectSiteForm extends FormAbstract
         ])
 
 
+        ->add('dubai_location_id', 'customSelect', [
+            'label'      => 'Community',
+            'label_attr' => ['class' => 'control-label'],
+            'attr'       => [
+                'class' => 'form-control select-search-full',
+                'id'    => 'dubai_location_id',
+            ],
+            'wrapper'    => [
+                'class' => 'form-group col-md-6',
+            ],
+            'choices'    => $communities,
+            'selected'   => old('dubai_location_id', $this->getModel()->dubai_location_id),
+        ])
+
         ->add('template_id', 'customSelect', [
                 'label'      => 'Template',
-                'label_attr' => ['class' => 'control-label'],
+                'label_attr' => ['class' => 'control-label required'],
                 'attr'       => [
                     'class' => 'form-control select-search-full',
                     'id'    => 'template_id',
@@ -160,42 +191,15 @@ class ProjectSiteForm extends FormAbstract
 
 
 
-         // NEW ROW: Site Type + Community dropdown
-        ->add('rowOpen1b', 'html', [
-            'html' => '<div class="row">',
-        ])
-        ->add('site_type', 'customSelect', [
-            'label'      => 'Site Type',
-            'label_attr' => ['class' => 'control-label'],
-            'wrapper'    => [
-                'class' => 'form-group col-md-6',
-            ],
-            'attr'       => [
-                'class' => 'form-control select-full',
-                'id'    => 'site_type',
-            ],
-            'choices'    => [
-                0 => 'Project',
-                1 => 'Community',
-            ],
-            'selected'   => old('site_type', $this->getModel()->site_type ?? 0),
-        ])
-        ->add('dubai_location_id', 'customSelect', [
-            'label'      => 'Community',
-            'label_attr' => ['class' => 'control-label'],
-            'attr'       => [
-                'class' => 'form-control select-search-full',
-                'id'    => 'dubai_location_id',
-            ],
-            'wrapper'    => [
-                'class' => 'form-group col-md-6',
-            ],
-            'choices'    => $communities,
-            'selected'   => old('dubai_location_id', $this->getModel()->dubai_location_id),
-        ])
-        ->add('rowClose1b', 'html', [
-            'html' => '</div>',
-        ])
+        //  // NEW ROW: Site Type + Community dropdown
+        // ->add('rowOpen1b', 'html', [
+        //     'html' => '<div class="row">',
+        // ])
+     
+       
+        // ->add('rowClose1b', 'html', [
+        //     'html' => '</div>',
+        // ])
 
 
 
@@ -208,7 +212,7 @@ class ProjectSiteForm extends FormAbstract
         ])
         ->add('site_url', 'customSelect', [
                 'label'      => 'Site Url',
-                'label_attr' => ['class' => 'control-label'],
+                'label_attr' => ['class' => 'control-label required'],
                 'attr'       => [
                     'class' => 'form-control select-search-full',
                 ],
@@ -222,7 +226,7 @@ class ProjectSiteForm extends FormAbstract
 
         ->add('heading', 'text', [
                 'label'      => 'Heading',
-                'label_attr' => ['class' => 'control-label'],
+                'label_attr' => ['class' => 'control-label required'],
                 'attr'       => [
                     'placeholder'      => trans('Heading'),
                     'class'            => 'form-control ',
@@ -247,7 +251,7 @@ class ProjectSiteForm extends FormAbstract
         ])
         ->add('sub_title', 'text', [
                 'label'      => 'Sub Title',
-                'label_attr' => ['class' => 'control-label'],
+                'label_attr' => ['class' => 'control-label required'],
                 'attr'       => [
                     'placeholder'      => trans('Sub Title'),
                     'class'            => 'form-control ',
@@ -262,7 +266,7 @@ class ProjectSiteForm extends FormAbstract
 
         ->add('whatsapp_number', 'text', [
             'label'      => 'WhatsApp',
-            'label_attr' => ['class' => 'control-label'],
+            'label_attr' => ['class' => 'control-label required'],
             'attr'       => [
                 'placeholder'  => 'WhatsApp',
                 'data-counter' => 120,
@@ -291,7 +295,7 @@ class ProjectSiteForm extends FormAbstract
 
         ->add('email', 'text', [
              'label'      => trans('core/acl::users.email'),
-             'label_attr' => ['class' => 'control-label'],
+             'label_attr' => ['class' => 'control-label required'],
              'attr'       => [
                  'placeholder'  => trans('core/acl::users.email_placeholder'),
                  'data-counter' => 120,
@@ -305,7 +309,7 @@ class ProjectSiteForm extends FormAbstract
 
         ->add('phone_number', 'text', [
             'label'      => 'Phone',
-            'label_attr' => ['class' => 'control-label'],
+            'label_attr' => ['class' => 'control-label required'],
             'attr'       => [
                 'placeholder'  => 'Phone',
                 'data-counter' => 120,
@@ -333,7 +337,7 @@ class ProjectSiteForm extends FormAbstract
 
         ->add('logo_type', 'customSelect', [
             'label'      => trans('Logo Type'),
-            'label_attr' => ['class' => 'control-label'],
+            'label_attr' => ['class' => 'control-label required'],
             'wrapper'    => [
                 'class' => 'form-group col-md-6',
             ],
@@ -385,7 +389,7 @@ class ProjectSiteForm extends FormAbstract
 
         ->add('launch_date', 'date', [
             'label'      => trans('Launch Date'),
-            'label_attr' => ['class' => 'control-label'],
+            'label_attr' => ['class' => 'control-label required'],
             'attr'       => [
                 'placeholder'  => trans('Launch Date'),
                 'data-counter' => 120,
@@ -564,7 +568,7 @@ class ProjectSiteForm extends FormAbstract
 
            ->add('community_features_title', 'text', [
             'label'      => 'Community Features Title',
-            'label_attr' => ['class' => 'control-label'],
+            'label_attr' => ['class' => 'control-label required'],
             'attr'       => [
                 'placeholder'  => 'Community Features Title',
                 'data-counter' => 120,
@@ -822,7 +826,7 @@ class ProjectSiteForm extends FormAbstract
 
         ->add('footer_line', 'text', [
                 'label'      => trans('Footer Line'),
-                'label_attr' => ['class' => 'control-label'],
+                'label_attr' => ['class' => 'control-label required'],
                 'attr'       => [
                     'rows' => 4,
                 ],
@@ -864,7 +868,7 @@ class ProjectSiteForm extends FormAbstract
 
         ->add('properties_section_title', 'text', [
             'label'      => 'Properties Section Title',
-            'label_attr' => ['class' => 'control-label'],
+            'label_attr' => ['class' => 'control-label required'],
             'attr'       => [
                 'placeholder'  => 'Properties Section Title',
                 'data-counter' => 120,
