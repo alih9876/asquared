@@ -6,6 +6,7 @@ use Botble\Base\Events\BeforeEditContentEvent;
 use Botble\Base\Events\CreatedContentEvent;
 use Botble\Base\Events\DeletedContentEvent;
 use Botble\Base\Events\UpdatedContentEvent;
+use Illuminate\Support\Facades\DB;
 use Botble\Base\Forms\FormBuilder;
 use Botble\Base\Http\Controllers\BaseController;
 use Botble\Base\Http\Responses\BaseHttpResponse;
@@ -80,6 +81,7 @@ class ProjectController extends BaseController
      */
     public function store(ProjectRequest $request, BaseHttpResponse $response)
     {
+        DB::beginTransaction();
         $request->merge(['images' => json_encode($request->input('images', []))]);
         // $amenities = $request->input('amenities');
         // $request->merge(['amenities' => json_encode($amenities)]);
@@ -151,16 +153,29 @@ class ProjectController extends BaseController
                   
                 // Create listing on Property Finder
                 $createdListing = $propertyFinder->createListing($listingData);
-                //   dd($createdListing);
-                // Optional: Publish immediately
-                // $published = $propertyFinder->publishListing($createdListing['id']);
+              
             
-                return response()->json([
-                    'message' => 'Project successfully synced with Property Finder',
-                    'project_id' => $project->id,
-                    'pf_listing_id' => $createdListing['id'],
-                    'listing' => $createdListing
-                ], 201);
+
+                if(!empty($createdListing) && $createdListing != null){
+                      // Optional: Publish immediately
+                    $published = $propertyFinder->publishListing($createdListing['id']);
+                    DB::commit();
+                }
+                else{
+                    DB::rollBack();
+                    return $response
+                        ->setPreviousUrl(route('project.index'))
+                        ->setNextUrl(route('project.edit', $project->id))
+                        ->setMessage(trans('Listing Not Created in PF Check Logs'));
+                }
+            
+               
+                // return response()->json([
+                //     'message' => 'Project successfully synced with Property Finder',
+                //     'project_id' => $project->id,
+                //     'pf_listing_id' => $createdListing['id'],
+                //     'listing' => $createdListing
+                // ], 201);
 
             }
             // if (!$publicProfileId) {
@@ -183,6 +198,8 @@ class ProjectController extends BaseController
     
 
             $project->features()->sync($request->input('features', []));
+
+            DB::commit();
         }
 
         event(new CreatedContentEvent(PROJECT_MODULE_SCREEN_NAME, $request, $project));

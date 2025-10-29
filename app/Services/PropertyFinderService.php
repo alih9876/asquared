@@ -4,6 +4,7 @@ namespace App\Services;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Cache;
 use Botble\RealEstate\Models\PFApiLog;
+use Illuminate\Support\Facades\Log;
 use Exception;
 
 class PropertyFinderService
@@ -100,11 +101,15 @@ class PropertyFinderService
               ]);
             }
              
-            // if($endpoint == '/v1/listings' && $method == 'post'){
-            //       dd($responseJson);
-            //        dd(json_decode($responseJson,true));
-            // }
-         
+            if($endpoint == '/v1/listings' && $method == 'post'){
+                //   dd($responseJson);
+                //    dd(json_decode($responseJson,true));
+                 Log::error($responseJson);
+                   Log::error(json_decode($responseJson,true));
+            }
+            
+            
+          
             if ($response->failed()) {
                 throw new Exception("Property Finder API request failed ({$response->status()}): {$responseJson}");
             }
