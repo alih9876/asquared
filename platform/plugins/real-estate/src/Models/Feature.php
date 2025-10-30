@@ -27,6 +27,7 @@ class Feature extends BaseModel
         'p_type',
         'short_code',
         'icon',
+        'status'
     ];
 
     /**

@@ -54,7 +54,7 @@ class DeployProjectSite implements ShouldQueue
             $template = Template::findOrFail($site->template_id);
             $templateRoot = base_path("public/{$template->directory}");
             $envFile = $templateRoot . '/.env';
-
+          
             // For BASE_URL, pick slug depending on site type
             if ($site->site_type == 0 && $site->project_id) {
                 $project = Project::findOrFail($site->project_id);
@@ -73,6 +73,7 @@ class DeployProjectSite implements ShouldQueue
             $baseUrl = config('app.url') . '/api/project_site/' . $site->template_id . '/' . $slug;
             $line = "VITE_BASE_URL={$baseUrl}";
 
+          
             // Create or update .env
             if (!File::exists($envFile)) {
                 $content = <<<ENV
@@ -85,6 +86,7 @@ VITE_API_LIVE=https://acrm.asquared.ae/api/
 VITE_BASE_URL={$baseUrl}
 ENV;
                 $bytesWritten = File::put($envFile, $content);
+             
                 if ($bytesWritten === false) {
                     Log::error("Failed to create .env file at: {$envFile}");
                     throw new \Exception("Failed to create .env file at: {$envFile}");
@@ -174,6 +176,7 @@ ENV;
 
             Log::info("Deployment succeeded for ProjectSite #{$this->siteId} in domain #{$site->site_url}");
         } catch (\Throwable $e) {
+            dd($e);
             DB::rollBack();
             Log::error("DeployProjectSite failed for #{$this->siteId}: " . $e->getMessage());
 

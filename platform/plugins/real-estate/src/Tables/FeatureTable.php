@@ -2,12 +2,14 @@
 
 namespace Botble\RealEstate\Tables;
 
+use Botble\Base\Enums\BaseStatusEnum;
 use Botble\RealEstate\Models\Feature;
 use Botble\RealEstate\Repositories\Interfaces\FeatureInterface;
 use Botble\Table\Abstracts\TableAbstract;
 use Illuminate\Contracts\Routing\UrlGenerator;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\JsonResponse;
+use Html;
 use Throwable;
 use Yajra\DataTables\DataTables;
 
@@ -53,6 +55,20 @@ class FeatureTable extends TableAbstract
             ->editColumn('name', function ($item) {
                 return anchor_link(route('property_feature.edit', $item->id), $item->name);
             })
+        
+            ->editColumn('icon', function ($item) {
+                if (!empty($item->icon)) {
+                    if(is_string($item->icon)){
+                        return Html::image(get_object_image(json_decode($item->icon)), $item->icon, ['width' => 50]);
+                    }
+                    else{
+                        return Html::image(get_object_image($item->icon), $item->icon, ['width' => 50]);
+                    }
+                }
+
+                return '<span class="text-muted">—</span>';
+            })
+
             ->editColumn('checkbox', function ($item) {
                 return table_checkbox($item->id);
             });
@@ -77,7 +93,11 @@ class FeatureTable extends TableAbstract
         $query = $model->select([
             're_features.id',
             're_features.name',
+            're_features.icon', // include icon in select
         ]);
+         // Sort: show records with icon NOT NULL first, then those with icon NULL.
+        // The CASE returns 0 for NOT NULL (shown first) and 1 for NULL (shown last).
+        $query->orderByRaw('CASE WHEN re_features.icon IS NULL THEN 1 ELSE 0 END ASC');
 
         return $this->applyScopes(apply_filters(BASE_FILTER_TABLE_QUERY, $query, $model));
     }
@@ -94,11 +114,18 @@ class FeatureTable extends TableAbstract
                 'title' => trans('core/base::tables.id'),
                 'width' => '20px',
             ],
+            'icon' => [
+                'name'  => 're_features.icon',
+                'title' => 'Icon',
+                'width' => '60px',
+                'class' => 'text-center',
+            ],
             'name' => [
                 'name'  => 're_features.name',
                 'title' => trans('core/base::tables.name'),
                 'class' => 'text-left',
             ],
+      
         ];
     }
 
@@ -136,6 +163,7 @@ class FeatureTable extends TableAbstract
                 'type'     => 'text',
                 'validate' => 'required|max:120',
             ],
+        
         ];
     }
 }
