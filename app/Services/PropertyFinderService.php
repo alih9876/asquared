@@ -69,10 +69,11 @@ class PropertyFinderService
     /**
      * Make an authenticated API request
      */
-    protected function request($method, $endpoint, $data = [], $projectId = null)
+    protected function request($method, $endpoint, $data = [], $projectId = null, $name = null)
     {
          
         $token = $this->getAccessToken();
+        
         
         $headers = [
             'Authorization' => 'Bearer ' . $token,
@@ -88,7 +89,16 @@ class PropertyFinderService
         $methodUpper = strtoupper($method);
 
         try {
-            $response = Http::withHeaders($headers)->$method($url, $data);
+          
+            if($method == 'get'){
+                $response = Http::withHeaders($headers)->$method($url);
+            }
+            else{
+                if($name == 'publishListing'){
+                    $response = Http::withHeaders($headers)->$method($url);
+                }
+                $response = Http::withHeaders($headers)->$method($url, $data);
+            }
             $responseJson = $response->body();
             if($projectId){
               PFApiLog::create([
@@ -102,16 +112,29 @@ class PropertyFinderService
             }
              
             if($endpoint == '/v1/listings' && $method == 'post'){
-                //   dd($responseJson);
-                //    dd(json_decode($responseJson,true));
+              
+                
                  Log::error($responseJson);
                    Log::error(json_decode($responseJson,true));
             }
             
+
+         
+            if($endpoint == '/v1/locations?page=1&perPage=50&search=Mina Rashid' && $method == 'get'){
+                // dd($response->json());
+                    // dd($data);
+                    //    dd($url);
+                //    dd(json_decode($responseJson,true));
+                 Log::error($responseJson);
+                   Log::error(json_decode($responseJson,true));
+            }
+
             
           
             if ($response->failed()) {
-                throw new Exception("Property Finder API request failed ({$response->status()}): {$responseJson}");
+                // throw new Exception("Property Finder API request failed ({$response->status()}): {$responseJson}");
+                 Log::error("Property Finder API request failed ({$response->status()}): {$responseJson}");
+                return $response->json();
             }
             return $response->json();
 
@@ -186,7 +209,7 @@ class PropertyFinderService
      */
     public function createListing(array $listingData, $projectId = null)
     {
-        return $this->request('post', '/v1/listings', $listingData, $projectId);
+        return $this->request('post', '/v1/listings', $listingData, $projectId, 'createListing');
     }
     
     /**
@@ -220,7 +243,7 @@ class PropertyFinderService
      */
     public function publishListing(string $listingId, $projectId = null)
     {
-        return $this->request('post', "/v1/listings/{$listingId}/publish",[],$projectId);
+        return $this->request('post', "/v1/listings/{$listingId}/publish",[],$projectId, 'publishListing');
     }
     
     /**
@@ -231,7 +254,7 @@ class PropertyFinderService
      */
     public function unpublishListing(string $listingId, $projectId = null)
     {
-        return $this->request('post', "/v1/listings/{$listingId}/unpublish",[],$projectId);
+        return $this->request('post', "/v1/listings/{$listingId}/unpublish",[],$projectId, 'unpublishListing');
     }
     
     /**
@@ -283,7 +306,8 @@ class PropertyFinderService
     {
         return $this->request('post', '/v1/listing-eligibility-check', [
             'listingId' => $listingId
-        ],$projectId);
+        ],
+        $projectId);
     }
 
 
@@ -354,14 +378,24 @@ class PropertyFinderService
     }
 
 
-    public function getPublicProfile($projectId = null)
+    public function getPublicProfile($projectId = null, $searchTerm = null)
     {
       
-        $queryParams = [
-            'status' => 'active',
-            'roleId' => 3
-        ];
-        
+        if($searchTerm){
+            $queryParams = [
+                'search' => $searchTerm,
+                // 'status' => 'active',
+                // 'roleId' => 3
+            ];
+        }
+        else{
+            $queryParams = [
+                'status' => 'active',
+                'roleId' => 3
+            ];
+        }
+      
+     
         
         return $this->request('get', '/v1/users?' . http_build_query($queryParams),[],$projectId);
     }
@@ -378,7 +412,10 @@ class PropertyFinderService
      */
     public function searchLocations(string $searchTerm, $page = 1, $perPage = 50, $projectId = null)
     {
-        return $this->request('get', "/v1/locations?search={$searchTerm}&page={$page}&perPage={$perPage}",[],$projectId);
+        
+    
+        // return $this->request('get', "/v1/locations?search={$searchTerm}&page={$page}&perPage={$perPage}",[],$projectId);
+        return $this->request('get', "/v1/locations?page={$page}&perPage={$perPage}&search={$searchTerm}",[],$projectId);
     }
 
 

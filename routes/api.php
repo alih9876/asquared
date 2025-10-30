@@ -52,7 +52,7 @@ Route::group([
     Route::get('update_community_content', 'HomeController@updateCommunityContent');
 
     // Route::get('project_site/{project_slug}', 'HomeController@getProjectSiteDetail');
-    Route::get('project_site/{template_id}/{project_slug}', 'HomeController@getProjectSiteDetail');
+    Route::get('project_site/{template_id}/{project_slug}', 'HomeController@getProjectSiteDetail3');
     Route::get('get_templates', 'HomeController@getTemplates');
     Route::get('get_project_sites', 'HomeController@getProjectSites');
 

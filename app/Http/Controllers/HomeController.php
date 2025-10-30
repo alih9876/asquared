@@ -4178,7 +4178,7 @@ class HomeController extends Controller
         $imagesSliderArray = [
             get_image_url('page-images/service-ciz44grf-410x270.png'),
             get_image_url('page-images/service-ciz44grf-150x150.png'),
-           get_image_url('page-images/aboutimg-bociejj3.png'),
+            get_image_url('page-images/aboutimg-bociejj3.png'),
              get_image_url('page-images/community-duh-1hjy.png'),
             get_image_url('page-images/contactimg-bsx6zzvs.png'),
         ];
@@ -4266,7 +4266,7 @@ class HomeController extends Controller
 
         $result_array = [
             'project_id' => 196,
-            'template_id' => 2,
+            'template_id' => $template_id,
             'project_site_id' => null,
             'topBar' => $topBarArray,
             'header' => $headerArray,
@@ -4691,6 +4691,402 @@ class HomeController extends Controller
     
   
     }
+
+
+          public function getProjectSiteDetail3(BaseHttpResponse $response ,$template_id, $project_slug)
+    {
+        $checkTemplate = Template::where('id',$template_id)->first();
+        if($checkTemplate == null){
+             return $response
+            ->setError()
+            ->setCode(404)
+            ->setMessage('Invalid Tempate ID. Does not exists')
+            ->toApiResponse();
+        }
+
+        $slugRepository = app(SlugInterface::class);
+        $slug = $slugRepository->getFirstBy(['slugs.key' => $project_slug, 'prefix' => SlugHelper::getPrefix(Project::class)]);
+        if (!$slug) {
+            return $response
+            ->setError()
+            ->setCode(404)
+            ->setMessage('Invalid Project Slug. Does not exists')
+            ->toApiResponse();
+        }
+   
+
+        $project = Project::with(['features', 'property', 'currency', 'category'])
+        ->findOrFail($slug->reference_id);
+        if (!$project) {
+            return $response
+            ->setError()
+            ->setCode(404)
+            ->setMessage('Invalid Project Slug. Does not exists')
+            ->toApiResponse();
+        }
+
+
+        $checkProjectSite = ProjectSite::where('template_id',$template_id)->where('project_id',$project->id)->first();
+        if($checkProjectSite == null){
+            return $response
+            ->setError()
+            ->setCode(404)
+            ->setMessage('Given Project is not yet deployed on given template')
+            ->toApiResponse();
+        }
+        $result_array = array();
+        $topBarArray = array();
+        $headerArray = array();
+          $sectionOneArray = array();
+            $sectionTwoArray = array();
+              $sectionThreeArray = array();
+        $amenitiesArray = array();
+        $videoSection = null;
+        $imagesSliderArray = array();
+        $communityFeaturesArray = array();
+        $propertiesSectionArray = array();
+        $LocationSectionArray = array();
+        $faqsArray = array();
+        $footerArray = array();
+
+
+
+        $sectionOneDecode = json_decode($checkProjectSite->secondary_bullet_points,true);
+        $icons = data_get($sectionOneDecode, 'icon', []);
+        $titles   = data_get($sectionOneDecode, 'title', []);
+        $subtitles   = data_get($sectionOneDecode, 'subtitle', []);
+        $sectionOneBulletPoints = array_map(
+            function ($q, $a,$b) {
+                $iconPath = asset('secondary_bullet_icons/'.$q);
+                return [
+                    'icon' => $iconPath,
+                    'title'   => $a,
+                    'subtitle'   => $b,
+                ];
+            },
+            $icons,
+            $titles,
+            $subtitles
+        );
+     
+        $sectionOneArray = [
+            'title' => $checkProjectSite->secondary_title,
+            'description' => $checkProjectSite->secondary_description,
+            'image_one' => get_image_url($checkProjectSite->secondary_image_one),
+            'image_two' => get_image_url($checkProjectSite->secondary_image_two),
+            'image_three' => get_image_url($checkProjectSite->secondary_image_three),
+            'image_four' => get_image_url($checkProjectSite->secondary_image_four),
+            'bullet_points'=> $sectionOneBulletPoints,
+        ];
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+        $sectionTwoDecode = json_decode($checkProjectSite->tertiary_bullet_points,true);
+        $icons = data_get($sectionTwoDecode, 'icon', []);
+        $titles   = data_get($sectionTwoDecode, 'title', []);
+        $subtitles   = data_get($sectionTwoDecode, 'subtitle', []);
+        $sectionTwoBulletPoints = array_map(
+            function ($q, $a,$b) {
+                $iconPath = asset('tertiary_bullet_icons/'.$q);
+                return [
+                    'icon' => $iconPath,
+                    'title'   => $a,
+                    'subtitle'   => $b,
+                ];
+            },
+            $icons,
+            $titles,
+            $subtitles
+        );
+     
+        $sectionTwoArray = [
+            'title' => $checkProjectSite->tertiary_title,
+            'description' => $checkProjectSite->tertiary_description,
+            'banner_image' => get_image_url($checkProjectSite->tertiary_banner_image),
+            'bullet_points'=> $sectionTwoBulletPoints,
+        ];
+
+
+
+
+
+
+
+
+
+
+        $sectionThreeDecode = json_decode($checkProjectSite->quarternary_bullet_points,true);
+        $icons = data_get($sectionThreeDecode, 'icon', []);
+        $titles   = data_get($sectionThreeDecode, 'title', []);
+        $subtitles   = data_get($sectionThreeDecode, 'subtitle', []);
+        $sectionThreeBulletPoints = array_map(
+            function ($q, $a,$b) {
+                $iconPath = asset('quarternary_bullet_icons/'.$q);
+                return [
+                    'icon' => $iconPath,
+                    'title'   => $a,
+                    'subtitle'   => $b,
+                ];
+            },
+            $icons,
+            $titles,
+            $subtitles
+        );
+     
+        $sectionThreeArray = [
+            'title' => $checkProjectSite->quarternary_title,
+            'description' => $checkProjectSite->quarternary_description,
+            'banner_image' => get_image_url($checkProjectSite->quarternary_banner_image),
+            'bullet_points'=> $sectionThreeBulletPoints,
+        ];
+
+        $videoSection = $checkProjectSite->video;
+
+        if(!empty($checkProjectSite->images)){
+         
+            // Map relative paths to asset URLs
+            $imagesSliderArray = array_map(function ($relativePath) {
+                // return asset('storage/' . $relativePath);
+                return get_image_url($relativePath);
+            }, json_decode($checkProjectSite->images,true));
+        }
+
+
+       
+        if($checkProjectSite->logo_type == 1){
+            $logoType = __('Text');
+            $Logo = $checkProjectSite->logo_text;
+        }
+        else{
+            $logoType = __('Image');
+            $Logo = get_image_url($checkProjectSite->logo_image);
+        }
+        $headerBannerImage = get_image_url($checkProjectSite->header_banner_image);
+        $topBarArray = [
+            'logo_type' => $logoType,
+            'logo' => $Logo,
+            'whatsapp' => $checkProjectSite->whatsapp_number,
+            'email' => $checkProjectSite->email,
+            'phone' => $checkProjectSite->phone_number,
+        ];
+        $headerArray = [
+            'heading' => $checkProjectSite->heading,
+            'sub_heading' => $checkProjectSite->sub_title,
+            'banner_image' => $headerBannerImage,
+        ];
+
+        $featuresDecode = json_decode($checkProjectSite->community_features,true);
+        $icons = data_get($featuresDecode, 'icon', []);
+        $feature_ids   = data_get($featuresDecode, 'feature_id', []);
+        $subtitles   = data_get($featuresDecode, 'subtitle', []);
+        $featuresArray = array_map(
+            function ($q, $a,$b) {
+                $iconPath = asset('community_feature_icons/'.$q);
+                $getFeatureInfo = Feature::where('id',$a)->first();
+                if($getFeatureInfo){
+                    $featureName = $getFeatureInfo->name;
+                }
+                else{
+                     $featureName = null;
+                }
+                return [
+                    'icon' => $iconPath,
+                    'name'   => $featureName,
+                    'subtitle'   => $b,
+                ];
+            },
+            $icons,
+            $feature_ids,
+            $subtitles
+        );
+        $communityFeaturesArray = [
+            'title' => $checkProjectSite->community_features_title,
+            'description' => $checkProjectSite->community_features_description,
+            'image' => get_image_url($checkProjectSite->community_feature_banner_image),
+            'features'=>$featuresArray,
+        ];
+
+
+
+        $amenitiesDecode = json_decode($checkProjectSite->amenities,true);
+        $icons = data_get($amenitiesDecode, 'icon', []);
+        $amenities_ids   = data_get($amenitiesDecode, 'amenity_id', []);
+        $subtitles   = data_get($amenitiesDecode, 'subtitle', []);
+        $amenitiesArrayData = array_map(
+            function ($q, $a,$b) {
+                $iconPath = asset('amenities_icons/'.$q);
+                $getAmenityInfo = Feature::where('id',$a)->first();
+                if($getAmenityInfo){
+                    $amenityName = $getAmenityInfo->name;
+                }
+                else{
+                     $amenityName = null;
+                }
+                return [
+                    'icon' => $iconPath,
+                    'name'   => $amenityName,
+                    'subtitle'   => $b,
+                ];
+            },
+            $icons,
+            $amenities_ids,
+            $subtitles
+        );
+        $amenitiesArray = [
+            'title' => $checkProjectSite->amenities_title,
+            'description' => $checkProjectSite->amenities_description,
+            'amenities'=>$amenitiesArrayData,
+        ];
+
+
+        $faqsDecode = json_decode($checkProjectSite->faqs,true);
+        $questions = data_get($faqsDecode, 'question', []);
+        $answers   = data_get($faqsDecode, 'answer', []);
+        $faqsArray = array_map(
+            function ($q, $a) {
+                return [
+                    'question' => $q,
+                    'answer'   => $a,
+                ];
+            },
+            $questions,
+            $answers
+        );
+     
+    
+        $footerArray = [
+            'logo_type' => $logoType,
+            'logo' => $Logo,
+            'description' => $checkProjectSite->footer_description,
+            'facebook' => $checkProjectSite->facebook,
+            'twitter' => $checkProjectSite->twitter,
+            'instagram' => $checkProjectSite->instagram,
+            'linkedin' => $checkProjectSite->linkedin,
+            'address' => $checkProjectSite->address,
+            'footer_line' => $checkProjectSite->footer_line,
+        ];
+
+        $propertiesArray = array();
+        if(!$checkProjectSite->project->property->isEmpty()){
+            foreach ($checkProjectSite->project->property as $key => $prop) {
+                $checkSlug = Slug::where('reference_id',$prop->id)->where('reference_type','Botble\RealEstate\Models\Property')->first();
+                if($checkSlug){
+                    $slugDat = $checkSlug->key;
+                }
+                else
+                {
+                    continue;
+                }
+
+                // if($prop->default_image){
+                //      $propertyDefaultImage = asset('storage/' . $prop->default_image);
+                // }
+                // else{
+                //      $propertyDefaultImage = null;
+                // }
+
+
+                $brochureLink = null;
+                $propBrouchers = $prop->brochures;
+                if(!empty($propBrouchers)){
+                    // Map relative paths to asset URLs
+                    $propertyBrochures = array_map(function ($relativePath3) {
+                        return asset('storage/' . $relativePath3);
+                    }, $propBrouchers);
+                }
+                if(isset($propertyBrochures[0])){
+                    $brochureLink = $propertyBrochures[0];
+                }
+
+                $propertiesArray[] =[
+                    'id' => $prop->id,
+                    'slug' => $slugDat,
+                    'image' => get_image_url($prop->image),
+                    'name' => $prop->image,
+                    'bedrooms' => $prop->number_bedroom,
+                    'price' => $prop->price,
+                    'area' => $prop->square,
+                    'category' => $prop->category->name,
+                    'brochure' => $brochureLink,
+                ];
+            }
+        }
+        $propertiesSectionArray = [
+            'title' => $checkProjectSite->properties_section_title,
+            'description' => $checkProjectSite->properties_section_description,
+            'properties' => $propertiesArray,
+        ];
+      
+
+
+
+        $locationSectionDecode = json_decode($checkProjectSite->location_section_bullets,true);
+        $titles   = data_get($locationSectionDecode, 'title', []);
+        $subtitles   = data_get($locationSectionDecode, 'subtitle', []);
+        $locationSectionBulletPoints = array_map(
+            function ($a,$b) {
+                return [
+                    'title'   => $a,
+                    'subtitle'   => $b,
+                ];
+            },
+            $titles,
+            $subtitles
+        );
+
+
+        $LocationSectionArray = [
+            'title' => $checkProjectSite->location_section_title,
+            'description' => $checkProjectSite->location_section_description,
+            'bullet_points' => $locationSectionBulletPoints,
+        ];
+
+
+        $result_array = [
+            'project_id' => $checkProjectSite->project_id,
+            'template_id' => $checkProjectSite->template_id,
+            'project_site_id' => $checkProjectSite->id,
+            'topBar' => $topBarArray,
+            'header' => $headerArray,
+            'section_one' => $sectionOneArray,
+            'section_two' => $sectionTwoArray,
+            'section_three' => $sectionThreeArray,
+            'amenities' => $amenitiesArray,
+            'community_features' => $communityFeaturesArray,
+            'video' => $videoSection,
+            'images_slider' => $imagesSliderArray,
+            'properties' => $propertiesSectionArray,
+            'location_section' => $LocationSectionArray,
+            'faqs' => $faqsArray,
+            'footer' => $footerArray,
+        ];
+
+
+
+     
+
+        return $response
+          ->setData($result_array)
+          // ->setError()
+          // ->setMessage($ex->getMessage())
+            ->setMessage('Result Retrieved')
+          ->toApiResponse();
+    
+  
+    }
+
 
 
     public function postContact(ContactRequestApi $request, BaseHttpResponse $response)

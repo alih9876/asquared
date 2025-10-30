@@ -90,7 +90,11 @@ class Project extends BaseModel
         'xml_feed',
         'bayut_feed',
         'dubizzle_feed',
-        'generic_feed'
+        'generic_feed',
+        'listing_id',
+        'listing_state',
+        'listing_state_type',
+        'listing_state_reasons',
     ];
 
   

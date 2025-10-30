@@ -71,7 +71,7 @@ class DeployProjectSite implements ShouldQueue
             }
             $slug = $slug ?? ($site->site_type == 0 ? $site->project_id : $site->dubai_location_id);
             $baseUrl = config('app.url') . '/api/project_site/' . $site->template_id . '/' . $slug;
-            $line = "BASE_URL={$baseUrl}";
+            $line = "VITE_BASE_URL={$baseUrl}";
 
             // Create or update .env
             if (!File::exists($envFile)) {
@@ -82,20 +82,20 @@ VITE_API_BASE_URL=https://acrm.asquared.ae/api/project_site/
 # For Live APIs
 VITE_API_LIVE=https://acrm.asquared.ae/api/
 
-BASE_URL={$baseUrl}
+VITE_BASE_URL={$baseUrl}
 ENV;
                 $bytesWritten = File::put($envFile, $content);
                 if ($bytesWritten === false) {
                     Log::error("Failed to create .env file at: {$envFile}");
                     throw new \Exception("Failed to create .env file at: {$envFile}");
                 }
-                Log::info("Created new .env file with BASE_URL: {$line}");
+                Log::info("Created new .env file with VITE_BASE_URL: {$line}");
             } else {
                 $contents = File::get($envFile);
                 // Remove existing BASE_URL if present
-                $contents = preg_replace('/^BASE_URL=.*$/m', '', $contents);
+                $contents = preg_replace('/^VITE_BASE_URL=.*$/m', '', $contents);
                 // Ensure we have exactly two newlines before adding BASE_URL
-                $contents = trim($contents) . PHP_EOL . PHP_EOL . "BASE_URL={$baseUrl}" . PHP_EOL;
+                $contents = trim($contents) . PHP_EOL . PHP_EOL . "VITE_BASE_URL={$baseUrl}" . PHP_EOL;
 
                 // Ensure VITE_API_* variables are present
                 if (!Str::contains($contents, 'VITE_API_BASE_URL=')) {
@@ -115,13 +115,13 @@ ENV;
             // verify
             $updatedContents = File::get($envFile);
             if (!Str::contains($updatedContents, $line)) {
-                Log::error("Verification failed: BASE_URL not found in .env after update.");
-                throw new \Exception("Verification failed: BASE_URL not found in .env after update.");
+                Log::error("Verification failed: VITE_BASE_URL not found in .env after update.");
+                throw new \Exception("Verification failed: VITE_BASE_URL not found in .env after update.");
             }
             else{
-                Log::info("Verification success: BASE_URL found in .env after update.");
+                Log::info("Verification success: VITE_BASE_URL found in .env after update.");
                 Log::info("Updated Env Contents: {$updatedContents}");
-                Log::info("BASE_URL: {$line}");
+                Log::info("VITE_BASE_URL: {$line}");
             }
 
             // Run npm build

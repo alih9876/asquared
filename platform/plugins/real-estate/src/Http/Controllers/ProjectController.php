@@ -95,95 +95,6 @@ class ProjectController extends BaseController
 
         $project = $this->projectRepository->create($request->input());
         // $project = Project::where('id',268)->first();
-        $post_to_pf = $request->post_to_property_finder;
-        if($post_to_pf){
-              // Inject project_id context into PropertyFinderService
-            $propertyFinder = app(PropertyFinderService::class);
-            $publicProfile = $propertyFinder->getPublicProfile($project->id);
-            $publicProfileId = $publicProfile['data'][0]['publicProfile']['id'] ?? null;
-            if($publicProfileId){
-                 
-                // Get location ID for Dubai Marina
-                // $locations = $this->propertyFinder->searchLocations('Dubai Marina');
-                // $locationId = $locations['data'][0]['id'] ?? null;
-                // Map your project data to Property Finder listing format
-                     
-                $listingData = [
-                    'publicProfileId' => $publicProfileId,
-                    'type' => $project->property_type ?? 'Villa', // e.g., Apartment, Villa, Compound
-                    // 'category' => lcfirst($project->living_type) ?? 'residential',
-                    'category' => 'residential',
-                    'price' => [
-                        'type' => $project->purpose === 'Sale' ? 'sale' : 'yearly',
-                        'amounts' => [
-                            'sale' => $project->price ?? 0,
-                        ],
-                    ],
-                    'size' => (float)$project->area_size,
-                    'rooms' => (int)($project->bedrooms ?? 0),
-                    'bathrooms' => (int)($project->bathrooms ?? 1),
-                    'title' => [
-                        'en' => $project->name_en ?? $project->name,
-                        'ar' => $project->name_ar ?? ''
-                    ],
-                    'description' => [
-                        'en' => clean($project->description_en ?? $project->description),
-                        'ar' => clean($project->description_ar ?? '')
-                    ],
-                    'developer' => $project->developer_name ?? 'Unknown Developer',
-                    'locationId' => $this->getLocationId($propertyFinder, $project), // Implement below
-                    'compliance' => [
-                        'type' => 'rera',
-                        'issuingClientLicenseNumber' => env('RERA_LICENSE_NUMBER'), // From .env
-                        'userConfirmedDataIsCorrect' => true
-                    ],
-                    'amenities' => $this->formatAmenities($project->amenities ?? []),
-                    'media' => [
-                        'images' => $this->formatImages($project->images) // Parse and format
-                    ],
-                    'reference' => $project->reference_no ?? 'REF-' . $project->id,
-                    'uaeEmirate' => strtolower($project->emirate ?? 'dubai'),
-                    'project' => [
-                        'id' => $project->id,
-                        'name' => $project->name_en,
-                        'developerName' => $project->developer_name
-                    ]
-                ];
-              
-                  
-                // Create listing on Property Finder
-                $createdListing = $propertyFinder->createListing($listingData);
-              
-            
-
-                if(!empty($createdListing) && $createdListing != null){
-                      // Optional: Publish immediately
-                    $published = $propertyFinder->publishListing($createdListing['id']);
-                    DB::commit();
-                }
-                else{
-                    DB::rollBack();
-                    return $response
-                        ->setPreviousUrl(route('project.index'))
-                        ->setNextUrl(route('project.edit', $project->id))
-                        ->setMessage(trans('Listing Not Created in PF Check Logs'));
-                }
-            
-               
-                // return response()->json([
-                //     'message' => 'Project successfully synced with Property Finder',
-                //     'project_id' => $project->id,
-                //     'pf_listing_id' => $createdListing['id'],
-                //     'listing' => $createdListing
-                // ], 201);
-
-            }
-            // if (!$publicProfileId) {
-            //     return response()->json(['error' => 'No public profile found'], 400);
-            // }
-             
-        }
-     
         if ($project) {
             $pref = Project::WhereRaw("project_ref_number LIKE 'AS-S-%'")->max('project_ref_number');
             if(!empty($pref)){
@@ -192,23 +103,300 @@ class ProjectController extends BaseController
             else
                 $pref = 'AS-S-0001';
         if($project->status == 'selling' || $project->status == 'Selling'){
-        $project->project_ref_number = $pref;
-        $project->save();
+            $project->project_ref_number = $pref;
+            $project->save();
         }
-    
-
             $project->features()->sync($request->input('features', []));
-
-            DB::commit();
+            // DB::commit();
         }
 
-        event(new CreatedContentEvent(PROJECT_MODULE_SCREEN_NAME, $request, $project));
-        // UsersActivityLog::create([
-        //     'action'         => 'create_project',
-        //     'reference_name' => $project->name,
-        //     'reference_url'  => route('project.create'),
-        // ]);
+        $post_to_pf = $request->post_to_property_finder;
+        if($post_to_pf){
+              // Inject project_id context into PropertyFinderService
+            $propertyFinder = app(PropertyFinderService::class);
+            if($project->agent){
+                $agentName = $project->agent->name;
+                $reraPermit = $project->agent->rera_permit;
+            }
+            else{
+                $agentName = null;
+                $reraPermit = null;
+            }
+            
+            if($reraPermit == null){
+                DB::commit();
+                 event(new CreatedContentEvent(PROJECT_MODULE_SCREEN_NAME, $request, $project));
+                return $response
+                        ->setPreviousUrl(route('project.index'))
+                        ->setNextUrl(route('project.edit', $project->id))
+                        ->setMessage(trans('Project Created Successfully But Listing Not Created And Published on PF due to empty Agent Rera License Number'));
+            }
+          
+            if(empty($project->images) || $project->images == null){
+                DB::commit();
+                 event(new CreatedContentEvent(PROJECT_MODULE_SCREEN_NAME, $request, $project));
+                 return $response
+                        ->setPreviousUrl(route('project.index'))
+                        ->setNextUrl(route('project.edit', $project->id))
+                        ->setMessage(trans('Project Created Successfully But Listing Not Created And Published on PF due to empty Project Images'));
+            }
+           
+            if(empty($project->price_from) || $project->price_from == null){
+                DB::commit();
+                 event(new CreatedContentEvent(PROJECT_MODULE_SCREEN_NAME, $request, $project));
+                 return $response
+                        ->setPreviousUrl(route('project.index'))
+                        ->setNextUrl(route('project.edit', $project->id))
+                        ->setMessage(trans('Project Created Successfully But Listing Not Created And Published on PF due to empty Project Price'));
+            }
+             
+            $LOCATIONID=$this->getLocationId($propertyFinder, $project);
+           
+            if($LOCATIONID == null || empty($LOCATIONID)){
+                DB::commit();
+                 event(new CreatedContentEvent(PROJECT_MODULE_SCREEN_NAME, $request, $project));
+                return $response
+                        ->setPreviousUrl(route('project.index'))
+                        ->setNextUrl(route('project.edit', $project->id))
+                        ->setMessage(trans('Project Created Successfully But Listing Not Created And Published on PF due to Invalid Location ID Fetched From PF API'));
+            }
+          
+            if(empty($project->number_bathroom) || $project->number_bathroom == null){
+                DB::commit();
+                 event(new CreatedContentEvent(PROJECT_MODULE_SCREEN_NAME, $request, $project));
+                return $response
+                        ->setPreviousUrl(route('project.index'))
+                        ->setNextUrl(route('project.edit', $project->id))
+                        ->setMessage(trans('Project Created Successfully But Listing Not Created And Published on PF due to empty Project Bathrooms'));
+            }
+               
+            if(empty($project->name) || $project->name == null){
+                DB::commit();
+                 event(new CreatedContentEvent(PROJECT_MODULE_SCREEN_NAME, $request, $project));
+                return $response
+                        ->setPreviousUrl(route('project.index'))
+                        ->setNextUrl(route('project.edit', $project->id))
+                        ->setMessage(trans('Project Created Successfully But Listing Not Created And Published on PF due to empty Project Title/Name'));
+            }
+            if(empty($project->content) || $project->content == null){
+                DB::commit();
+                 event(new CreatedContentEvent(PROJECT_MODULE_SCREEN_NAME, $request, $project));
+                return $response
+                        ->setPreviousUrl(route('project.index'))
+                        ->setNextUrl(route('project.edit', $project->id))
+                        ->setMessage(trans('Project Created Successfully But Listing Not Created And Published on PF due to empty Project Content'));
+            }
+            if(empty($project->area_from) || $project->area_from == null){
+                DB::commit();
+                 event(new CreatedContentEvent(PROJECT_MODULE_SCREEN_NAME, $request, $project));
+                return $response
+                        ->setPreviousUrl(route('project.index'))
+                        ->setNextUrl(route('project.edit', $project->id))
+                        ->setMessage(trans('Project Created Successfully But Listing Not Created And Published on PF due to empty Project Area/Size'));
+            }
+            if($project->investor){
+                $investorName = $project->investor->name;
+            }
+            else{
+                $investorName = null;
+            }
+            $publicProfile = $propertyFinder->getPublicProfile($project->id,$agentName);
+            $publicProfileId = $publicProfile['data'][0]['publicProfile']['id'] ?? null;
+            if($publicProfileId == null){
+                $publicProfileId = 310507;
+            }
+            if($publicProfileId){
+               
+                $listingData = [
+                    // 'publicProfileId' => $publicProfileId,
+                    'assignedTo' => [
+                        'id' => $publicProfileId,
+                    ],
+                    'createdBy' => [
+                        'id' => $publicProfileId,
+                    ],
+                    'compliance' => [
+                        'type' => 'rera',
+                        'listingAdvertisementNumber' => $reraPermit,  //RERA Permit Number
+                        'issuingClientLicenseNumber' => 'string', // Real Estate Company License Number	
+                        'userConfirmedDataIsCorrect' => true
+                    ],
+                  
+                    'type' => 'villa', // Enum: "compound" "whole-building" "factory" "land" "rest-house" "apartment" "shop" "warehouse" "chalet" "office-space" "full-floor" "villa" "farm" "show-room" "bulk-sale-unit" "restaurant" "roof" "half-floor" "twin-house" "cabin" "bulk-rent-unit" "ivilla" "co-working-space" "hotel-apartment" "retail" "duplex" "townhouse" "staff-accommodation" "medical-facility" "palace" "penthouse" "clinic" "cafeteria" "bungalow" "labor-camp" "business-center"
+                   
+                    'category' => 'residential',            //Enum: "residential" "commercial"
+                    'furnishingType' => 'unfurnished',      //Enum: "unfurnished" "semi-furnished" "furnished"
+                    "media" => [
+                        "images"=> [
+                          [
+                            "original" => [
+                                "url"=> "https://example.com/uploads/villa1.jpg"
+                            ],
+                            "thumbnail" => [
+                                "url"=> "https://example.com/uploads/villa1.jpg"
+                            ],
+                          ],
+                          [
+                            "original" => [
+                                "url"=> "https://example.com/uploads/villa2.jpg"
+                            ],
+                            "thumbnail" => [
+                                "url"=> "https://example.com/uploads/villa2.jpg"
+                            ],
+                          ]
+                        ]
+                    ],
+                    'price' => [
+                        // 'type' => $project->purpose === 'Sale' ? 'sale' : 'yearly',
+                        'type' => 'sale',
+                        'amounts' => [
+                            'sale' => (int)$project->price_from ?? 0,
+                        ],
+                    ],
+                    'downPayment' => 0,  //When price.type = sale
+                    'location' =>[
+                        'id' => $LOCATIONID,
+                    ],
+                    'uaeEmirate' => strtolower($project->emirate ?? 'dubai'),
+                    'reference' => $project->project_ref_number.time() ?? 'REF-' . $project->id . time(),
+                    'bathrooms' => (string)($project->number_bathroom ?? "1"), //Required if type is not land or farm
+                    'title' => [
+                        'en' => $project->name ?? $project->name,
+                        'ar' => ''
+                    ],
+                    'description' => [
+                        'en' => clean($project->content ?? $project->content),
+                        'ar' => ''
+                    ],
+                    'size' => (float)$project->area_from,
+                    // 'hasParkingSpace' => true,  //When type = co-working-space
 
+                    // 'rooms' => (int)($project->bedrooms ?? 0),
+                    // 'developer' => $investorName ?? 'Unknown Developer',
+                    // 'amenities' => $this->formatAmenities($project->amenities ?? []),
+                    // 'project' => [
+                    //     'id' => $project->id,
+                    //     'name' => $project->name,
+                    //     'developerName' => $investorName,
+                    // ]
+                ];
+              
+                //    dd($listingData);
+                // Create listing on Property Finder
+                $createdListing = $propertyFinder->createListing($listingData);
+                    //  dd($createdListing);
+            
+
+                if(!empty($createdListing) && $createdListing != null){
+               
+                      // Optional: Publish immediately
+                    if($createdListing['title'] == 'Bad Request' && $createdListing['type'] == 'SCHEMA_VALIDATION'){
+                        DB::commit();
+                         event(new CreatedContentEvent(PROJECT_MODULE_SCREEN_NAME, $request, $project));
+                        return $response
+                        ->setPreviousUrl(route('project.index'))
+                        ->setNextUrl(route('project.edit', $project->id))
+                        ->setMessage(trans('Project Created Successfully But Listing Not Created in Draft Mode in PF due to SCHEMA_VALIDATION. Check Logs'));
+                        // DB::commit();
+                    }
+                    else if($createdListing['title'] == 'Unprocessable Entity' && $createdListing['type'] == 'BUSINESS_VALIDATION'){
+                        DB::commit();
+                         event(new CreatedContentEvent(PROJECT_MODULE_SCREEN_NAME, $request, $project));
+                        return $response
+                        ->setPreviousUrl(route('project.index'))
+                        ->setNextUrl(route('project.edit', $project->id))
+                        ->setMessage(trans('Project Created Successfully But Listing Not Created in Draft Mode in PF due to BUSINESS_VALIDATION. Check Logs'));
+                        // DB::commit();
+                    }
+                    else{
+                    
+                        if ($project) {
+                            $project->listing_id = $createdListing['id'];
+                            $project->listing_state = $createdListing['state']['stage'];
+                            $project->listing_state_type = $createdListing['state']['type'];
+                            if(isset($createdListing['state']['reasons']['en'])){
+                                 $project->listing_state_reasons = $createdListing['state']['reasons']['en'];
+                            }
+                            $project->save();
+                        }
+                         
+                        $published = $propertyFinder->publishListing($createdListing['id']);
+                        if($published['title'] == 'Bad Request' && $published['type'] == 'SCHEMA_VALIDATION'){
+                            //   dd("111");
+                            DB::commit();
+                             event(new CreatedContentEvent(PROJECT_MODULE_SCREEN_NAME, $request, $project));
+                            return $response
+                            ->setPreviousUrl(route('project.index'))
+                            ->setNextUrl(route('project.edit', $project->id))
+                            ->setMessage(trans('Project Created Successfully + Listing Also Created in Draft Mode in PF But Not Published in PF due to SCHEMA_VALIDATION. Check Logs'));
+                         
+                        }
+                        else if($published['title'] == 'Unprocessable Entity' && $published['type'] == 'BUSINESS_VALIDATION'){
+                            //   dd("222");
+                            DB::commit();
+                             event(new CreatedContentEvent(PROJECT_MODULE_SCREEN_NAME, $request, $project));
+                            return $response
+                            ->setPreviousUrl(route('project.index'))
+                            ->setNextUrl(route('project.edit', $project->id))
+                            ->setMessage(trans('Project Created Successfully + Listing Also Created in Draft Mode in PF But Not Published in PF due to BUSINESS_VALIDATION. Check Logs'));
+                            
+                        }
+                        else if($published['title'] == 'Conflict' && $published['type'] == 'CONFLICT'){
+                        
+                            
+                            DB::commit();
+                             event(new CreatedContentEvent(PROJECT_MODULE_SCREEN_NAME, $request, $project));
+                            return $response
+                            ->setPreviousUrl(route('project.index'))
+                            ->setNextUrl(route('project.edit', $project->id))
+                            ->setMessage(trans('Project Created Successfully + Listing Also Created in Draft Mode in PF But Not Published in PF due to CONFLICT. '.$published['detail']));
+                          
+                        }
+                        else{
+                            // print_r("Done");
+                            // dd($published);
+                            if ($project) {
+                                $project->listing_id = $published['id'];
+                                $project->listing_state = $published['state']['stage'];
+                                $project->listing_state_type = $published['state']['type'];
+                                if(isset($published['state']['reasons']['en'])){
+                                     $project->listing_state_reasons = $published['state']['reasons']['en'];
+                                }
+                                $project->save();
+                            }
+                            DB::commit();
+                            event(new CreatedContentEvent(PROJECT_MODULE_SCREEN_NAME, $request, $project));
+                            return $response
+                            ->setPreviousUrl(route('project.index'))
+                            ->setNextUrl(route('project.edit', $project->id))
+                            ->setMessage(trans('Project Created Successfully + Listing Also Created in Draft Mode in PF + Published in PF Successfully.'));
+                           
+                        }
+
+                     
+                        DB::commit();
+                    }
+                    
+                }
+                else{
+                    DB::rollBack();
+                    return $response
+                        ->setPreviousUrl(route('project.index'))
+                        ->setNextUrl(route('project.edit', $project->id))
+                        ->setMessage(trans('Project Created Successfully But Listing Not Created in Draft Mode in PF. Check Logs'));
+                }
+            
+               
+             
+            }
+          
+             
+        }
+     
+       
+
+       
+   
         return $response
             ->setPreviousUrl(route('project.index'))
             ->setNextUrl(route('project.edit', $project->id))
@@ -272,10 +460,11 @@ class ProjectController extends BaseController
     protected function getLocationId($propertyFinder, $project): ?int
     {
         $locationName = $project->location ?? 'Dubai';
-
+     
         try {
+         
             $locations = $propertyFinder->searchLocations($locationName);
-
+             
             // Try to match exact or fallback
             foreach ($locations['data'] ?? [] as $loc) {
                 if (stripos($loc['name'], $locationName) !== false) {
@@ -283,6 +472,7 @@ class ProjectController extends BaseController
                 }
             }
 
+           
             return $locations['data'][0]['id'] ?? null;
         } catch (\Exception $e) {
             \Log::warning("Location not found on PF: {$locationName}");
