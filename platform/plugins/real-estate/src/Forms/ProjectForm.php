@@ -124,16 +124,26 @@ class ProjectForm extends FormAbstract
 
         $features = $this->featureRepository->allBy([], [], ['re_features.id', 're_features.name']);
 
-        $this
+        if ($this->getModel()) {
+            $getProject = Project::where('id', $this->getModel()->id)->first();
+            if($getProject->listing_id == null){
+                $canPostPF = 1;
+            }
+            else if($getProject->listing_id != null && $getProject->listing_state == 'draft' && $getProject->listing_state_type == 'draft'){
+                $canPostPF = 1;
+            }
+            else{
+                $canPostPF = 0;
+            }
+        }
+        else{
+            $canPostPF = 1;
+        }
+        $form =$this
         ->setupModel(new Project)
         ->setValidatorClass(ProjectRequest::class)
         ->withCustomFields()
         ->addCustomField('location', LocationField::class)
-        ->add('post_to_property_finder', 'onOff', [
-            'label'         => 'Post to Property Finder',
-            'label_attr'    => ['class' => 'control-label'],
-            'default_value' => false,
-        ])
         ->add('name', 'text', [
             'label'      => trans('plugins/real-estate::project.form.name'),
             'label_attr' => ['class' => 'control-label required'],
@@ -141,8 +151,18 @@ class ProjectForm extends FormAbstract
                 'placeholder'  => trans('plugins/real-estate::project.form.name'),
                 'data-counter' => 120,
             ],
-        ])
-        ->add('is_featured', 'onOff', [
+        ]);
+      
+        if ($canPostPF) {
+            $form->add('post_to_property_finder', 'onOff', [
+            'label'         => 'Post to Property Finder',
+            'label_attr'    => ['class' => 'control-label'],
+            'default_value' => false,
+            ]);
+        }
+      
+     
+        $form->add('is_featured', 'onOff', [
             'label'         => trans('core/base::forms.is_featured'),
             'label_attr'    => ['class' => 'control-label'],
             'default_value' => false,
