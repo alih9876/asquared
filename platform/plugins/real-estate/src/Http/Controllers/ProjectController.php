@@ -12,6 +12,7 @@ use Botble\Base\Http\Controllers\BaseController;
 use Botble\Base\Http\Responses\BaseHttpResponse;
 use App\Services\PropertyFinderService;
 use Botble\RealEstate\Forms\ProjectForm;
+use Botble\RealEstate\Models\PFListing;
 use Botble\RealEstate\Http\Requests\ProjectRequest;
 use Botble\RealEstate\Repositories\Interfaces\FeatureInterface;
 use Botble\RealEstate\Repositories\Interfaces\ProjectInterface;
@@ -127,6 +128,7 @@ class ProjectController extends BaseController
                 DB::commit();
                  event(new CreatedContentEvent(PROJECT_MODULE_SCREEN_NAME, $request, $project));
                 return $response
+                 ->setError()
                         ->setPreviousUrl(route('project.index'))
                         ->setNextUrl(route('project.edit', $project->id))
                         ->setMessage(trans('Project Created Successfully But Listing Not Created And Published on PF due to empty Agent Rera License Number'));
@@ -136,6 +138,7 @@ class ProjectController extends BaseController
                 DB::commit();
                  event(new CreatedContentEvent(PROJECT_MODULE_SCREEN_NAME, $request, $project));
                  return $response
+                  ->setError()
                         ->setPreviousUrl(route('project.index'))
                         ->setNextUrl(route('project.edit', $project->id))
                         ->setMessage(trans('Project Created Successfully But Listing Not Created And Published on PF due to empty Project Images'));
@@ -145,6 +148,7 @@ class ProjectController extends BaseController
                 DB::commit();
                  event(new CreatedContentEvent(PROJECT_MODULE_SCREEN_NAME, $request, $project));
                  return $response
+                  ->setError()
                         ->setPreviousUrl(route('project.index'))
                         ->setNextUrl(route('project.edit', $project->id))
                         ->setMessage(trans('Project Created Successfully But Listing Not Created And Published on PF due to empty Project Price'));
@@ -156,6 +160,7 @@ class ProjectController extends BaseController
                 DB::commit();
                  event(new CreatedContentEvent(PROJECT_MODULE_SCREEN_NAME, $request, $project));
                 return $response
+                 ->setError()
                         ->setPreviousUrl(route('project.index'))
                         ->setNextUrl(route('project.edit', $project->id))
                         ->setMessage(trans('Project Created Successfully But Listing Not Created And Published on PF due to Invalid Location ID Fetched From PF API'));
@@ -165,6 +170,7 @@ class ProjectController extends BaseController
                 DB::commit();
                  event(new CreatedContentEvent(PROJECT_MODULE_SCREEN_NAME, $request, $project));
                 return $response
+                 ->setError()
                         ->setPreviousUrl(route('project.index'))
                         ->setNextUrl(route('project.edit', $project->id))
                         ->setMessage(trans('Project Created Successfully But Listing Not Created And Published on PF due to empty Project Bathrooms'));
@@ -174,6 +180,7 @@ class ProjectController extends BaseController
                 DB::commit();
                  event(new CreatedContentEvent(PROJECT_MODULE_SCREEN_NAME, $request, $project));
                 return $response
+                 ->setError()
                         ->setPreviousUrl(route('project.index'))
                         ->setNextUrl(route('project.edit', $project->id))
                         ->setMessage(trans('Project Created Successfully But Listing Not Created And Published on PF due to empty Project Title/Name'));
@@ -182,6 +189,7 @@ class ProjectController extends BaseController
                 DB::commit();
                  event(new CreatedContentEvent(PROJECT_MODULE_SCREEN_NAME, $request, $project));
                 return $response
+                 ->setError()
                         ->setPreviousUrl(route('project.index'))
                         ->setNextUrl(route('project.edit', $project->id))
                         ->setMessage(trans('Project Created Successfully But Listing Not Created And Published on PF due to empty Project Content'));
@@ -190,6 +198,7 @@ class ProjectController extends BaseController
                 DB::commit();
                  event(new CreatedContentEvent(PROJECT_MODULE_SCREEN_NAME, $request, $project));
                 return $response
+                 ->setError()
                         ->setPreviousUrl(route('project.index'))
                         ->setNextUrl(route('project.edit', $project->id))
                         ->setMessage(trans('Project Created Successfully But Listing Not Created And Published on PF due to empty Project Area/Size'));
@@ -291,18 +300,38 @@ class ProjectController extends BaseController
                
                       // Optional: Publish immediately
                     if($createdListing['title'] == 'Bad Request' && $createdListing['type'] == 'SCHEMA_VALIDATION'){
+                        PFListing::create([
+                              'project_id' => $project->id,
+                              'status' => 0,
+                              'request' => json_encode($listingData),
+                              'response' => json_encode($createdListing),
+                              'created_on_pf' => 0,
+                              'published_on_pf' => 0,
+                              'created_at' => now(),
+                        ]);
                         DB::commit();
-                         event(new CreatedContentEvent(PROJECT_MODULE_SCREEN_NAME, $request, $project));
+                        event(new CreatedContentEvent(PROJECT_MODULE_SCREEN_NAME, $request, $project));
                         return $response
+                         ->setError()
                         ->setPreviousUrl(route('project.index'))
                         ->setNextUrl(route('project.edit', $project->id))
                         ->setMessage(trans('Project Created Successfully But Listing Not Created in Draft Mode in PF due to SCHEMA_VALIDATION. Check Logs'));
                         // DB::commit();
                     }
                     else if($createdListing['title'] == 'Unprocessable Entity' && $createdListing['type'] == 'BUSINESS_VALIDATION'){
+                        PFListing::create([
+                              'project_id' => $project->id,
+                              'status' => 0,
+                              'request' => json_encode($listingData),
+                              'response' => json_encode($createdListing),
+                              'created_on_pf' => 0,
+                              'published_on_pf' => 0,
+                              'created_at' => now(),
+                        ]);
                         DB::commit();
                          event(new CreatedContentEvent(PROJECT_MODULE_SCREEN_NAME, $request, $project));
                         return $response
+                         ->setError()
                         ->setPreviousUrl(route('project.index'))
                         ->setNextUrl(route('project.edit', $project->id))
                         ->setMessage(trans('Project Created Successfully But Listing Not Created in Draft Mode in PF due to BUSINESS_VALIDATION. Check Logs'));
@@ -321,27 +350,47 @@ class ProjectController extends BaseController
                         }
                          
                         $published = $propertyFinder->publishListing($createdListing['id'],$project->id);
-                        if($published['title'] == 'Bad Request' && $published['type'] == 'SCHEMA_VALIDATION'){
-                            //   dd("111");
+                        if(isset($published['title']) == 'Bad Request' && isset($published['type']) == 'SCHEMA_VALIDATION'){
+                            PFListing::create([
+                                  'project_id' => $project->id,
+                                  'status' => 0,
+                                  'request' => json_encode($listingData),
+                                  'response' => json_encode($published),
+                                  'created_on_pf' => 1,
+                                  'published_on_pf' => 0,
+                                  'created_at' => now(),
+                            ]);
+
                             DB::commit();
                              event(new CreatedContentEvent(PROJECT_MODULE_SCREEN_NAME, $request, $project));
                             return $response
+                             ->setError()
                             ->setPreviousUrl(route('project.index'))
                             ->setNextUrl(route('project.edit', $project->id))
                             ->setMessage(trans('Project Created Successfully + Listing Also Created in Draft Mode in PF But Not Published in PF due to SCHEMA_VALIDATION. Check Logs'));
                          
                         }
-                        else if($published['title'] == 'Unprocessable Entity' && $published['type'] == 'BUSINESS_VALIDATION'){
-                            //   dd("222");
+                        else if(isset($published['title']) == 'Unprocessable Entity' && isset($published['type']) == 'BUSINESS_VALIDATION'){
+                            
                             DB::commit();
                              event(new CreatedContentEvent(PROJECT_MODULE_SCREEN_NAME, $request, $project));
+                            PFListing::create([
+                                  'project_id' => $project->id,
+                                  'status' => 0,
+                                  'request' => json_encode($listingData),
+                                  'response' => json_encode($published),
+                                  'created_on_pf' => 1,
+                                  'published_on_pf' => 0,
+                                  'created_at' => now(),
+                            ]);
                             return $response
+                             ->setError()
                             ->setPreviousUrl(route('project.index'))
                             ->setNextUrl(route('project.edit', $project->id))
                             ->setMessage(trans('Project Created Successfully + Listing Also Created in Draft Mode in PF But Not Published in PF due to BUSINESS_VALIDATION. Check Logs'));
                             
                         }
-                        else if($published['title'] == 'Conflict' && $published['type'] == 'CONFLICT'){
+                        else if(isset($published['title']) == 'Conflict' && isset($published['type']) == 'CONFLICT'){
                             $checkData = [
                                 'ids' => $createdListing['id'],
                             ];
@@ -361,7 +410,17 @@ class ProjectController extends BaseController
                             }
                             DB::commit();
                              event(new CreatedContentEvent(PROJECT_MODULE_SCREEN_NAME, $request, $project));
+                            PFListing::create([
+                                  'project_id' => $project->id,
+                                  'status' => 0,
+                                  'request' => json_encode($listingData),
+                                  'response' => json_encode($published),
+                                  'created_on_pf' => 1,
+                                  'published_on_pf' => 0,
+                                  'created_at' => now(),
+                            ]);
                             return $response
+                             ->setError()
                             ->setPreviousUrl(route('project.index'))
                             ->setNextUrl(route('project.edit', $project->id))
                             ->setMessage(trans('Project Created Successfully + Listing Also Created in Draft Mode in PF But Not Published in PF due to CONFLICT. '.$published['detail']));
@@ -379,6 +438,15 @@ class ProjectController extends BaseController
                             }
                             DB::commit();
                             event(new CreatedContentEvent(PROJECT_MODULE_SCREEN_NAME, $request, $project));
+                            PFListing::create([
+                                  'project_id' => $project->id,
+                                  'status' => 1,
+                                  'request' => json_encode($listingData),
+                                  'response' => json_encode($published),
+                                  'created_on_pf' => 1,
+                                  'published_on_pf' => 1,
+                                  'created_at' => now(),
+                            ]);
                             return $response
                             ->setPreviousUrl(route('project.index'))
                             ->setNextUrl(route('project.edit', $project->id))
@@ -392,8 +460,9 @@ class ProjectController extends BaseController
                     
                 }
                 else{
-                    DB::rollBack();
+                    DB::commit();
                     return $response
+                     ->setError()
                         ->setPreviousUrl(route('project.index'))
                         ->setNextUrl(route('project.edit', $project->id))
                         ->setMessage(trans('Project Created Successfully But Listing Not Created in Draft Mode in PF. Check Logs'));
@@ -405,7 +474,7 @@ class ProjectController extends BaseController
           
              
         }
-     
+        
        
 
        
@@ -474,6 +543,7 @@ class ProjectController extends BaseController
                 DB::commit();
                  event(new UpdatedContentEvent(PROJECT_MODULE_SCREEN_NAME, $request, $project));
                 return $response
+                 ->setError()
                         ->setPreviousUrl(route('project.index'))
                         ->setNextUrl(route('project.edit', $project->id))
                         ->setMessage(trans('Project Updated Successfully But Listing Not Created And Published on PF due to empty Agent Rera License Number'));
@@ -483,6 +553,7 @@ class ProjectController extends BaseController
                 DB::commit();
                  event(new UpdatedContentEvent(PROJECT_MODULE_SCREEN_NAME, $request, $project));
                  return $response
+                  ->setError()
                         ->setPreviousUrl(route('project.index'))
                         ->setNextUrl(route('project.edit', $project->id))
                         ->setMessage(trans('Project Updated Successfully But Listing Not Created And Published on PF due to empty Project Images'));
@@ -492,6 +563,7 @@ class ProjectController extends BaseController
                 DB::commit();
                 event(new UpdatedContentEvent(PROJECT_MODULE_SCREEN_NAME, $request, $project));
                  return $response
+                  ->setError()
                         ->setPreviousUrl(route('project.index'))
                         ->setNextUrl(route('project.edit', $project->id))
                         ->setMessage(trans('Project Updated Successfully But Listing Not Created And Published on PF due to empty Project Price'));
@@ -503,6 +575,7 @@ class ProjectController extends BaseController
                 DB::commit();
                  event(new UpdatedContentEvent(PROJECT_MODULE_SCREEN_NAME, $request, $project));
                 return $response
+                 ->setError()
                         ->setPreviousUrl(route('project.index'))
                         ->setNextUrl(route('project.edit', $project->id))
                         ->setMessage(trans('Project Updated Successfully But Listing Not Created And Published on PF due to Invalid Location ID Fetched From PF API'));
@@ -512,6 +585,7 @@ class ProjectController extends BaseController
                 DB::commit();
                 event(new UpdatedContentEvent(PROJECT_MODULE_SCREEN_NAME, $request, $project));
                 return $response
+                 ->setError()
                         ->setPreviousUrl(route('project.index'))
                         ->setNextUrl(route('project.edit', $project->id))
                         ->setMessage(trans('Project Updated Successfully But Listing Not Created And Published on PF due to empty Project Bathrooms'));
@@ -521,6 +595,7 @@ class ProjectController extends BaseController
                 DB::commit();
                  event(new UpdatedContentEvent(PROJECT_MODULE_SCREEN_NAME, $request, $project));
                 return $response
+                 ->setError()
                         ->setPreviousUrl(route('project.index'))
                         ->setNextUrl(route('project.edit', $project->id))
                         ->setMessage(trans('Project Updated Successfully But Listing Not Created And Published on PF due to empty Project Title/Name'));
@@ -529,6 +604,7 @@ class ProjectController extends BaseController
                 DB::commit();
                  event(new UpdatedContentEvent(PROJECT_MODULE_SCREEN_NAME, $request, $project));
                 return $response
+                 ->setError()
                         ->setPreviousUrl(route('project.index'))
                         ->setNextUrl(route('project.edit', $project->id))
                         ->setMessage(trans('Project Updated Successfully But Listing Not Created And Published on PF due to empty Project Content'));
@@ -537,6 +613,7 @@ class ProjectController extends BaseController
                 DB::commit();
                  event(new UpdatedContentEvent(PROJECT_MODULE_SCREEN_NAME, $request, $project));
                 return $response
+                         ->setError()
                         ->setPreviousUrl(route('project.index'))
                         ->setNextUrl(route('project.edit', $project->id))
                         ->setMessage(trans('Project Updated Successfully But Listing Not Created And Published on PF due to empty Project Area/Size'));
@@ -624,12 +701,21 @@ class ProjectController extends BaseController
                 }
 
                 if(!empty($createdListing) && $createdListing != null){
-               
                       // Optional: Publish immediately
                     if($createdListing['title'] == 'Bad Request' && $createdListing['type'] == 'SCHEMA_VALIDATION'){
                         DB::commit();
                         event(new UpdatedContentEvent(PROJECT_MODULE_SCREEN_NAME, $request, $project));
+                        PFListing::create([
+                            'project_id' => $project->id,
+                            'status' => 0,
+                            'request' => json_encode($listingData),
+                            'response' => json_encode($createdListing),
+                            'created_on_pf' => 0,
+                            'published_on_pf' => 0,
+                            'created_at' => now(),
+                        ]);
                         return $response
+                         ->setError()
                         ->setPreviousUrl(route('project.index'))
                         ->setNextUrl(route('project.edit', $project->id))
                         ->setMessage(trans('Project Updated Successfully But Listing Not Created in Draft Mode in PF due to SCHEMA_VALIDATION. Check Logs'));
@@ -638,7 +724,17 @@ class ProjectController extends BaseController
                     else if($createdListing['title'] == 'Unprocessable Entity' && $createdListing['type'] == 'BUSINESS_VALIDATION'){
                         DB::commit();
                          event(new UpdatedContentEvent(PROJECT_MODULE_SCREEN_NAME, $request, $project));
+                        PFListing::create([
+                            'project_id' => $project->id,
+                            'status' => 0,
+                            'request' => json_encode($listingData),
+                            'response' => json_encode($createdListing),
+                            'created_on_pf' => 0,
+                            'published_on_pf' => 0,
+                            'created_at' => now(),
+                        ]);
                         return $response
+                         ->setError()
                         ->setPreviousUrl(route('project.index'))
                         ->setNextUrl(route('project.edit', $project->id))
                         ->setMessage(trans('Project Updated Successfully But Listing Not Created in Draft Mode in PF due to BUSINESS_VALIDATION. Check Logs'));
@@ -657,27 +753,48 @@ class ProjectController extends BaseController
                         }
                          
                         $published = $propertyFinder->publishListing($createdListing['id'],$project->id);
-                        if($published['title'] == 'Bad Request' && $published['type'] == 'SCHEMA_VALIDATION'){
+                      
+                        if(isset($published['title']) == 'Bad Request' && isset($published['type']) == 'SCHEMA_VALIDATION'){
                          
                             DB::commit();
                             event(new UpdatedContentEvent(PROJECT_MODULE_SCREEN_NAME, $request, $project));
+                            PFListing::create([
+                                'project_id' => $project->id,
+                                'status' => 0,
+                                'request' => json_encode($listingData),
+                                'response' => json_encode($published),
+                                'created_on_pf' => 1,
+                                'published_on_pf' => 0,
+                                'created_at' => now(),
+                            ]);
                             return $response
+                             ->setError()
                             ->setPreviousUrl(route('project.index'))
                             ->setNextUrl(route('project.edit', $project->id))
                             ->setMessage(trans('Project Updated Successfully + Listing Also Created in Draft Mode in PF But Not Published in PF due to SCHEMA_VALIDATION. Check Logs'));
                          
                         }
-                        else if($published['title'] == 'Unprocessable Entity' && $published['type'] == 'BUSINESS_VALIDATION'){
+                        else if(isset($published['title']) == 'Unprocessable Entity' && isset($published['type']) == 'BUSINESS_VALIDATION'){
                       
                             DB::commit();
                             event(new UpdatedContentEvent(PROJECT_MODULE_SCREEN_NAME, $request, $project));
+                            PFListing::create([
+                                'project_id' => $project->id,
+                                'status' => 0,
+                                'request' => json_encode($listingData),
+                                'response' => json_encode($published),
+                                'created_on_pf' => 1,
+                                'published_on_pf' => 0,
+                                'created_at' => now(),
+                            ]);
                             return $response
+                             ->setError()
                             ->setPreviousUrl(route('project.index'))
                             ->setNextUrl(route('project.edit', $project->id))
                             ->setMessage(trans('Project Updated Successfully + Listing Also Created in Draft Mode in PF But Not Published in PF due to BUSINESS_VALIDATION. Check Logs'));
                             
                         }
-                        else if($published['title'] == 'Conflict' && $published['type'] == 'CONFLICT'){
+                        else if(isset($published['title']) == 'Conflict' && isset($published['type']) == 'CONFLICT'){
                             $checkData = [
                                 'ids' => $createdListing['id'],
                             ];
@@ -697,7 +814,17 @@ class ProjectController extends BaseController
                             }
                             DB::commit();
                              event(new UpdatedContentEvent(PROJECT_MODULE_SCREEN_NAME, $request, $project));
+                             PFListing::create([
+                                'project_id' => $project->id,
+                                'status' => 0,
+                                'request' => json_encode($listingData),
+                                'response' => json_encode($published),
+                                'created_on_pf' => 1,
+                                'published_on_pf' => 0,
+                                'created_at' => now(),
+                            ]);
                             return $response
+                             ->setError()
                             ->setPreviousUrl(route('project.index'))
                             ->setNextUrl(route('project.edit', $project->id))
                             ->setMessage(trans('Project Updated Successfully + Listing Also Created in Draft Mode in PF But Not Published in PF due to CONFLICT. '.$published['detail']));
@@ -715,6 +842,15 @@ class ProjectController extends BaseController
                             }
                             DB::commit();
                             event(new UpdatedContentEvent(PROJECT_MODULE_SCREEN_NAME, $request, $project));
+                            PFListing::create([
+                                'project_id' => $project->id,
+                                'status' => 1,
+                                'request' => json_encode($listingData),
+                                'response' => json_encode($published),
+                                'created_on_pf' => 1,
+                                'published_on_pf' => 1,
+                                'created_at' => now(),
+                            ]);
                             return $response
                             ->setPreviousUrl(route('project.index'))
                             ->setNextUrl(route('project.edit', $project->id))
@@ -728,6 +864,15 @@ class ProjectController extends BaseController
                 else{
                     DB::commit();
                     event(new UpdatedContentEvent(PROJECT_MODULE_SCREEN_NAME, $request, $project));
+                    PFListing::create([
+                        'project_id' => $project->id,
+                        'status' => 0,
+                        'request' => json_encode($listingData),
+                        'response' => null,
+                        'created_on_pf' => 0,
+                        'published_on_pf' => 0,
+                        'created_at' => now(),
+                    ]);
                     return $response
                         ->setPreviousUrl(route('project.index'))
                         ->setNextUrl(route('project.edit', $project->id))
@@ -738,25 +883,45 @@ class ProjectController extends BaseController
             else if($project->listing_id != null && $project->listing_state == 'draft' && $project->listing_state_type == 'draft'){ // EDIT CASE
                 
                 $published = $propertyFinder->publishListing($project->listing_id,$project->id);
-                if($published['title'] == 'Bad Request' && $published['type'] == 'SCHEMA_VALIDATION'){
+                if(isset($published['title']) == 'Bad Request' && isset($published['type']) == 'SCHEMA_VALIDATION'){
                     DB::commit();
                     event(new UpdatedContentEvent(PROJECT_MODULE_SCREEN_NAME, $request, $project));
+                    PFListing::create([
+                        'project_id' => $project->id,
+                        'status' => 0,
+                        'request' => null,
+                        'response' => json_encode($published),
+                        'created_on_pf' => 1,
+                        'published_on_pf' => 0,
+                        'created_at' => now(),
+                    ]);
                     return $response
+                    ->setError()
                     ->setPreviousUrl(route('project.index'))
                     ->setNextUrl(route('project.edit', $project->id))
                     ->setMessage(trans('Project Updated Successfully + Listing Also Created in Draft Mode in PF But Not Published in PF due to SCHEMA_VALIDATION. Check Logs'));
                  
                 }
-                else if($published['title'] == 'Unprocessable Entity' && $published['type'] == 'BUSINESS_VALIDATION'){
+                else if(isset($published['title']) == 'Unprocessable Entity' && isset($published['type']) == 'BUSINESS_VALIDATION'){
                     DB::commit();
                     event(new UpdatedContentEvent(PROJECT_MODULE_SCREEN_NAME, $request, $project));
+                    PFListing::create([
+                        'project_id' => $project->id,
+                        'status' => 0,
+                        'request' => null,
+                        'response' => json_encode($published),
+                        'created_on_pf' => 1,
+                        'published_on_pf' => 0,
+                        'created_at' => now(),
+                    ]);
                     return $response
+                    ->setError()
                     ->setPreviousUrl(route('project.index'))
                     ->setNextUrl(route('project.edit', $project->id))
                     ->setMessage(trans('Project Updated Successfully + Listing Also Created in Draft Mode in PF But Not Published in PF due to BUSINESS_VALIDATION. Check Logs'));
                     
                 }
-                else if($published['title'] == 'Conflict' && $published['type'] == 'CONFLICT'){
+                else if(isset($published['title']) == 'Conflict' && isset($published['type']) == 'CONFLICT'){
                     $checkData = [
                         'ids' => $project->listing_id,
                     ];
@@ -776,7 +941,17 @@ class ProjectController extends BaseController
                     }
                     DB::commit();
                     event(new UpdatedContentEvent(PROJECT_MODULE_SCREEN_NAME, $request, $project));
+                    PFListing::create([
+                        'project_id' => $project->id,
+                        'status' => 0,
+                        'request' => null,
+                        'response' => json_encode($published),
+                        'created_on_pf' => 1,
+                        'published_on_pf' => 0,
+                        'created_at' => now(),
+                    ]);
                     return $response
+                    ->setError()
                     ->setPreviousUrl(route('project.index'))
                     ->setNextUrl(route('project.edit', $project->id))
                     ->setMessage(trans('Project Updated Successfully + Listing Also Created in Draft Mode in PF But Not Published in PF due to CONFLICT. '.$published['detail']));
@@ -794,6 +969,15 @@ class ProjectController extends BaseController
                     }
                     DB::commit();
                     event(new UpdatedContentEvent(PROJECT_MODULE_SCREEN_NAME, $request, $project));
+                    PFListing::create([
+                        'project_id' => $project->id,
+                        'status' => 1,
+                        'request' => null,
+                        'response' => json_encode($published),
+                        'created_on_pf' => 1,
+                        'published_on_pf' => 1,
+                        'created_at' => now(),
+                    ]);
                     return $response
                     ->setPreviousUrl(route('project.index'))
                     ->setNextUrl(route('project.edit', $project->id))
@@ -876,12 +1060,18 @@ class ProjectController extends BaseController
 
     protected function getLocationId($propertyFinder, $project): ?int
     {
-        $locationName = $project->location ?? 'Dubai';
+        if($project->dubaiLocation){
+              $locationName = $project->dubaiLocation->community ?? 'Dubai';
+        }
+        else{
+             $locationName = $project->location ?? 'Dubai';
+        }   
+      
      
         try {
          
             $locations = $propertyFinder->searchLocations($locationName);
-             
+           
             // Try to match exact or fallback
             foreach ($locations['data'] ?? [] as $loc) {
                 if (stripos($loc['name'], $locationName) !== false) {

@@ -97,7 +97,10 @@ class PropertyFinderService
                 if($name == 'publishListing'){
                     $response = Http::withHeaders($headers)->$method($url);
                 }
-                $response = Http::withHeaders($headers)->$method($url, $data);
+                else{
+                    $response = Http::withHeaders($headers)->$method($url, $data);
+                }
+              
             }
             $responseJson = $response->body();
             if($projectId){
