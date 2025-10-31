@@ -475,6 +475,8 @@ class ProjectController extends BaseController
              
         }
         
+        DB::commit();
+         event(new CreatedContentEvent(PROJECT_MODULE_SCREEN_NAME, $request, $project));
        
 
        
@@ -526,6 +528,8 @@ class ProjectController extends BaseController
 
         $post_to_pf = $request->post_to_property_finder;
      
+
+
         if($post_to_pf && $post_to_pf == 1){
               // Inject project_id context into PropertyFinderService
             $propertyFinder = app(PropertyFinderService::class);
@@ -994,7 +998,7 @@ class ProjectController extends BaseController
             //     'reference_name' => $project->name,
             //     'reference_url'  => route('project.edit', $project->id),
             // ]);
-            
+               event(new UpdatedContentEvent(PROJECT_MODULE_SCREEN_NAME, $request, $project));
             return $response
                 ->setPreviousUrl(route('project.index'))
                 ->setMessage(trans('core/base::notices.update_success_message'));
