@@ -94,8 +94,8 @@ class ProjectController extends BaseController
         $request->merge(['banner_image' => json_encode($request->input('banner_image', null))]);
         $request->merge(['main_image' => json_encode($request->input('banner_image', null))]);
 
-        // $project = $this->projectRepository->create($request->input());
-        $project = Project::where('id',268)->first();
+        $project = $this->projectRepository->create($request->input());
+      
         if ($project) {
             $pref = Project::WhereRaw("project_ref_number LIKE 'AS-S-%'")->max('project_ref_number');
             if(!empty($pref)){
