@@ -998,6 +998,7 @@ class ProjectController extends BaseController
             //     'reference_name' => $project->name,
             //     'reference_url'  => route('project.edit', $project->id),
             // ]);
+                DB::commit();
                event(new UpdatedContentEvent(PROJECT_MODULE_SCREEN_NAME, $request, $project));
             return $response
                 ->setPreviousUrl(route('project.index'))
