@@ -12,7 +12,7 @@ use Botble\Base\Http\Controllers\BaseController;
 use Botble\Base\Http\Responses\BaseHttpResponse;
 use App\Services\PropertyFinderService;
 use Botble\RealEstate\Forms\ProjectForm;
-use Botble\RealEstate\Models\PFListing;
+use Botble\RealEstate\Models\PfListing;
 use Botble\RealEstate\Http\Requests\ProjectRequest;
 use Botble\RealEstate\Repositories\Interfaces\FeatureInterface;
 use Botble\RealEstate\Repositories\Interfaces\ProjectInterface;
@@ -300,7 +300,7 @@ class ProjectController extends BaseController
                
                       // Optional: Publish immediately
                     if($createdListing['title'] == 'Bad Request' && $createdListing['type'] == 'SCHEMA_VALIDATION'){
-                        PFListing::create([
+                        PfListing::create([
                               'project_id' => $project->id,
                               'status' => 0,
                               'request' => json_encode($listingData),
@@ -319,7 +319,7 @@ class ProjectController extends BaseController
                         // DB::commit();
                     }
                     else if($createdListing['title'] == 'Unprocessable Entity' && $createdListing['type'] == 'BUSINESS_VALIDATION'){
-                        PFListing::create([
+                        PfListing::create([
                               'project_id' => $project->id,
                               'status' => 0,
                               'request' => json_encode($listingData),
@@ -351,7 +351,7 @@ class ProjectController extends BaseController
                          
                         $published = $propertyFinder->publishListing($createdListing['id'],$project->id);
                         if(isset($published['title']) == 'Bad Request' && isset($published['type']) == 'SCHEMA_VALIDATION'){
-                            PFListing::create([
+                            PfListing::create([
                                   'project_id' => $project->id,
                                   'status' => 0,
                                   'request' => json_encode($listingData),
@@ -374,7 +374,7 @@ class ProjectController extends BaseController
                             
                             DB::commit();
                              event(new CreatedContentEvent(PROJECT_MODULE_SCREEN_NAME, $request, $project));
-                            PFListing::create([
+                            PfListing::create([
                                   'project_id' => $project->id,
                                   'status' => 0,
                                   'request' => json_encode($listingData),
@@ -410,7 +410,7 @@ class ProjectController extends BaseController
                             }
                             DB::commit();
                              event(new CreatedContentEvent(PROJECT_MODULE_SCREEN_NAME, $request, $project));
-                            PFListing::create([
+                            PfListing::create([
                                   'project_id' => $project->id,
                                   'status' => 0,
                                   'request' => json_encode($listingData),
@@ -438,7 +438,7 @@ class ProjectController extends BaseController
                             }
                             DB::commit();
                             event(new CreatedContentEvent(PROJECT_MODULE_SCREEN_NAME, $request, $project));
-                            PFListing::create([
+                            PfListing::create([
                                   'project_id' => $project->id,
                                   'status' => 1,
                                   'request' => json_encode($listingData),
@@ -710,7 +710,7 @@ class ProjectController extends BaseController
                     if($createdListing['title'] == 'Bad Request' && $createdListing['type'] == 'SCHEMA_VALIDATION'){
                         DB::commit();
                         event(new UpdatedContentEvent(PROJECT_MODULE_SCREEN_NAME, $request, $project));
-                        PFListing::create([
+                        PfListing::create([
                             'project_id' => $project->id,
                             'status' => 0,
                             'request' => json_encode($listingData),
@@ -729,7 +729,7 @@ class ProjectController extends BaseController
                     else if($createdListing['title'] == 'Unprocessable Entity' && $createdListing['type'] == 'BUSINESS_VALIDATION'){
                         DB::commit();
                          event(new UpdatedContentEvent(PROJECT_MODULE_SCREEN_NAME, $request, $project));
-                        PFListing::create([
+                        PfListing::create([
                             'project_id' => $project->id,
                             'status' => 0,
                             'request' => json_encode($listingData),
@@ -763,7 +763,7 @@ class ProjectController extends BaseController
                          
                             DB::commit();
                             event(new UpdatedContentEvent(PROJECT_MODULE_SCREEN_NAME, $request, $project));
-                            PFListing::create([
+                            PfListing::create([
                                 'project_id' => $project->id,
                                 'status' => 0,
                                 'request' => json_encode($listingData),
@@ -783,7 +783,7 @@ class ProjectController extends BaseController
                       
                             DB::commit();
                             event(new UpdatedContentEvent(PROJECT_MODULE_SCREEN_NAME, $request, $project));
-                            PFListing::create([
+                            PfListing::create([
                                 'project_id' => $project->id,
                                 'status' => 0,
                                 'request' => json_encode($listingData),
@@ -819,7 +819,7 @@ class ProjectController extends BaseController
                             }
                             DB::commit();
                              event(new UpdatedContentEvent(PROJECT_MODULE_SCREEN_NAME, $request, $project));
-                             PFListing::create([
+                             PfListing::create([
                                 'project_id' => $project->id,
                                 'status' => 0,
                                 'request' => json_encode($listingData),
@@ -847,7 +847,7 @@ class ProjectController extends BaseController
                             }
                             DB::commit();
                             event(new UpdatedContentEvent(PROJECT_MODULE_SCREEN_NAME, $request, $project));
-                            PFListing::create([
+                            PfListing::create([
                                 'project_id' => $project->id,
                                 'status' => 1,
                                 'request' => json_encode($listingData),
@@ -869,7 +869,7 @@ class ProjectController extends BaseController
                 else{
                     DB::commit();
                     event(new UpdatedContentEvent(PROJECT_MODULE_SCREEN_NAME, $request, $project));
-                    PFListing::create([
+                    PfListing::create([
                         'project_id' => $project->id,
                         'status' => 0,
                         'request' => json_encode($listingData),
@@ -891,7 +891,7 @@ class ProjectController extends BaseController
                 if(isset($published['title']) == 'Bad Request' && isset($published['type']) == 'SCHEMA_VALIDATION'){
                     DB::commit();
                     event(new UpdatedContentEvent(PROJECT_MODULE_SCREEN_NAME, $request, $project));
-                    PFListing::create([
+                    PfListing::create([
                         'project_id' => $project->id,
                         'status' => 0,
                         'request' => null,
@@ -910,7 +910,7 @@ class ProjectController extends BaseController
                 else if(isset($published['title']) == 'Unprocessable Entity' && isset($published['type']) == 'BUSINESS_VALIDATION'){
                     DB::commit();
                     event(new UpdatedContentEvent(PROJECT_MODULE_SCREEN_NAME, $request, $project));
-                    PFListing::create([
+                    PfListing::create([
                         'project_id' => $project->id,
                         'status' => 0,
                         'request' => null,
@@ -946,7 +946,7 @@ class ProjectController extends BaseController
                     }
                     DB::commit();
                     event(new UpdatedContentEvent(PROJECT_MODULE_SCREEN_NAME, $request, $project));
-                    PFListing::create([
+                    PfListing::create([
                         'project_id' => $project->id,
                         'status' => 0,
                         'request' => null,
@@ -974,7 +974,7 @@ class ProjectController extends BaseController
                     }
                     DB::commit();
                     event(new UpdatedContentEvent(PROJECT_MODULE_SCREEN_NAME, $request, $project));
-                    PFListing::create([
+                    PfListing::create([
                         'project_id' => $project->id,
                         'status' => 1,
                         'request' => null,
