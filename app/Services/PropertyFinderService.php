@@ -3,7 +3,7 @@ namespace App\Services;
 
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Cache;
-use Botble\RealEstate\Models\PFApiLog;
+use Botble\RealEstate\Models\PfApiLog;
 use Illuminate\Support\Facades\Log;
 use Exception;
 
@@ -104,7 +104,7 @@ class PropertyFinderService
             }
             $responseJson = $response->body();
             if($projectId){
-              PFApiLog::create([
+              PfApiLog::create([
                   'project_id' => $projectId ?? null,
                   'status' => $response->successful(),
                   'request' => $requestJson,
@@ -158,7 +158,7 @@ class PropertyFinderService
 
         } catch (\Exception $e) {
             if($projectId){
-                PFApiLog::create([
+                PfApiLog::create([
                     'project_id' => $projectId ?? null,
                     'status' => false,
                     'request' => $requestJson,
